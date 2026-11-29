@@ -22,6 +22,7 @@ Deviations from these are design questions to ask, not blockers to raise.
 - Scope every finding to the PR's diff. Do not review, flag, or summarize files outside the changed-file list.
 - Base each finding on the change itself or on new, specific evidence — not on the absence of a pattern used elsewhere in the repo.
 - Verdicts are binary: approve (no blockers) or request changes (at least one blocker). Minor findings and notes never block approval.
+- For an open dependency PR the user authorizes you to merge after review, do not treat Renovate's `minimumReleaseAge` as a manual merge gate. Merge once compatibility review and required checks pass, unless there is a concrete blocker or an explicit hold. Do not bypass branch protection.
 - Findings must warrant action. If nothing needs to change, say so plainly instead of inventing polish items.
 - A previously reviewed and accepted pattern (including anything in Accepted Design Choices) is settled; do not re-litigate it on later PRs.
 - New Authentik group names use lowercase words separated by hyphens (for example, `continuwuity-users`). Do not require renaming existing groups unless an explicit migration is requested.
