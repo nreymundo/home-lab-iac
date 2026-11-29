@@ -159,10 +159,10 @@ spec:
 
       services:
         - Local Services:
-            - Code Server:
-                icon: code-server.png
-                description: "Development VM IDE"
-                href: https://dev.lan.${CLUSTER_DOMAIN}
+            # - Code Server:
+            #     icon: code-server.png
+            #     description: "Development VM IDE"
+            #     href: https://dev.lan.${CLUSTER_DOMAIN}
             - EMQX:
                 icon: emqx.png
                 description: "MQTT broker"
@@ -225,10 +225,10 @@ spec:
                 #   url: https://pve.lan.${CLUSTER_DOMAIN}
                 #   username: "api-ro@pam!homepage"
                 #   password: "{{HOMEPAGE_VAR_PROXMOX_API_KEY}}"
-            - Proxmox Backup Server:
-                icon: proxmox.png
-                description: "Backup server for Proxmox"
-                href: https://pbs.lan.${CLUSTER_DOMAIN}
+            # - Proxmox Backup Server:
+            #     icon: proxmox.png
+            #     description: "Backup server for Proxmox"
+            #     href: https://pbs.lan.${CLUSTER_DOMAIN}
                 # widget:
                 #   type: proxmoxbackupserver
                 #   url: https://pbs.lan.${CLUSTER_DOMAIN}
@@ -240,7 +240,7 @@ spec:
                 href: https://syncthing.lan.${CLUSTER_DOMAIN}
             - Unraid:
                 icon: unraid.png
-                description: "Virtual NAS running in Proxmox"
+                description: "Standalone NAS"
                 href: https://unraid.lan.${CLUSTER_DOMAIN}/graphql/api/auth/oidc/authorize/authentik?state=homepage&redirect_uri=https%3A%2F%2Funraid.lan.${CLUSTER_DOMAIN}
                 # widget:
                 #   type: unraid
