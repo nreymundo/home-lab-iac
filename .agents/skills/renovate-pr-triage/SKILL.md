@@ -52,6 +52,11 @@ Do not use for general PR review or for hand-rolled dependency changes.
 5. Note grouping: observability (`loki`, `alloy`, `kube-prometheus-stack`) and
    networking (`traefik`, `metallb`, `external-dns`) land as grouped PRs.
 
+Renovate's `minimumReleaseAge` controls bot behavior, not manual merges.
+When the user asks to merge an open PR if safe, merge after compatibility
+review and required checks pass. Do not recommend waiting solely because of
+release age. Honor explicit holds and required branch protection checks.
+
 ## This repo's specific rules (verify against current `renovate.json`)
 
 Stable-semver pinning (regex-enforced, a non-matching tag is a policy bug):
@@ -102,8 +107,8 @@ Per PR:
 - **Verdict**: automerge-eligible / manual / blocked, with one-line reason.
 - **Risk flags**: major, 0.x, breaking schema (CRDs, Helm values), known-fragile
   component (LiteLLM, Immich ML with VectorChord).
-- **Suggested action**: merge / hold-for-stability / close-and-rerun / hand-roll
-  because the tag rule is wrong.
+- **Suggested action**: merge, hold for a concrete blocker, or close and rerun
+  if the proposed update violates policy.
 
 ## Common gotchas
 
