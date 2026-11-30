@@ -6,6 +6,9 @@ metadata:
   namespace: ai
 data:
   config.yaml: |
+    include:
+      - ollama-cloud.yaml
+
     model_list:
       # Subscription shadow prices: OpenRouter/OpenAI Standard API rates, checked 2026-11-17.
       # https://openrouter.ai/api/v1/models and https://developers.openai.com/api/docs/pricing
@@ -1007,6 +1010,13 @@ data:
           api_key: os.environ/LITELLM_CREDENTIAL_ZAI_CODING_API_KEY
         credential_info:
           custom_llm_provider: zai
+
+      - credential_name: ollama-cloud
+        credential_values:
+          api_base: https://ollama.com/v1
+          api_key: os.environ/LITELLM_CREDENTIAL_OLLAMA_CLOUD_API_KEY
+        credential_info:
+          custom_llm_provider: openai
 
     search_tools:
       - search_tool_name: searxng-search
