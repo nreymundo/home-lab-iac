@@ -1,0 +1,404 @@
+# IDs and capabilities: https://ollama.com/api/tags; context: /api/show.
+# Rates: https://ollama.com/pricing#model-pricing (USD/token, checked 2026-12-01).
+# Ollama publishes context lengths, not separate output limits for these IDs.
+model_list:
+  - model_name: ollama/beam
+    litellm_params:
+      model: openai/beam
+      litellm_credential_name: ollama-cloud
+      input_cost_per_token: 0.000000125
+      cache_read_input_token_cost: 0.000000015
+      output_cost_per_token: 0.0000004
+    model_info:
+      mode: chat
+      max_input_tokens: 1048576
+      supports_function_calling: true
+      supports_vision: false
+      supports_reasoning: true
+      supports_response_schema: false
+
+  - model_name: ollama/clef:27b
+    litellm_params:
+      model: ollama/clef:27b
+      litellm_credential_name: ollama-cloud
+      input_cost_per_token: 0.00000024
+      cache_read_input_token_cost: 0
+      output_cost_per_token: 0
+    model_info:
+      mode: decisions
+      max_input_tokens: 65536
+      supports_function_calling: false
+      supports_vision: true
+      supports_reasoning: false
+
+  - model_name: ollama/deepseek-v4-pro:0813
+    litellm_params:
+      model: openai/deepseek-v4-pro:0813
+      litellm_credential_name: ollama-cloud
+      input_cost_per_token: 0.00000132
+      cache_read_input_token_cost: 0.000000044
+      output_cost_per_token: 0.00000396
+    model_info:
+      mode: chat
+      max_input_tokens: 1048576
+      supports_function_calling: true
+      supports_vision: false
+      supports_reasoning: true
+      supports_response_schema: false
+      off_peak_pricing:
+        windows:
+          - weekdays: [mon, tue, wed, thu, fri]
+            hours_utc: ["00:00-12:00", "18:00-00:00"]
+          - weekdays: [sat, sun]
+            hours_utc: "00:00-00:00"
+        input_cost_per_token: 0.00000066
+        cache_read_input_token_cost: 0.000000022
+        output_cost_per_token: 0.00000198
+
+  - model_name: ollama/deepseek-v4.1-flash
+    litellm_params:
+      model: openai/deepseek-v4.1-flash
+      litellm_credential_name: ollama-cloud
+      input_cost_per_token: 0.0000003
+      cache_read_input_token_cost: 0.000000006
+      output_cost_per_token: 0.0000012
+    model_info:
+      mode: chat
+      max_input_tokens: 1048576
+      supports_function_calling: true
+      supports_vision: true
+      supports_reasoning: true
+      supports_response_schema: false
+      off_peak_pricing:
+        windows:
+          - weekdays: [mon, tue, wed, thu, fri]
+            hours_utc: ["00:00-12:00", "18:00-00:00"]
+          - weekdays: [sat, sun]
+            hours_utc: "00:00-00:00"
+        input_cost_per_token: 0.00000015
+        cache_read_input_token_cost: 0.000000003
+        output_cost_per_token: 0.0000006
+
+  - model_name: ollama/deepseek-v4.1-flash:1017
+    litellm_params:
+      model: openai/deepseek-v4.1-flash:1017
+      litellm_credential_name: ollama-cloud
+      input_cost_per_token: 0.0000003
+      cache_read_input_token_cost: 0.000000006
+      output_cost_per_token: 0.0000012
+    model_info:
+      mode: chat
+      max_input_tokens: 1048576
+      supports_function_calling: true
+      supports_vision: true
+      supports_reasoning: true
+      supports_response_schema: false
+      off_peak_pricing:
+        windows:
+          - weekdays: [mon, tue, wed, thu, fri]
+            hours_utc: ["00:00-12:00", "18:00-00:00"]
+          - weekdays: [sat, sun]
+            hours_utc: "00:00-00:00"
+        input_cost_per_token: 0.00000015
+        cache_read_input_token_cost: 0.000000003
+        output_cost_per_token: 0.0000006
+
+  - model_name: ollama/gemma4:31b
+    litellm_params:
+      model: openai/gemma4:31b
+      litellm_credential_name: ollama-cloud
+      input_cost_per_token: 0.00000014
+      cache_read_input_token_cost: 0.00000005
+      output_cost_per_token: 0.0000004
+    model_info:
+      mode: chat
+      max_input_tokens: 262144
+      supports_function_calling: true
+      supports_vision: true
+      supports_reasoning: true
+      supports_response_schema: false
+
+  - model_name: ollama/glm-5.2
+    litellm_params:
+      model: openai/glm-5.2
+      litellm_credential_name: ollama-cloud
+      input_cost_per_token: 0.0000014
+      cache_read_input_token_cost: 0.00000026
+      output_cost_per_token: 0.0000044
+    model_info:
+      mode: chat
+      max_input_tokens: 1048576
+      supports_function_calling: true
+      supports_vision: false
+      supports_reasoning: true
+      supports_response_schema: false
+
+  - model_name: ollama/glm-5.3
+    litellm_params:
+      model: openai/glm-5.3
+      litellm_credential_name: ollama-cloud
+      input_cost_per_token: 0.0000014
+      cache_read_input_token_cost: 0.00000026
+      output_cost_per_token: 0.0000044
+    model_info:
+      mode: chat
+      max_input_tokens: 1048576
+      supports_function_calling: true
+      supports_vision: false
+      supports_reasoning: true
+      supports_response_schema: false
+
+  - model_name: ollama/glm-5.3-flash
+    litellm_params:
+      model: openai/glm-5.3-flash
+      litellm_credential_name: ollama-cloud
+      input_cost_per_token: 0.00000015
+      cache_read_input_token_cost: 0.00000003
+      output_cost_per_token: 0.0000005
+    model_info:
+      mode: chat
+      max_input_tokens: 1048576
+      supports_function_calling: true
+      supports_vision: true
+      supports_reasoning: true
+      supports_response_schema: false
+
+  - model_name: ollama/gpt-oss:120b
+    litellm_params:
+      model: openai/gpt-oss:120b
+      litellm_credential_name: ollama-cloud
+      input_cost_per_token: 0.00000015
+      cache_read_input_token_cost: 0.000000014
+      output_cost_per_token: 0.0000006
+    model_info:
+      mode: chat
+      max_input_tokens: 131072
+      supports_function_calling: true
+      supports_vision: false
+      supports_reasoning: true
+      supports_response_schema: false
+
+  - model_name: ollama/gpt-oss:20b
+    litellm_params:
+      model: openai/gpt-oss:20b
+      litellm_credential_name: ollama-cloud
+      input_cost_per_token: 0.00000007
+      cache_read_input_token_cost: 0.000000035
+      output_cost_per_token: 0.0000003
+    model_info:
+      mode: chat
+      max_input_tokens: 131072
+      supports_function_calling: true
+      supports_vision: false
+      supports_reasoning: true
+      supports_response_schema: false
+
+  - model_name: ollama/hy4
+    litellm_params:
+      model: openai/hy4
+      litellm_credential_name: ollama-cloud
+      input_cost_per_token: 0.000000834
+      cache_read_input_token_cost: 0.000000042
+      output_cost_per_token: 0.000002501
+    model_info:
+      mode: chat
+      max_input_tokens: 1048576
+      supports_function_calling: true
+      supports_vision: true
+      supports_reasoning: true
+      supports_response_schema: false
+
+  - model_name: ollama/inkling-2-small
+    litellm_params:
+      model: openai/inkling-2-small
+      litellm_credential_name: ollama-cloud
+      input_cost_per_token: 0.0000003
+      cache_read_input_token_cost: 0.00000003
+      output_cost_per_token: 0.000001
+    model_info:
+      mode: chat
+      max_input_tokens: 1048576
+      supports_function_calling: true
+      supports_vision: true
+      supports_reasoning: true
+      supports_response_schema: false
+
+  - model_name: ollama/kimi-k2.6
+    litellm_params:
+      model: openai/kimi-k2.6
+      litellm_credential_name: ollama-cloud
+      input_cost_per_token: 0.00000095
+      cache_read_input_token_cost: 0.00000016
+      output_cost_per_token: 0.000004
+    model_info:
+      mode: chat
+      max_input_tokens: 262144
+      supports_function_calling: true
+      supports_vision: true
+      supports_reasoning: true
+      supports_response_schema: false
+
+  - model_name: ollama/kimi-k2.7-code
+    litellm_params:
+      model: openai/kimi-k2.7-code
+      litellm_credential_name: ollama-cloud
+      input_cost_per_token: 0.00000095
+      cache_read_input_token_cost: 0.00000019
+      output_cost_per_token: 0.000004
+    model_info:
+      mode: chat
+      max_input_tokens: 262144
+      supports_function_calling: true
+      supports_vision: true
+      supports_reasoning: true
+      supports_response_schema: false
+
+  - model_name: ollama/kimi-k3
+    litellm_params:
+      model: openai/kimi-k3
+      litellm_credential_name: ollama-cloud
+      input_cost_per_token: 0.000003
+      cache_read_input_token_cost: 0.0000003
+      output_cost_per_token: 0.000015
+    model_info:
+      mode: chat
+      max_input_tokens: 1048576
+      supports_function_calling: true
+      supports_vision: true
+      supports_reasoning: true
+      supports_response_schema: false
+
+  - model_name: ollama/kimi-k3.1-pro
+    litellm_params:
+      model: openai/kimi-k3.1-pro
+      litellm_credential_name: ollama-cloud
+      input_cost_per_token: 0.000002
+      cache_read_input_token_cost: 0.0000002
+      output_cost_per_token: 0.00001
+    model_info:
+      mode: chat
+      max_input_tokens: 1048576
+      supports_function_calling: true
+      supports_vision: true
+      supports_reasoning: true
+      supports_response_schema: false
+
+  - model_name: ollama/mimo-v2.6-flash
+    litellm_params:
+      model: openai/mimo-v2.6-flash
+      litellm_credential_name: ollama-cloud
+      input_cost_per_token: 0.00000014
+      cache_read_input_token_cost: 0.0000000028
+      output_cost_per_token: 0.00000028
+    model_info:
+      mode: chat
+      max_input_tokens: 1048576
+      supports_function_calling: true
+      supports_vision: true
+      supports_reasoning: true
+      supports_response_schema: false
+
+  - model_name: ollama/mimo-v2.6-pro
+    litellm_params:
+      model: openai/mimo-v2.6-pro
+      litellm_credential_name: ollama-cloud
+      input_cost_per_token: 0.000000435
+      cache_read_input_token_cost: 0.0000000036
+      output_cost_per_token: 0.00000087
+    model_info:
+      mode: chat
+      max_input_tokens: 1048576
+      supports_function_calling: true
+      supports_vision: true
+      supports_reasoning: true
+      supports_response_schema: false
+
+  - model_name: ollama/minimax-m3
+    litellm_params:
+      model: openai/minimax-m3
+      litellm_credential_name: ollama-cloud
+      input_cost_per_token: 0.0000006
+      cache_read_input_token_cost: 0.00000012
+      output_cost_per_token: 0.0000024
+    model_info:
+      mode: chat
+      max_input_tokens: 512000
+      supports_function_calling: true
+      supports_vision: true
+      supports_reasoning: true
+      supports_response_schema: false
+
+  - model_name: ollama/minimax-m3.1-flash
+    litellm_params:
+      model: openai/minimax-m3.1-flash
+      litellm_credential_name: ollama-cloud
+      input_cost_per_token: 0.00000015
+      cache_read_input_token_cost: 0.000000015
+      output_cost_per_token: 0.0000006
+    model_info:
+      mode: chat
+      max_input_tokens: 1000000
+      supports_function_calling: true
+      supports_vision: true
+      supports_reasoning: true
+      supports_response_schema: false
+
+  - model_name: ollama/mistral-large-4
+    litellm_params:
+      model: openai/mistral-large-4
+      litellm_credential_name: ollama-cloud
+      input_cost_per_token: 0.0000007
+      cache_read_input_token_cost: 0.00000007
+      output_cost_per_token: 0.0000021
+    model_info:
+      mode: chat
+      max_input_tokens: 1048576
+      supports_function_calling: true
+      supports_vision: true
+      supports_reasoning: true
+      supports_response_schema: false
+
+  - model_name: ollama/muse-spark-open
+    litellm_params:
+      model: openai/muse-spark-open
+      litellm_credential_name: ollama-cloud
+      input_cost_per_token: 0.00000125
+      cache_read_input_token_cost: 0.00000015
+      output_cost_per_token: 0.00000425
+    model_info:
+      mode: chat
+      max_input_tokens: 1048576
+      supports_function_calling: true
+      supports_vision: true
+      supports_reasoning: true
+      supports_response_schema: false
+
+  - model_name: ollama/nemotron-3-super
+    litellm_params:
+      model: openai/nemotron-3-super
+      litellm_credential_name: ollama-cloud
+      input_cost_per_token: 0.000000015
+      cache_read_input_token_cost: 0.000000015
+      output_cost_per_token: 0.0000006
+    model_info:
+      mode: chat
+      max_input_tokens: 262144
+      supports_function_calling: true
+      supports_vision: false
+      supports_reasoning: true
+      supports_response_schema: false
+
+  - model_name: ollama/nemotron-3-ultra
+    litellm_params:
+      model: openai/nemotron-3-ultra
+      litellm_credential_name: ollama-cloud
+      input_cost_per_token: 0.0000001
+      cache_read_input_token_cost: 0.0000001
+      output_cost_per_token: 0.000003
+    model_info:
+      mode: chat
+      max_input_tokens: 262144
+      supports_function_calling: true
+      supports_vision: false
+      supports_reasoning: true
+      supports_response_schema: false
