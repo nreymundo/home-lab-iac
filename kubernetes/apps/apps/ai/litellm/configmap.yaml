@@ -14,7 +14,7 @@ data:
       # https://openrouter.ai/api/v1/models and https://developers.openai.com/api/docs/pricing
       # USD/token estimates, not subscription charges; >272k rates apply to the entire request.
       # Codex advertises an 872k extended budget; clients retain their own compaction policy.
-      # Native cloud Jev routing; local d3-mini remains available separately.
+      # Ollama Cloud Clef classifies both auto-routes; local d3-mini remains separate.
       - model_name: cloud/codex-auto
         model_info:
           mode: responses
@@ -46,9 +46,8 @@ data:
                   reasoning_effort: medium
             classifier_type: oss_classifier
             opensource_classifier_config:
-              provider: jev
-              deployment_name: cloud/decision
-              model: jev-latest
+              deployment_name: ollama/clef:27b
+              model: clef:27b
               timeout_ms: 2000
             classifier_fallback: default_model
             classification_mode: user_turn
@@ -754,9 +753,8 @@ data:
                   reasoning_effort: max
             classifier_type: oss_classifier
             opensource_classifier_config:
-              provider: jev
-              deployment_name: cloud/decision
-              model: jev-latest
+              deployment_name: ollama/clef:27b
+              model: clef:27b
               timeout_ms: 2000
             classifier_fallback: default_model
             classification_mode: user_turn
@@ -1126,7 +1124,7 @@ data:
         cloud/coder-fallback: chatgpt/gpt-6.1-sol
         cloud/deep: chatgpt/gpt-6.1-sol
         cloud/deep-fallback: zai-coding/glm-5.4
-        cloud/decision: openrouter/~typesafe/jev-latest
+        cloud/decision: ollama/clef:27b
         cloud/fast: chatgpt/gpt-6-luna
         cloud/fast-fallback: zai-coding/glm-5.3-flash
         cloud/general: chatgpt/gpt-6.1-terra
