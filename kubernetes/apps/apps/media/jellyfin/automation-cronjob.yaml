@@ -118,7 +118,7 @@ spec:
                           f"http://jellyfin.media.svc.cluster.local.:8096{path}",
                           data=data,
                           method=method,
-                          headers={"X-Emby-Token": api_key, "Content-Type": "application/json"},
+                          headers={"Authorization": f'MediaBrowser Token="{api_key}"', "Content-Type": "application/json"},
                       )
                       # Retry transient DNS/network URLErrors; HTTPError (a URLError subclass)
                       # is caught first to fail fast. 3 attempts / 1s,2s backoff fit the 120s deadline.
