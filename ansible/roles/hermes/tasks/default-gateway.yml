@@ -1,17 +1,52 @@
 ---
-- name: Install Hermes gateway systemd unit
-  ansible.builtin.template:
-    src: hermes-gateway.service.j2
-    dest: "/etc/systemd/system/{{ hermes_service_name }}.service"
-    owner: root
-    group: root
-    mode: "0644"
-  notify: Restart Hermes gateway
+- name: Check for the legacy system gateway unit
+  ansible.builtin.stat:
+    path: /etc/systemd/system/hermes-gateway.service
+    follow: false
+  register: hermes_system_gateway_unit
 
-- name: Enable and start Hermes gateway service
-  ansible.builtin.systemd_service:
-    name: "{{ hermes_service_name }}"
-    state: "{{ hermes_service_state }}"
-    enabled: "{{ hermes_service_enabled }}"
-    daemon_reload: true
+- name: Require manual migration of an existing system gateway
+  ansible.builtin.assert:
+    that: not hermes_system_gateway_unit.stat.exists
+    fail_msg: Migrate the existing Hermes system unit manually before provisioning the user gateway.
+    quiet: true
+
+- name: Enable lingering for the Hermes user
+  ansible.builtin.command:
+    argv:
+      - loginctl
+      - enable-linger
+      - "{{ hermes_user_name }}"
+    creates: "/var/lib/systemd/linger/{{ hermes_user_name }}"
+
+- name: Configure Hermes gateway in the user service manager
+  become: true
+  become_user: "{{ hermes_user_name }}"
+  environment:
+    HOME: "{{ hermes_user_home }}"
+    HERMES_HOME: "{{ hermes_native_home }}"
+    XDG_CONFIG_HOME: "{{ hermes_user_home }}/.config"
+    XDG_RUNTIME_DIR: "/run/user/{{ hermes_operator_user.uid }}"
+    DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ hermes_operator_user.uid }}/bus"
   when: not ansible_check_mode
+  block:
+    - name: Wait for the Hermes user service manager
+      ansible.builtin.wait_for:
+        path: "/run/user/{{ hermes_operator_user.uid }}/bus"
+        timeout: 30
+
+    - name: Install Hermes gateway using the native user installer
+      ansible.builtin.command:
+        argv:
+          - "{{ hermes_binary_path }}"
+          - gateway
+          - install
+          - --start-now
+        creates: "{{ hermes_user_home }}/.config/systemd/user/hermes-gateway.service"
+
+    - name: Keep the Hermes user gateway enabled and running
+      ansible.builtin.systemd_service:
+        name: hermes-gateway.service
+        scope: user
+        enabled: true
+        state: started

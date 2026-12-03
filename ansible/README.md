@@ -130,7 +130,7 @@ The larger roles use role-local task files, imported in execution order from
 | Role | Task files |
 |------|------------|
 | `llm_runtime` | `preflight`, `packages`, `source`, `build`, `validation` |
-| `hermes` | `install-prerequisites`, `identity`, `install`, `default-gateway`, `named-profiles`, `dashboard` |
+| `hermes` | `install-prerequisites`, `identity`, `install`, `default-gateway` |
 | `netbird` | `secrets`, `networking`, `deployment`, `verification` |
 | `comfyui` | `preflight`, `deployment`, `openai-api`, `idle-restart`, `models`, `services` |
 

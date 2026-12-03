@@ -10,11 +10,5 @@
 - name: Install native Hermes
   ansible.builtin.import_tasks: install.yml
 
-- name: Configure default Hermes gateway
+- name: Configure shared Hermes gateway
   ansible.builtin.import_tasks: default-gateway.yml
-
-- name: Configure named Hermes profiles
-  ansible.builtin.import_tasks: named-profiles.yml
-
-- name: Configure Hermes dashboard
-  ansible.builtin.import_tasks: dashboard.yml

@@ -42,9 +42,6 @@
     - not ansible_check_mode
     - not hermes_binary_stat.stat.exists
     - not hermes_checkout_stat.stat.exists
-  notify:
-    - Restart Hermes gateway
-    - Restart Hermes dashboard
 
 - name: Recheck native Hermes binary after installation
   ansible.builtin.stat:
@@ -67,8 +64,3 @@
     - not ansible_check_mode
     - hermes_install_run is changed
     - not hermes_checkout_stat.stat.exists
-
-- name: Mark native Hermes installation as verified
-  ansible.builtin.set_fact:
-    hermes_install_verified: true
-  when: not ansible_check_mode
