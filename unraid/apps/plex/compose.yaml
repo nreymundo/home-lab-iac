@@ -2,7 +2,7 @@
 name: plex
 services:
   plex:
-    image: lscr.io/linuxserver/plex:latest
+    image: ghcr.io/linuxserver/plex:latest
     container_name: plex
     restart: unless-stopped
     healthcheck:
