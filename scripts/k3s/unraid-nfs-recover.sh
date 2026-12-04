@@ -6,15 +6,22 @@ set -euo pipefail
 export LC_ALL=C
 
 case "${1:-}:$#" in
-  :0|--apply:1) ;;
-  --help:1|-h:1) echo "Usage: $0 [--apply]"; exit 0 ;;
-  *) echo "Usage: $0 [--apply]" >&2; exit 2 ;;
+  :0 | --apply:1) ;;
+  --help:1 | -h:1)
+    echo "Usage: $0 [--apply]"
+    exit 0
+    ;;
+  *)
+    echo "Usage: $0 [--apply]" >&2
+    exit 2
+    ;;
 esac
 
 host=${UNRAID_NFS_HOST:-192.168.10.4}
 apply=${1:-}
 kube() { timeout 12s kubectl --request-timeout=10s "$@"; }
-nfs_online() { timeout 3s bash -c 'exec 3<>"/dev/tcp/$1/2049"' _ "$host" 2>/dev/null; }
+# shellcheck disable=SC2016
+nfs_online() { timeout 3s bash -c 'exec 3<>"/dev/tcp/$1/2049"' _ "$host" 2> /dev/null; }
 log() { printf '%s %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 if ! nfs_online; then
@@ -43,16 +50,16 @@ while IFS=$'\t' read -r ns deployment uid pod container path; do
   if [[ "$ns/$deployment:$path" == immich/immich-server:/data ]]; then
     probe=(ls -d /data/library/ /data/thumbs/)
   fi
-  if output=$(kube -n "$ns" exec "$pod" -c "$container" -- "${probe[@]}" 2>&1 >/dev/null); then
+  if output=$(kube -n "$ns" exec "$pod" -c "$container" -- "${probe[@]}" 2>&1 > /dev/null); then
     continue
   fi
   if [[ "${output,,}" == *'stale file handle'* || "$output" == *StaleNetworkFileHandle* ]]; then
-    stale[$ns/$deployment]=$uid
+    stale["$ns/$deployment"]=$uid
     log "Stale NFS mount: $ns/$pod ($container:$path)"
   elif [[ "$ns/$deployment:$path" == immich/immich-server:/data &&
-          "$output" == *'No such file or directory'* &&
-          ( "$output" == *'/data/library/'* || "$output" == *'/data/thumbs/'* ) ]]; then
-    stale[$ns/$deployment]=$uid
+    "$output" == *'No such file or directory'* &&
+    ("$output" == *'/data/library/'* || "$output" == *'/data/thumbs/'*) ]]; then
+    stale["$ns/$deployment"]=$uid
     log "Immich NFS mount is missing expected photo directories: $ns/$pod ($container:$path)"
   else
     log "Inconclusive probe: $ns/$pod ($container:$path): ${output:-timed out}"
@@ -71,7 +78,7 @@ for key in "${!stale[@]}"; do
     $desired > 0 and .metadata.generation == .status.observedGeneration and
     .status.updatedReplicas == $desired and .status.replicas == $desired and
     ((.spec.template.metadata.annotations["kubectl.kubernetes.io/restartedAt"] // "1970-01-01T00:00:00Z") |
-      sub("[+-]00:00$"; "Z") | fromdateiso8601 < (now - 900))' <<< "$resource" >/dev/null; then
+      sub("[+-]00:00$"; "Z") | fromdateiso8601 < (now - 900))' <<< "$resource" > /dev/null; then
     log "Skipping $key: rollout in progress, recent restart, or deployment changed"
     failed=1
     continue
