@@ -85,6 +85,7 @@ spec:
         batch:
           send_batch_size: 4096
           timeout: 5s
+        deltatocumulative: {}
 
       exporters:
         debug: null
@@ -147,6 +148,7 @@ spec:
               - memory_limiter
               - resource/common
               - transform/metric_cardinality
+              - deltatocumulative
               - batch
             exporters:
               - otlphttp/prometheus
