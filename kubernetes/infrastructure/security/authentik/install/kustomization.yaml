@@ -26,6 +26,7 @@ resources:
   - karakeep-sso-secret.sops.yaml
   - scrob-sso-secret.sops.yaml
   - unraid-sso-secret.sops.yaml
+  - vikunja-sso-secret.sops.yaml
   - nextcloud-sso-secret.sops.yaml
   - litellm-sso-secret.sops.yaml
   - netbird-sso-secret.sops.yaml

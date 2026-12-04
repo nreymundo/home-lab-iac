@@ -17,3 +17,4 @@ resources:
   - kopia.yaml
   - syncthing.yaml
   - dev.yaml
+  - vikunja.yaml
