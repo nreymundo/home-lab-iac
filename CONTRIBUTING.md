@@ -10,13 +10,21 @@ Guidelines for contributing to the home-lab-iac repository.
 # Clone the repository
 git clone https://github.com/nreymundo/home-lab-iac.git
 cd home-lab-iac
-
-# Check required host tools
-scripts/bootstrap-host-tools.sh --check
-
-# Install pre-commit hooks
-pre-commit install
 ```
+
+On Arch- and Ubuntu-based systems, use `--check` to report missing tools or
+`--install` to install missing tools, the required Ansible collections, and the
+Git hooks:
+
+```bash
+scripts/bootstrap-host-tools.sh --check
+scripts/bootstrap-host-tools.sh --install
+```
+
+On other distributions, install the tools and Ansible collections listed in
+[`scripts/bootstrap-host-tools.sh`](scripts/bootstrap-host-tools.sh) manually.
+If you set up manually or only ran `--check`, install the Git hooks with
+`pre-commit install`.
 
 ### 2. Make Changes
 
@@ -31,6 +39,14 @@ Some hooks format files or encrypt and stage `*.sops.yaml` files. Review both `g
 
 ```bash
 git add <changed-paths>
+pre-commit run
+```
+
+The private-key and plaintext Kubernetes Secret guards inspect staged paths,
+even when invoked with `--files` or `--all-files`. If hooks rewrite files,
+review both diffs, re-stage the intended changes, and rerun before committing.
+
+```bash
 git commit -m "feat: descriptive commit message"
 git push origin feature/my-change
 ```
@@ -77,7 +93,8 @@ The repository uses pre-commit to enforce code quality:
 ### Running Hooks
 
 ```bash
-# Run all hooks on all files. Some hooks can format, encrypt, and stage files.
+# Run the default-stage hooks across the repository; index-based guards still
+# inspect only staged paths. Some hooks can format, encrypt, and stage files.
 pre-commit run --all-files
 
 # Run specific hook
@@ -138,7 +155,7 @@ Use the [delete-comment skill](.agents/skills/delete-comment/SKILL.md) for audit
 
 - Use `app-template` chart for applications
 - Use standard Kustomize components (`bjw-s-defaults`, `common-env`, `ingress/traefik-base`, `storage/backup-policy`)
-- Follow naming convention: `<app-name>.lan.${CLUSTER_DOMAIN}`
+- Use `<app-name>.lan.${CLUSTER_DOMAIN}` for internal ingress by default. For public ingress or other exceptions, copy the full hostname pattern from a matching sibling ingress.
 - Add Longhorn backup labels via `storage/backup-policy` component or manually
 - Include `kustomization.yaml` in app directories
 - The common workload shape is an `app-template` `helmrelease.yaml` plus `kustomization.yaml`, with optional secrets and workload-local resources. `external-proxy/` is an intentional exception that uses direct Service, Endpoints, and Ingress YAML; other apps may also have variants or extra resources.
@@ -291,32 +308,12 @@ sops edit unraid/config/boot.sops.yaml
 `configure.sh` compiles them into Unraid's system terminfo database when needed;
 the `go` script recompiles the persistent source during boot.
 
-`unraid/stacks.yaml` records the Compose Manager stack inventory.
-Application Compose files and any necessary Dockerfiles belong together under
-`unraid/apps/<app>/`. Existing Docker containers are not adopted or migrated by
-the host-baseline commands. VM definitions remain in `terraform/instances/vm/`.
-
-Garage uses `junkerderprovinz/garage:latest` on Unraid's existing `br0` network
-with address `192.168.10.71`. `configure.sh apply` installs its Compose file and
-autostart marker; use Compose Manager to start and update the stack. Existing
-clients use S3 on port 9000, websites on port 3902, and the admin API on port 3903.
-Configuration and metadata persist under `/mnt/apps/appdata/garage/`; object
-blocks persist under `/mnt/user/s3/blocks/`. Container mounts preserve the original
-`/var/lib/garage/meta` and `/var/lib/garage/data` paths. The existing Kubernetes
-Garage UI remains the client-facing management interface.
-
-Kopia is managed by Compose Manager from `unraid/apps/kopia/compose.yaml`.
-Its existing configuration stays at `/mnt/apps/appdata/kopia/`, with the cache
-under `cache/` in the same appdata directory. The stack preserves hostname
-`kopia`, port 51515, the local-backup directory under `backups/` in the same
-appdata directory, and FUSE access. UI authentication
-uses the existing `/config/htpasswd`; plaintext UI credentials are not needed in
-Compose. Start and update it through Compose Manager, not DockerMan.
-
-Syncthing is managed by Compose Manager from `unraid/apps/syncthing/compose.yaml`.
-Its existing `/mnt/apps/appdata/syncthing/` configuration preserves the device
-identity, peers, folder paths, and index. Ports 8384/TCP, 22000/TCP, and 21027/UDP
-and the `/mnt/user:/sync/array` bind mount remain unchanged.
+[`unraid/stacks.yaml`](unraid/stacks.yaml) lists Compose Manager projects;
+[`unraid/config.yaml`](unraid/config.yaml) maps their files to host paths.
+Keep Compose files and any Dockerfiles together under `unraid/apps/<app>/`.
+`configure.sh apply` deploys the managed files but does not adopt or migrate
+existing containers. Start and update stacks through Compose Manager, not
+DockerMan. VM definitions remain in `terraform/instances/vm/`.
 
 Validate changed Unraid scripts with ShellCheck/shfmt and the applicable
 pre-commit hooks. Live plugin installation/removal is an explicit apply; test
