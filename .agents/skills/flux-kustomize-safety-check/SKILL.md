@@ -121,7 +121,7 @@ output, stop and locate the hand-maintained `ks/` or source manifest that owns
 the behavior. Do not hide a source, ordering, or path fix in generated
 bootstrap content.
 
-## Read-only validation sequence
+## Static validation (no cluster required)
 
 Render the changed leaf first, then every relevant parent Kustomization discovered
 in the inclusion trace. Use the load restrictor when a component or referenced
@@ -130,27 +130,33 @@ file is outside the Kustomization root:
 ```bash
 kubectl kustomize --load-restrictor=LoadRestrictionsNone <changed-leaf-path> >/dev/null
 kubectl kustomize --load-restrictor=LoadRestrictionsNone <parent-path> >/dev/null
-kubectl kustomize --load-restrictor=LoadRestrictionsNone <parent-path> \
-  | kubectl apply --dry-run=client -f -
 ```
 
-Repeat for the actual workload/storage/infrastructure and production ordering
-parents found above; do not substitute a single narrow render for a parent
-inclusion check. Then run the repository-wide rendered validation and the
-file-scoped hooks:
+Render the actual workload, storage, infrastructure, and ordering parents
+found above as applicable. Inspect the rendered inventory for the expected
+group/kind, namespace, and name (or expected absence for a removal); a
+successful render alone does not prove inclusion. Do not dump Secret values.
+Then run the repository's rendered schema check and applicable file hooks:
 
 ```bash
 scripts/kubeconform.sh
 pre-commit run --files <changed-file> [<additional-changed-file>...]
 ```
 
-`kubectl apply --dry-run=client` is the apply-shaped check; plain `kubectl
-apply`, `kubectl delete`, and imperative patches are not validation. Hooks may
-encrypt or stage SOPS files, so inspect the resulting diff when they touch
-encrypted manifests.
+`scripts/kubeconform.sh` renders tracked Kustomizations and skips missing
+schemas. Static rendering does not prove Flux substitution or decryption,
+dependency readiness, or chart rendering. Hooks can rewrite files or stage
+SOPS inputs; use the SOPS lifecycle skill when encrypted manifests are involved.
+
+## Read-only live validation
+
+With an intended, reachable Kubernetes context, optionally pipe the parent
+render to `kubectl apply --dry-run=client -f -`. It does not persist objects
+but may need API discovery; keep it separate from offline checks. Never pass
+decrypted Secret data into the dry run.
 
 For an existing deployment that is not appearing, read live status without
-mutating it when access is available:
+mutating it:
 
 ```bash
 flux get kustomizations

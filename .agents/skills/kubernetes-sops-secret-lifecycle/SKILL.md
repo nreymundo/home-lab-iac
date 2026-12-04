@@ -45,22 +45,11 @@ value:
    kube-replicator annotation, or another explicitly documented mechanism;
 5. rollout/reload behavior and any dependency ordering that must be preserved.
 
-Use repository search and reads to trace names and keys. A file being present
-under a directory does not make it active. In particular:
-
-- workload resources are included by the app Kustomization and then by
-  `kubernetes/apps/production/kustomization.yaml`, which is reconciled as
-  `apps-manifests` with `prune: true`;
-- infrastructure install/config resources are included by their local
-  Kustomization and then by a numbered Flux Kustomization under
-  `kubernetes/clusters/production/ks/`;
-- `apps-manifests` currently depends on `apps-storage` and `traefik-config`;
-  Authentik install/config and kube-replicator have their own `dependsOn`
-  contracts. Inspect the actual manifests rather than inferring order from
-  filenames;
-- a replicated Secret's contract is source Secret → `replicate-to` annotation
-  → kube-replicator → consumer-namespace replica → consumer reference. Do not
-  replace that with a copied workload-local credential.
+Use repository search to trace names and keys. For Kubernetes inclusion and
+ordering, use `flux-kustomize-safety-check`; do not infer them from file presence
+or numbering. For Authentik provider and consumer wiring, use
+`authentik-oidc-app-change`. A replicated Secret remains owned by its source:
+trace the delivery annotation, replicator, replica, and actual consumer.
 
 If the source and consumer disagree on namespace, Secret name, key name, or
 delivery mechanism, stop and fix the source contract rather than adding a
@@ -180,24 +169,23 @@ secret lifecycle resumes only after the owner supplies and approves it.
 
 ## Pre-commit encryption and staging
 
-The repository's `sops-auto-encrypt` hook runs for changed `*.sops.yaml` and
-`*.sops.yml` files except the root `.sops.yaml`. It skips a file that already
-contains a `sops:` stanza; otherwise it runs SOPS in place and stages the file
-with `git add`. This means the hook can change both the worktree and the index.
+The `sops-auto-encrypt` hook processes matching `*.sops.yaml` and `*.sops.yml`
+inputs (except the root `.sops.yaml`). It skips encryption for files with a
+`sops:` stanza. If it encrypts any input, it stages **every path passed to the
+hook**, including already-encrypted files that may have unstaged edits.
 
-Run the applicable hook only on intended paths:
+Check worktree and index state before and after hooks. Pass only intended paths;
+do not include files with unrelated unstaged edits. Prefer `sops edit` over
+relying on hook auto-encryption. The plaintext-manifest guard skips files by
+SOPS suffix; neither it nor the stanza alone proves encryption or integrity.
 
 ```bash
 pre-commit run --files <changed-secret> [<other-intended-file>...]
 ```
 
-Then inspect both views:
-
-```bash
-git status --short
-git diff -- <intended-paths>
-git diff --cached -- <intended-paths>
-```
+Use `git status --short`, `git diff --name-only`, and `git diff --cached --name-only`
+to inspect both views. Inspect content only after verifying it is encrypted or
+using a redacted diff that cannot reveal values.
 
 Do not reset, restore, or unstage unrelated pre-existing work. If a hook stages
 an unintended path or produces a plaintext artifact, stop, remove only the
@@ -213,10 +201,9 @@ without displaying secret values:
 - inspect `git status`, `git diff --name-only`, and redacted/metadata-only diffs;
 - verify the file is named `*.sops.yaml`/`*.sops.yml`, contains a SOPS stanza,
   and is included by the owning Kustomization;
-- render the owning Kustomization and each relevant parent with output sent
-  to `/dev/null`; for example, a replicated OIDC source is rendered from
-  `kubernetes/infrastructure/security/authentik/install`. Run file-scoped
-  hooks separately and check the index for automatic staging;
+- follow `flux-kustomize-safety-check` for the owning Kustomization and relevant
+  parents, without displaying rendered Secret content; run file-scoped hooks
+  separately and check the index for automatic staging;
 - where an integrity check is authorized, use
   `sops --decrypt <file> >/dev/null` (or an equivalent output-to-`/dev/null`
   form) and never send decrypted output to a terminal, log, artifact, or

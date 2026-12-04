@@ -5,7 +5,8 @@ description: >-
   S3 state, 1Password SSH key lookup, generated Ansible inventory, and K3s topology
   contracts. Use for Terraform modules, VM/LXC/cloud roots, backend changes,
   K3s node topology, Proxmox, Unraid, Hetzner, or Terraform validation and
-  planning.
+  planning. For Unraid, use this only for Terraform-managed guests; host plugins
+  and Compose belong to `unraid/AGENTS.md`.
   Pair with `layered-impact-check` when inventory, Ansible,
   Packer-template compatibility, or cluster assumptions cross the root boundary.
   Do NOT use for Packer-only, Ansible-only, or pure Kubernetes manifest work.
@@ -62,8 +63,10 @@ equivalent), and `ansible_inventory.tf` (when the root feeds Ansible).
   distinguish Ansible-owned inventory and local overlays.
 - **`providers.tf`** declares the S3 backend and state key. A backend or key
   change can require state migration; do not treat it as a formatting change.
-- **K3s fleet topology**: prefer the current `local.k3s.nodes`-driven pattern
-  over older count-based patterns.
+- **Terraform-managed K3s VMs**: preserve the `local.k3s.nodes`-driven pattern.
+  This root does not define the active bare-metal fleet. Check composed Ansible
+  inventory and the [K3s guide](../../../docs/k3s-provisioning.md) before making
+  fleet assumptions.
 - **Credentials** are supplied at runtime. Reuse `terraform/scripts/fetch-ssh-public-keys.sh`
   for 1Password SSH public-key lookups; do not inline credentials.
 
@@ -93,10 +96,9 @@ equivalent), and `ansible_inventory.tf` (when the root feeds Ansible).
 
 ```bash
 ROOT=terraform/instances/vm/k3s_nodes   # or .../instances/lxc/<name> or .../cloud/<provider>/<root>
-terraform -chdir="$ROOT" init
+terraform -chdir="$ROOT" init -backend=false
 terraform -chdir="$ROOT" fmt -check
 terraform -chdir="$ROOT" validate
-terraform -chdir="$ROOT" plan    # requires backend + provider creds; live
 
 # When the root feeds Ansible, inspect the Terraform-owned output and consumers:
 git diff -- ansible/inventories/<generated-inventory>.yml
@@ -111,9 +113,14 @@ packer fmt -check -recursive "$TEMPLATE"
 packer validate "$TEMPLATE"
 ```
 
-`fmt -check` and `validate` are read-only and safe to run freely. `plan` and
-`apply` need the configured backend and provider credentials and are live ops
-— call them out explicitly and confirm before running.
+Use a fresh working directory for backend-disabled initialization. If the root
+feeds Ansible, inspect any inventory diff only after separately approved
+generation; static validation does not regenerate the file.
+
+Plan separately and only after approval. Initialize the actual root against its
+configured backend for that operation; do not use the backend-disabled validation
+directory. A plan uses backend, provider, and any required runtime credentials.
+An apply or state migration is a separate approved operation.
 
 Pre-commit runs `terraform-fmt`. CI runs Terraform formatting, Checkov, and
 Trivy for `terraform/` changes. Terraform `validate` and `plan` remain local.

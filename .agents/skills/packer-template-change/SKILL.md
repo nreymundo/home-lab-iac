@@ -126,11 +126,14 @@ Avoid repeated builds as a debugging method. A wrapper that performs generation
 and a build is not a harmless validation command; inspect it and use only a
 non-build preparation mode unless the live build has been approved.
 
-## Read-only validation
+## Static validation
 
-Run the required checks for every affected, dynamically discovered template
-root. If a wrapper prepares required generated inputs, perform that preparation
-according to its documented workflow before validation:
+For every affected template root, supply required validation variables. If an
+answer file needs preparation, follow [the generation-only procedure](../../../packer/AGENTS.md#validation):
+use `packer/scripts/generate-autoinstall.sh` with the wrapper's input and output
+paths. It requires `op`, `jq`, `OP_SERVICE_ACCOUNT_TOKEN`, and
+`IAC_1PASSWORD_VAULT_ID`. Use the approved credential context only; do not run
+`build.sh` as validation because it proceeds to `packer build`.
 
 ```bash
 packer init <template-root>
@@ -145,13 +148,12 @@ inputs they affect:
 pre-commit run --files <changed-file> [<additional-changed-file>...]
 ```
 
-When a Terraform consumer's contract is affected, run its root's read-only
-`terraform init`, `terraform fmt -check`, and `terraform validate`; inspect
-generated inventory output without editing it. When Ansible assumptions are
-affected, run the relevant `ansible-lint` and playbook `--syntax-check` checks
-with `ANSIBLE_CONFIG=ansible/ansible.cfg`. Terraform `plan`, Ansible `--check`,
-and any host/image operation require their own explicit live-operations approval
-and are not implied by Packer validation.
+When a Terraform consumer's contract is affected, follow [Terraform's static
+validation procedure](../../../terraform/AGENTS.md#validation), including
+`init -backend=false` in a fresh working directory. Inspect generated inventory
+without editing it. For affected Ansible assumptions, follow
+`ansible-role-playbook-change`. Terraform planning, Ansible checks against real
+hosts, and any host or image mutation require separate live-operation approval.
 
 ## Explicit live-build boundary
 

@@ -8,18 +8,17 @@ description: >-
   "Grafana datasource is missing/broken", "Loki/Tempo logs/traces not flowing",
   "Prometheus target down", "ServiceMonitor not scraped", "Alloy/OTel pipeline
   failing", or "Grafana provisioning reset/lost". Especially relevant for
-  Grafana datasource UID stability, provisioned-at-startup resources, and the
-  OTel → Tempo → Loki → Grafana wiring. Do NOT use for app-level logging
-  questions, Alertmanager rule authoring outside this stack, or general
-  workload onboarding.
+  Grafana datasource UID stability, startup provisioning, and signal routing
+  through the collectors and backends. Not for app-level logging questions,
+  alerts outside this stack, or general workload onboarding.
 ---
 
 # Kubernetes Observability Debugging
 
-This is a centralized pipeline: Alloy and OTel collect, Loki stores logs,
-Tempo stores traces, Prometheus stores metrics, Grafana visualizes. Recent
-history shows repeated breakage specifically around Grafana provisioning and
-datasource UID stability — handle those areas carefully.
+Trace each signal independently. For OTLP input, the OpenTelemetry Collector
+exports traces to Tempo, logs to Loki, and metrics to Prometheus. Alloy also
+collects signals; follow its configured destinations. Grafana queries the
+backends and can link traces to Loki logs; it is not an ingestion hop.
 
 ## When to use
 
@@ -65,40 +64,33 @@ the observability install and config trees.
    - Tempo: same pattern; trace ingestion depends on OTel exporter config.
    - Prometheus: `kubectl get prometheus,podmonitor,servicemonitor -A`
      (cluster-wide; these CRs may live in any namespace).
-4. **Visualization (Grafana)**: see section below — this is the most fragile
-   area in recent history.
-5. **End-to-end**: confirm a known-good log/traces/metric query returns data in
-   Grafana before declaring the pipeline healthy.
+4. **Visualization**: check the owning Grafana provisioning configuration below.
+5. **End-to-end**: confirm a known-good query for the affected signal returns
+   data in Grafana before declaring that path healthy.
 
-## Grafana provisioning (fragile — read before editing)
+## Grafana provisioning
 
-Recent commits show repeated trouble with: provisioned datasource UID
-stability, startup-time resource provisioning, decoupled Tempo datasource
-provisioning, and OTel integration. When changing Grafana provisioning:
+Read `grafana.sidecar` and `grafana.additionalDataSources` in the
+kube-prometheus-stack install HelmRelease before changing provisioning:
 
-- Preserve existing datasource **UIDs** — dashboards reference them by UID, not
-  by name. Renaming without keeping the UID silently breaks every dashboard
-  that uses that datasource.
+- Preserve existing datasource **UIDs**; dashboards and cross-datasource links
+  such as Tempo's `tracesToLogsV2` reference them rather than display names.
 - Prefer **provision at startup** over imperative creation so a Grafana restart
   returns to a known state. If a datasource keeps "disappearing", it is usually
   a provisioning-vs-runtime conflict.
 - Keep Tempo and Loki provisioning **decoupled** so a failure in one does not
   block the other.
-- When integrating OTel, verify the collector's exporter endpoint and the
-  Grafana datasource point at the same in-cluster service.
+- Compare the collector's exporter with the backend's ingestion endpoint and
+  the Grafana datasource with its query endpoint; the protocols and ports can
+  differ even when the service name is identical.
 
 ## Validation
 
-```bash
-# Example: render both kube-prometheus-stack roots when both are affected.
-kubectl kustomize --load-restrictor=LoadRestrictionsNone \
-  kubernetes/infrastructure/observability/kube-prometheus-stack/install >/dev/null
-kubectl kustomize --load-restrictor=LoadRestrictionsNone \
-  kubernetes/infrastructure/observability/kube-prometheus-stack/config >/dev/null
-scripts/kubeconform.sh
-# Run pre-commit with the exact changed paths, not the entire stack tree.
+Use `flux-kustomize-safety-check` for the affected install/config roots and
+their parent paths. Check live status separately, using the intended context
+and avoiding sensitive log payloads:
 
-# Live (only if reachable + intended)
+```bash
 kubectl -n observability get pods
 kubectl get prometheus,servicemonitor,podmonitor -A
 flux get helmreleases -A | grep -E 'loki|tempo|alloy|kube-prometheus|opentelemetry'
@@ -111,13 +103,11 @@ flux get helmreleases -A | grep -E 'loki|tempo|alloy|kube-prometheus|opentelemet
   conflict with on next restart.
 - Treating an OTel or Alloy config change as local — verify the downstream
   storage and Grafana datasource still match.
-- Using `kubectl apply` against live objects to "test" when `kubectl
-  kustomize` + `--dry-run=client` answers the question.
+- Using a live mutation to test an issue that local rendering or read-only
+  status can explain.
 
 ## References
 
 - `kubernetes/infrastructure/AGENTS.md`, `kubernetes/AGENTS.md`
 - `kubernetes/infrastructure/observability/*/install/`
 - `kubernetes/clusters/production/ks/` (reconciliation order)
-- Recent history (Grafana provisioning cluster): commits `ca1cdb2`, `be1e5d7`,
-  `14ddafb`, `c2fcf9b`, `186ed05`, `cb2ca70`, `1af2cc6`, `45171e0`

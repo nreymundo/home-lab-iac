@@ -101,12 +101,20 @@ runs to the intended host or subgroup.
 ANSIBLE_CONFIG=ansible/ansible.cfg ansible-lint --project-dir ansible ansible/playbooks/ ansible/roles/
 ANSIBLE_CONFIG=ansible/ansible.cfg ansible-playbook ansible/playbooks/<playbook>.yml --syntax-check
 
-# Against reachable target hosts only (live)
-ANSIBLE_CONFIG=ansible/ansible.cfg ansible-playbook ansible/playbooks/<playbook>.yml --check
+# Resolve inventory and preview the target set before requesting live access.
+ANSIBLE_CONFIG=ansible/ansible.cfg ansible-inventory --graph
+ANSIBLE_CONFIG=ansible/ansible.cfg ansible-playbook ansible/playbooks/<playbook>.yml --limit <host-or-group> --list-hosts
 ```
 
-`--check` is a live operation against real hosts — confirm before running. For
-routine validation prefer `ansible-lint` and `--syntax-check`.
+After confirming the intended target set and obtaining approval for the live
+check, run:
+
+```bash
+ANSIBLE_CONFIG=ansible/ansible.cfg ansible-playbook ansible/playbooks/<playbook>.yml --limit <host-or-group> --check
+```
+
+`--check` connects to real hosts; task behavior and coverage can differ from a
+normal run. For routine validation prefer lint, syntax, and inventory checks.
 
 Pre-commit runs `ansible-lint`. The
 [CI workflow](../../../.github/workflows/ci.yml) runs Ansible lint for

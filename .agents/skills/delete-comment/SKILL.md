@@ -15,15 +15,17 @@ description: >-
    such as shebangs, schema hints, lint controls, and Renovate metadata. Do not
    hand-edit generated files, patch context, or SOPS-encrypted files.
    Use `pre-commit run list-comments --hook-stage manual --all-files` to list
-   the ratchet's current findings and their source locations.
+   remaining prose comments and their locations, including baselined comments.
+   The listing is not a violation report; apply the requested path scope yourself.
 2. Read the surrounding implementation before classifying each prose comment:
    - **Tautology:** repeats code. Delete it.
    - **Stale:** describes obsolete behavior, dead examples, or abandoned options.
      Delete it without reactivating the old code.
-   - **Excuse:** justifies a workaround that should be replaced. Check for an
-     existing issue, then file or reuse one before deleting the comment. Include
-     the source path, concrete problem, and acceptance criteria. Exclude secrets
-     and do not change runtime behavior in the cleanup.
+   - **Excuse:** justifies a workaround that should be replaced. Find an
+     existing issue or, with explicit authorization, file one before deleting
+     the comment. Otherwise propose the issue and leave the comment in place.
+     Include the source path, problem, and acceptance criteria; exclude secrets
+     and leave runtime behavior unchanged.
    - **Decision Record:** explains a current, non-obvious constraint or trade-off.
      Move the rationale, consequences, and revisit trigger to the relevant ADR
      in `docs/decisions-and-tradeoffs.md`. Link the owning source and merge with
@@ -39,10 +41,12 @@ description: >-
    pre-commit run comment-ratchet --all-files
    ```
 
-   The prune hook edits the baseline and pre-commit may report that as a file
-   modification. Never add baseline entries. Run the affected layers' static
-   checks; compare parsed configuration and rendered output when possible. No
-   live operations are needed for comment cleanup.
+   Prune is repository-wide even for a scoped cleanup. Check that the baseline
+   diff drops only entries from the intended cleanup; if unrelated edits affect
+   it, stop and report the scope conflict. Pre-commit may report the rewritten
+   baseline as a file modification. Never add baseline entries. Run the affected
+   static checks and compare parsed configuration and rendered output when
+   possible. No live operations are needed.
 5. Report comment-only lines removed, inline comments deleted, remaining
    comment-only lines, ADRs, issue links, and checks actually run. Count lines
    of source removed, not added ADR or baseline lines.

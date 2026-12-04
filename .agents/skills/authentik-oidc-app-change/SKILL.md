@@ -114,9 +114,9 @@ Derive every URL from the app's actual configuration and the closest working
 sibling. Never infer a callback from a rendered hostname or make a callback
 wildcard convenient:
 
-- issuer discovery is normally
-  `https://sso.${CLUSTER_DOMAIN}/application/o/<application-slug>/.well-known/openid-configuration`;
-  use the app's exact issuer form, including its trailing slash convention;
+- the issuer is normally `https://sso.${CLUSTER_DOMAIN}/application/o/<application-slug>/`;
+  its discovery document is at `.well-known/openid-configuration` relative to
+  that issuer. Supply whichever form the app actually expects.
 - every Authentik `redirect_uris[].url` uses `matching_mode: strict`;
 - copy the complete callback path, scheme, host, port, trailing slash, casing,
   mobile scheme, and logout/device callback from the app's documented flow;
@@ -252,60 +252,22 @@ native provider per proxy-only app. If an ingress already has a native app
 login, decide explicitly whether the middleware is redundant or intentionally a
 second boundary before changing either route.
 
-## Kustomize and dependency ordering
+## Inclusion, ordering, and secrets
 
-Trace inclusion, not just file presence.
+For native OIDC, verify the source Secret appears in the Authentik install
+inventory, not in the consumer inventory. The workload references the replica
+created by kube-replicator. For forward-auth, verify any new middleware or chain
+appears in its owning Authentik or Traefik config inventory and the app references
+the intended chain.
 
-### Native OIDC
+Use the `flux-kustomize-safety-check` skill to trace leaf-to-parent inclusion and
+the actual Flux dependencies. App reconciliation does not gate on Authentik or
+kube-replicator readiness; verify the provider and replica independently. Check
+for opposite-direction replication before changing ordering, as with Camofox.
 
-- add the source SOPS Secret to
-  `kubernetes/infrastructure/security/authentik/install/kustomization.yaml`;
-- add its `<APP>_CLIENT_ID`/`<APP>_CLIENT_SECRET` references to the Authentik
-  HelmRelease and the provider blueprint;
-- do not list the Authentik source Secret in the workload Kustomization; the
-  replicator creates the consumer-namespace replica;
-- consume the replica from the workload HelmRelease with `secretKeyRef`;
-- ensure the app's own Kustomization includes every local resource it consumes,
-  and `kubernetes/apps/production/kustomization.yaml` includes the app;
-- if the app is new, check the `apps-manifests` Flux Kustomization because it
-  has `prune: true` and owns the active workload inventory.
-
-### Forward-auth
-
-- a generic gatekeeper annotation normally needs no new Authentik provider,
-  secret, or Authentik config file;
-- if a middleware or chain is new, include it in the owning Authentik or
-  Traefik config Kustomization and verify the corresponding Flux Kustomization
-  path;
-- include the app in its owning app Kustomization and production aggregator;
-- do not add a new cluster ordering object for an ordinary app. Follow the
-  existing dependency graph: `traefik-install` → `traefik-config`,
-  `authentik-install` → `authentik-config`, and `apps-manifests` waits for
-  `apps-storage` and `traefik-config`. Inspect the actual `dependsOn` fields
-  before proposing an ordering change.
-
-The native source/provider/application is reconciled by `authentik-install`;
-forward-auth middleware and callback resources are reconciled by
-`authentik-config` while the shared chain is in `traefik-config`. The
-kube-replicator must be installed before a native consumer can receive its
-replica. Do not claim ordering from numeric filenames alone.
-
-## SOPS safety
-
-This workflow never creates or exposes secret values. Follow the dedicated
-`kubernetes-sops-secret-lifecycle` skill for creation, editing, rotation,
-recipient changes, ownership, and non-disclosing checks. The SOPS MAC includes
-unencrypted metadata. Do not patch a `*.sops.yaml` file directly. Use SOPS to
-re-encrypt the complete document after changing data or metadata, then validate
-the changed Secret without printing it:
-
-```bash
-sops --decrypt kubernetes/infrastructure/security/authentik/install/<app>-sso-secret.sops.yaml >/dev/null
-```
-
-Never send decrypted output to the terminal, a log, a rendered-manifest file,
-`kubectl get -o yaml`, or a commit. If the task explicitly forbids decryption,
-skip this check and report that limitation to the parent orchestrator.
+This workflow never exposes secret values. Use `kubernetes-sops-secret-lifecycle`
+for Secret creation and edits (including MAC-protected metadata), rotation, and
+non-disclosing verification. Never print or fetch live Secret data.
 
 ## Validation and actual login/callback proof
 
@@ -322,26 +284,13 @@ Static validation must prove the complete selected branch:
 - both: prove each list independently and check for redirect loops or two
   competing session owners.
 
-Run these repository checks from the root. Set `APP_DIR` to the tracked
-workload root (for example `kubernetes/apps/apps/utils/karakeep`), and pass
-the exact changed paths to the hooks, including Authentik-side files.
+Use `flux-kustomize-safety-check` for static validation of the affected workload,
+production parent, and Authentik or Traefik paths. Pass all intended changed
+paths to the hooks, observing the SOPS skill's staging precautions.
 
-```bash
-kubectl kustomize --load-restrictor=LoadRestrictionsNone \
-  kubernetes/infrastructure/security/authentik/install >/dev/null
-kubectl kustomize --load-restrictor=LoadRestrictionsNone \
-  kubernetes/infrastructure/security/authentik/config >/dev/null
-kubectl kustomize --load-restrictor=LoadRestrictionsNone \
-  kubernetes/infrastructure/networking/traefik/config >/dev/null
-kubectl kustomize --load-restrictor=LoadRestrictionsNone "$APP_DIR" >/dev/null
-kubectl kustomize --load-restrictor=LoadRestrictionsNone \
-  kubernetes/apps/production >/dev/null
-scripts/kubeconform.sh
-pre-commit run --files <changed-file> [<changed-file>...]
-```
-
-Do not treat rendering as proof that the login works. With live access, perform
-an actual browser test in a private session and record only status/URL facts:
+Rendering does not prove login works. With authorized live access and an
+authorized test account for each required case, use a private browser session.
+Record only status and sanitized URL facts; omit query strings and credentials.
 
 ### Native OIDC test
 

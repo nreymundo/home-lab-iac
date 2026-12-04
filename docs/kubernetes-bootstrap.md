@@ -331,13 +331,15 @@ kubectl get scheduledbackup -A
 kubectl get pods -A
 ```
 
-For registry validation (embedded peer sharing + direct upstream):
+For registry validation, set `K3S_HOST` to a reachable server from the current
+[K3s inventory](k3s-provisioning.md#current-server-fleet). The image pull changes
+the node's cache and needs approval separately from inspecting the unit.
 
 ```bash
 # Embedded registry flag present on each node's K3s unit
-ssh k3s-node-02 'systemctl cat k3s | grep -- --embedded-registry'
+ssh "$K3S_HOST" 'systemctl cat k3s | grep -- --embedded-registry'
 # A pull resolves through peer cache or direct upstream
-ssh k3s-node-02 'sudo k3s crictl pull ghcr.io/oras-project/oras:v1.2.3'
+ssh "$K3S_HOST" 'sudo k3s crictl pull ghcr.io/oras-project/oras:v1.2.3'
 ```
 
 ## Troubleshooting

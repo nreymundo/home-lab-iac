@@ -75,48 +75,24 @@ not an edit target.
 
 | Changed in | Likely downstream impact | Verify |
 |---|---|---|
-| `packer/<template>/` | Terraform roots that clone this template; cloud-init, disks, users, image, and node bring-up compatibility | `packer validate`; inspect every Terraform root that references the template name and re-check its generated inventory/Ansible consumers |
-| `terraform/modules/`, `terraform/instances/`, `terraform/cloud/` | Root-owned generated `ansible/inventories/*`, host labels, users, topology assumptions consumed by Ansible roles and K3s playbooks | `terraform fmt/validate/plan`; inspect the generated inventory diff; validate affected playbook and group assumptions |
-| `ansible/roles/`, `ansible/playbooks/` | K3s cluster state, host configuration, cluster assumptions Flux then builds on | `ansible-lint`, `--syntax-check`, `--check` on reachable hosts |
+| `packer/<template>/` | Terraform roots that clone this template | Trace template IDs, cloud-init, disks, users, and downstream guest assumptions. |
+| `terraform/modules/`, `terraform/instances/`, `terraform/cloud/` | Consuming roots, generated inventories, and Ansible topology assumptions | Find each inventory target, then check host identities and groups against consuming playbooks and roles. |
+| `ansible/roles/`, `ansible/playbooks/` | Configuration of hosts and any K3s assumptions Flux relies on | Check composed host selection, labels, and role or inventory settings used by the cluster. |
 | `ansible/inventories/*` | Mixed ownership. For generated inventory, trace the Terraform root and `local_file` target; for Ansible-owned groups or overlays, follow `ansible/README.md`. | Check the header and validate how the composed inventory resolves groups and hosts |
 | `kubernetes/infrastructure/` | Flux ordering, shared sources and secrets, and downstream workloads | Render the actual service install/config path from `kubernetes/clusters/production/ks/*.yaml`; the infrastructure root only includes `sources` and `config` |
 | `kubernetes/components/` | All workloads that reference the component (search before assuming local) | `kubectl kustomize` on representative consumers |
 | `kubernetes/clusters/production/ks/` | Reconciliation order and rendered inventory (`prune: true` deletes removed objects) | `kubectl kustomize kubernetes/clusters/production/ks`; `flux get kustomizations` |
 
-## Layer validation commands
+## Validation handoff
 
-Run only the ones matching changed layers. `plan`, `--check`, and live flux
-reconciliation need credentials/hosts and may be live ops.
+Select the implementation skill for each affected layer:
+`packer-template-change`, `terraform-infrastructure-change`,
+`ansible-role-playbook-change`, or `flux-kustomize-safety-check`. Identify the
+exact roots, inventories, playbooks, and Flux targets to check, but use the
+owning skill or subtree instructions for commands and prerequisites.
 
-```bash
-# Packer
-TEMPLATE=packer/<template>
-packer init "$TEMPLATE"
-packer fmt -check -recursive "$TEMPLATE"
-packer validate "$TEMPLATE"
-
-# Terraform (per modified root, including cloud roots)
-ROOT=terraform/instances/vm/k3s_nodes   # or terraform/instances/lxc/... or terraform/cloud/...
-terraform -chdir="$ROOT" init
-terraform -chdir="$ROOT" fmt -check
-terraform -chdir="$ROOT" validate
-terraform -chdir="$ROOT" plan    # requires backend + provider creds; live
-# After the approved generation step, inspect the root-owned output:
-git diff -- ansible/inventories/<generated-inventory>.yml
-
-# Ansible
-ANSIBLE_CONFIG=ansible/ansible.cfg ansible-lint ansible/playbooks/ ansible/roles/
-ANSIBLE_CONFIG=ansible/ansible.cfg ansible-inventory --graph
-ANSIBLE_CONFIG=ansible/ansible.cfg ansible-playbook ansible/playbooks/<playbook>.yml --syntax-check
-# With reachable target hosts only:
-ANSIBLE_CONFIG=ansible/ansible.cfg ansible-playbook ansible/playbooks/<playbook>.yml --check
-
-# Kubernetes
-kubectl kustomize --load-restrictor=LoadRestrictionsNone <changed-path> >/dev/null
-scripts/kubeconform.sh
-flux get kustomizations
-flux get helmreleases -A
-```
+Separate local checks from credentialed plans and read-only live checks. Report
+any separately requested live mutation as a rollout step, not validation.
 
 ## Output to produce
 
@@ -127,10 +103,8 @@ For each proposed change, return:
    `ansible_inventory.tf`, exact inventory file, and the inspected diff.
 3. **Downstream consumers** that must be checked (concrete playbooks, roles,
    group variables, and group assumptions).
-4. **Validation chain** to run, clearly labelled read-only vs live.
-5. Any **manual live step** required that the Git change alone cannot cover
-   (e.g. `terraform plan`, `ansible-playbook --check`,
-   `flux reconcile kustomization flux-system --with-source`).
+4. **Validation handoff** for each affected layer, labelled local or live.
+5. Any remaining checks or rollout steps that need separate authorization.
 6. Any Packer template compatibility checks when a Terraform root clones one.
 7. Whether the change **should be refused or redirected upstream** (e.g. a
    hand-edit to Terraform-generated inventory).
@@ -151,8 +125,7 @@ For each proposed change, return:
   hand those edits to the layer-specific skill.
 - Treating a `kubernetes/components/` change as local; all referencing consumers
   must be inspected.
-- Validating with `kubectl apply` when `kubectl --dry-run=client` or
-  `flux get` answers the question.
+- Using a live mutation as evidence that a proposed Git change is valid.
 
 ## References
 

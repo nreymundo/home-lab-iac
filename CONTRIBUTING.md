@@ -181,42 +181,56 @@ packer fmt -check -recursive "$TEMPLATE"
 packer validate "$TEMPLATE"
 ```
 
-Set `TEMPLATE` to each modified Packer template root and repeat the commands. If a template has a `build.sh` wrapper that prepares generated inputs, use that workflow as part of the build rather than bypassing it.
+Set `TEMPLATE` to each modified Packer template root. If validation needs a
+generated answer file, use the [generation-only procedure](packer/AGENTS.md#validation).
+The `build.sh` wrapper runs a live build; use it only for an approved build.
 
 ### Terraform
 
 ```bash
 ROOT=terraform/instances/vm/k3s_nodes
-terraform -chdir="$ROOT" init
+terraform -chdir="$ROOT" init -backend=false
 terraform -chdir="$ROOT" fmt -check
 terraform -chdir="$ROOT" validate
-terraform -chdir="$ROOT" plan
 ```
 
-Set `ROOT` to each modified Terraform root. `plan` requires the configured backend and provider credentials.
+Set `ROOT` to each modified Terraform root in a fresh working directory.
+Run `plan` separately only when approved, after initializing the actual root
+with the configured backend and supplying backend and provider credentials.
 
 ### Ansible
 
 ```bash
 ANSIBLE_CONFIG=ansible/ansible.cfg ansible-lint ansible/playbooks/ ansible/roles/
 ANSIBLE_CONFIG=ansible/ansible.cfg ansible-playbook ansible/playbooks/<playbook>.yml --syntax-check
-# With reachable target hosts:
-ANSIBLE_CONFIG=ansible/ansible.cfg ansible-playbook ansible/playbooks/<playbook>.yml --check
+ANSIBLE_CONFIG=ansible/ansible.cfg ansible-inventory --graph
+ANSIBLE_CONFIG=ansible/ansible.cfg ansible-playbook ansible/playbooks/<playbook>.yml --limit <host-or-group> --list-hosts
 ```
+
+After confirming the intended hosts, run an approved live check with the same
+`--limit <host-or-group>` and `--check` in place of `--list-hosts`.
 
 ### Kubernetes
 
 #### Safe local validation
 
 ```bash
-# Render a Kustomize path, then dry-run its rendered resources. The load
-# restrictor is required for this repository's shared component references.
-kubectl kustomize --load-restrictor=LoadRestrictionsNone <path> | kubectl apply --dry-run=client -f -
-
-# Validate all rendered Kustomizations
+# Render the changed leaf and the actual Flux target (repeat for each path).
+kubectl kustomize --load-restrictor=LoadRestrictionsNone <path> >/dev/null
 scripts/kubeconform.sh
+```
 
-# Read-only inspection of current Flux state
+Verify the expected objects appear in the rendered inventory. The schema check
+skips missing schemas; rendering does not prove Flux substitution, decryption,
+or Helm chart rendering.
+
+#### Read-only live validation
+
+With a reachable, intended cluster context, a client dry run does not persist
+objects but may require API discovery. Do not pipe decrypted Secrets into it.
+
+```bash
+kubectl kustomize --load-restrictor=LoadRestrictionsNone <path> | kubectl apply --dry-run=client -f -
 flux get all -A
 flux get helmreleases -A
 ```

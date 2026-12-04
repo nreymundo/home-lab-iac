@@ -1,13 +1,11 @@
 ---
 name: k8s-app-onboarding
 description: >-
-  Onboard a new Kubernetes workload with this repo's app-template, Kustomize,
-  SOPS, persistence, ingress, authentication, and Flux-inclusion contracts. Use
-  when the user says "add/deploy/onboard a new app", "create a HelmRelease for
-  X", "deploy container Y to the cluster", or asks to bring up a service end to
-  end. Do NOT use for infrastructure services, the `external-proxy/`
-  direct-YAML shape, a change confined to one existing app, or an Authentik-only
-  provider/client change (use `authentik-oidc-app-change`).
+  Scaffold a new Kubernetes app or add a sidecar, database, or backup resource
+  that changes an existing app's resource shape. Covers app-template, storage,
+  ingress, and workload inclusion. Use flux-kustomize-safety-check for routine
+  edits and authentik-oidc-app-change for identity changes. Not for cluster
+  infrastructure services or external-proxy direct YAML.
 ---
 
 # Kubernetes App Onboarding
@@ -20,8 +18,8 @@ reconciles cleanly through Flux without silently creating or deleting resources.
 
 - New deployable workload under `kubernetes/apps/apps/<category>/<app>/`.
 - Adding a sidecar HelmRelease, CNPG cluster, or backup job to an existing app.
-- Onboarding the workload side of native Authentik OIDC or Authentik
-  forward-auth.
+- Wiring the workload side of authentication as part of the scaffold; use
+  `authentik-oidc-app-change` for the identity and ingress-auth contract.
 
 Do not use for `kubernetes/infrastructure/` services or `external-proxy/`; those
 have different contracts (see `kubernetes/infrastructure/AGENTS.md` and
@@ -42,13 +40,8 @@ Ask only what is not obvious from the request:
 - port + health/readiness path
 - persistence needs: none / existing shared PVC / new manually declared PVC /
   controller-managed (CNPG, Longhorn via spec)
-- authentication: none, native OIDC, Authentik forward-auth, or a documented
-  runtime-reconciliation exception. Native Authentik OIDC uses the replicated
-  `<app>-sso-secret` from `kubernetes/infrastructure/security/authentik/install/`;
-  do not assume an app-local `<app>-oidc-secrets.sops.yaml`. That local filename
-  is conditional and is only for app-owned or explicitly established transformed
-  values, never a duplicate of `CLIENT_ID` / `CLIENT_SECRET`. A
-  `middleware-<app>.yaml` under `.../authentik/config/` is for forward-auth only.
+- authentication: none, native OIDC, or Authentik forward-auth; use the
+  Authentik skill to choose the mode before creating any credentials.
 - DB-backed? (per-app CNPG `Cluster` in `cnpg-cluster.yaml`)
 - DNS name (default `<app>.lan.${CLUSTER_DOMAIN}`)
 
@@ -71,19 +64,14 @@ kubernetes/apps/apps/<category>/<app>/
   cnpg-cluster.yaml       # only if DB-backed (controller-managed storage stays here)
 ```
 
-### Required bits in every HelmRelease
+### HelmRelease and workload checklist
 
-- `# renovate: datasource=docker depName=<image> registryUrl=<registry>` comment
-  directly above `repository:` (required by `renovate.json` custom regex
-  managers; without it the tag will not be tracked).
+- For an image tracked by Renovate's comment-based manager, use
+  `# renovate: datasource=docker depName=<image> registryUrl=<registry>` directly
+  above the adjacent `repository:` and `tag:` pair. Check `renovate.json` for
+  exceptions rather than assuming every image uses the same manager.
 - For ingress, copy the complete hostname expression from a matching sibling.
   AirTrail, for example, uses `airtrail.lan.${CLUSTER_DOMAIN}`.
-- Homepage cards are maintained centrally in
-  `kubernetes/apps/apps/utils/homepage/helmrelease.yaml` under
-  `config.services`; do not add mandatory `gethomepage.dev/*` discovery
-  annotations to the app ingress. Follow the nearest
-  `kubernetes/apps/apps/AGENTS.md` guidance, including complete card-set review
-  and an appropriate dashboard icon.
 - `persistence.<name>` referencing the PVC `claimName` when a manually declared
   PVC is used.
 - Probes (liveness/readiness/startup) — match the sibling's shape.
@@ -136,49 +124,15 @@ are wanted and the workload owns its own PVC semantics.
   migration contract, not a default (see
   `kubernetes/apps/storage/AGENTS.md`).
 
-## Authentication shapes
+## Workload authentication wiring
 
-Choose one of these contracts explicitly. Do not combine them because a
-workload happens to appear behind the same Traefik entrypoint.
-
-### Native OIDC
-
-Use this when the application performs its own OIDC login and has OIDC
-environment/configuration. Start with a complete native-OIDC sibling and read
-the nearest `kubernetes/infrastructure/security/authentik/AGENTS.md` and
-`kubernetes/apps/apps/AGENTS.md`; do not infer the contract from one manifest.
-
-1. The Authentik source Secret
-   `<app>-sso-secret.sops.yaml` under
-   `kubernetes/infrastructure/security/authentik/install/` is required. It is
-   in namespace `authentik`, contains `CLIENT_ID` / `CLIENT_SECRET`, and sets
-   `replicator.v1.mittwald.de/replicate-to: <workload namespace>`.
-2. Include that source Secret in the Authentik install Kustomization and inject
-   it into the Authentik HelmRelease as `<APP>_CLIENT_ID` and
-   `<APP>_CLIENT_SECRET` for the blueprint provider.
-3. Reference the replicated `<app>-sso-secret` directly from the workload with
-   `secretKeyRef` (or a projected Secret for a runtime job), using its
-   `CLIENT_ID` / `CLIENT_SECRET` keys. Do not create a workload-local copy of
-   those credentials. A local Secret is limited to app-owned values.
-4. Add the `<app>-sso` application/provider entry in
-   `kubernetes/infrastructure/security/authentik/install/blueprint-bootstrap-cm.yaml`
-   and all Authentik-side files to their parent Kustomization. Use the exact
-   sibling callback and issuer expression; do not infer a URL from a rendered
-   hostname.
-5. For provider/application-only edits, use
-   `authentik-oidc-app-change`; this skill owns the workload scaffold and its
-   consumer wiring rather than duplicating that provider workflow.
-
-### Authentik forward-auth
-
-Use this when the application has no native OIDC flow and Traefik should gate
-the route. Do not create an OIDC client Secret just to put the app behind
-forward-auth. Copy a complete forward-auth sibling, add the app-specific
-`middleware-<app>.yaml` under `kubernetes/infrastructure/security/authentik/config/`
-only when one is needed, reference the middleware from the app ingress, and add
-the file to `config/kustomization.yaml`. The middleware's Authentik outpost,
-response headers, and namespace are part of the contract; do not replace this
-with Homepage claim authorization or an invented local middleware shape.
+Follow `authentik-oidc-app-change` for mode selection, provider and policy
+wiring, and login verification. The workload consumes the native OIDC
+`<app>-sso-secret` replica directly via `secretKeyRef` (or a projected Secret
+for a runtime job); do not duplicate `CLIENT_ID` or `CLIENT_SECRET`. For
+forward-auth only, reference the established middleware chain without
+creating OIDC credentials. Use `kubernetes-sops-secret-lifecycle` for any
+app-owned secrets.
 
 ### Runtime-reconciliation exception
 
@@ -217,9 +171,9 @@ turn a runtime job into a substitute for the Git source of truth.
   snapshots or CNPG do not provide. Do not add every backup mechanism by default.
 - **Homepage:** the source of truth for cards is
   `kubernetes/apps/apps/utils/homepage/helmrelease.yaml` under
-  `config.services`. Add or update the card there, compare the complete card-name
-  set before and after, and do not add `gethomepage.dev/*` discovery annotations
-  to new app ingresses.
+  `config.services`. Add or update the card, compare the complete card-name set
+  before and after, and choose an icon per `kubernetes/apps/apps/AGENTS.md`.
+  Do not add `gethomepage.dev/*` discovery annotations.
 
 ## Exceptional app shapes
 
@@ -234,53 +188,18 @@ turn a runtime job into a substitute for the Git source of truth.
   resource entries copied from a matching sibling rather than the minimal
   single-container template.
 
-## Inclusion and prune safety
+## Production inclusion and validation
 
-`kubernetes/apps/production` is reconciled as `apps-manifests` with `prune: true`
-and `kubernetes/apps/storage/production` as `apps-storage` with `prune: true`.
-Removing an app or resource from a parent Kustomization can therefore delete
-the rendered object; file presence alone is not active state. Before removing
-or renaming anything, inspect the parent inclusion, both rendered paths when
-storage is involved, and the expected removal in the diff. A normal new app
-needs an entry in `kubernetes/apps/production/kustomization.yaml`; it does not
-need a new `ks/*.yaml` ordering object.
-
-## Flux inclusion (easy to forget)
-
-- **The authoritative aggregator is `kubernetes/apps/production/kustomization.yaml`,
-  which lists each app directory directly** (one `resources:` entry per app,
-  e.g. `- ../apps/lifestyle/airtrail`). Follow the actual parent chain for
-  nested variants; do not add a redundant category entry for a directory
-  already included directly.
-- `kubernetes/apps/production/kustomization.yaml` reconciles via
-  `ks/91-apps.yaml` (`apps-manifests`, `prune: true`).
-- Storage-side changes reconcile via `ks/90-storage.yaml` (`apps-storage`,
-  `prune: true`).
-- A new `ks/*.yaml` entry is NOT needed for a normal app — only infrastructure
-  services require ordering changes. See `kubernetes/clusters/production/AGENTS.md`.
-
-## Validation (run before claiming done)
-
-```bash
-# Set APP_DIR to the actual workload root before running.
-kubectl kustomize --load-restrictor=LoadRestrictionsNone "$APP_DIR" >/dev/null
-kubectl kustomize --load-restrictor=LoadRestrictionsNone kubernetes/apps/production >/dev/null
-# If a manual PVC changed, set PVC_DOMAIN and render its domain and Flux root.
-if [[ -n ${PVC_DOMAIN:-} ]]; then
-  kubectl kustomize --load-restrictor=LoadRestrictionsNone \
-    "kubernetes/apps/storage/pvcs/$PVC_DOMAIN" >/dev/null
-  kubectl kustomize --load-restrictor=LoadRestrictionsNone \
-    kubernetes/apps/storage/production >/dev/null
-fi
-scripts/kubeconform.sh
-```
-
-Also render any other changed Kustomize roots, such as Authentik install or
-config and Traefik config. Run `pre-commit run --files` with every changed
-path, including parent Kustomizations, PVCs, and Homepage configuration.
-
-`pre-commit` will auto-encrypt any new `*.sops.yaml` and stage it; review
-`git diff --cached` afterward.
+- Add the app to `kubernetes/apps/production/kustomization.yaml`, which
+  `apps-manifests` reconciles. Follow the actual parent chain for nested
+  variants. A normal app does not need a new `ks/*.yaml` entry.
+- For manual storage, include the claim in its PVC domain and trace that domain
+  through `kubernetes/apps/storage/production` and `apps-storage`. Both the app
+  and storage inventories prune; verify any intended removals or renames.
+- Follow `flux-kustomize-safety-check` for rendering, inventory proof, schema
+  validation, and file-scoped hooks. Include the app, production parent, storage
+  domain and parent if applicable, and any changed Authentik or Traefik roots.
+  Follow the SOPS skill's staging precautions before running hooks.
 
 ## Anti-patterns
 
@@ -288,15 +207,12 @@ path, including parent Kustomizations, PVCs, and Homepage configuration.
   presence alone is not active state).
 - Putting a manually declared PVC inside the app dir instead of
   `kubernetes/apps/storage/pvcs/<domain>/`.
-- Plaintext `Secret` manifests (blocked by the local `prevent-plaintext-k8s-secrets`
-  pre-commit hook; treat that hook as a safety net, not as proof that secret
-  ownership and consumer wiring are correct).
+- Committing plaintext Secrets or relying on a filename or hook result as
+  proof of encryption. Follow the SOPS lifecycle skill.
 - Forgetting the `# renovate: datasource=...` comment, which silently leaves the
   image tag untracked.
 - Adding a `ks/*.yaml` ordering entry for a normal app (not needed).
-- Forgetting the external-dns hostname, or trying to maintain Homepage cards
-  with discovery annotations instead of editing its central `config.services`
-  catalog.
+- Forgetting the external-dns hostname or the central Homepage card.
 
 ## References
 
