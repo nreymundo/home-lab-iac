@@ -10,6 +10,8 @@ This file defines durable repo-wide behavior. Read the nearest subtree `AGENTS.m
 ## Git Workflow
 - When creating or updating a pull request, follow the pull request description policy in `CONTRIBUTING.md`.
 - Before committing or pushing, verify `git status`, the current branch and upstream, and the intended commit target. Use a dedicated Git worktree when concurrent branch changes or isolated amendment work makes the active worktree ambiguous. Before amending or force-pushing, confirm the target is the branch tip and that no unrelated commits will be rewritten.
+- When pushing from a separate worktree, finish the handoff in the original checkout: remove only duplicate edits you made and verified are already pushed. Preserve unrelated staged and unstaged changes and local commits.
+- After a push, check `git status --short --branch` in the original checkout. If it is on the branch just pushed, fast-forward it when safe. If it has diverged, resolve it only with authorization; otherwise report why a plain `git pull` needs a strategy and what is needed to sync. Do not silently leave duplicate changes or branch divergence behind.
 
 ## What To Do
 - Prefer changing source-of-truth files over mutating live systems or generated artifacts.
