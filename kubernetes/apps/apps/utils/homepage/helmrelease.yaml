@@ -196,6 +196,10 @@ spec:
                 icon: unraid.png
                 description: "Standalone NAS"
                 href: https://unraid.lan.${CLUSTER_DOMAIN}/graphql/api/auth/oidc/authorize/authentik?state=homepage&redirect_uri=https%3A%2F%2Funraid.lan.${CLUSTER_DOMAIN}
+            - Vikunja:
+                icon: vikunja.png
+                description: "Task lists and project planning"
+                href: https://todo.${CLUSTER_DOMAIN}
             - Zigbee2MQTT:
                 icon: zigbee2mqtt.png
                 description: "Zigbee to MQTT bridge"

@@ -226,6 +226,16 @@ spec:
             secretKeyRef:
               name: unraid-sso-secret
               key: CLIENT_SECRET
+        - name: VIKUNJA_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              name: vikunja-sso-secret
+              key: CLIENT_ID
+        - name: VIKUNJA_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: vikunja-sso-secret
+              key: CLIENT_SECRET
         - name: BAMBUDDY_CLIENT_ID
           valueFrom:
             secretKeyRef:

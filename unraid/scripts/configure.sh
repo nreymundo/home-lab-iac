@@ -9,6 +9,7 @@ import json
 import hashlib
 import os
 from pathlib import Path
+import re
 import shlex
 import subprocess
 import sys
@@ -77,6 +78,33 @@ def validate_keys(files):
         run(['ssh-keygen', '-l', '-f', '/dev/stdin'], line + b'\n')
 
 
+def load_sops_env(values, documents):
+    if not isinstance(values, dict) or not values:
+        fail('invalid SOPS environment mapping')
+    lines = []
+    for name, reference in values.items():
+        if (not isinstance(name, str) or not re.fullmatch(r'[A-Z_][A-Z0-9_]*', name)
+                or not isinstance(reference, list) or len(reference) != 3
+                or not all(isinstance(part, str) and part for part in reference)):
+            fail('invalid SOPS environment reference')
+        source, field, key = reference
+        path = (ROOT / source).resolve()
+        if (not path.is_relative_to(ROOT.parent) or not path.is_file()
+                or not path.name.endswith(('.sops.yaml', '.sops.yml'))):
+            fail('invalid SOPS environment source')
+        if path not in documents:
+            documents[path] = json.loads(run(['sops', '--decrypt', '--output-type', 'json', str(path)]))
+        try:
+            value = documents[path][field][key]
+        except (KeyError, TypeError):
+            fail(f'unknown SOPS environment value: {name}')
+        if not isinstance(value, str) or not value or not value.isprintable():
+            fail(f'invalid SOPS environment value: {name}')
+        escaped = json.dumps(value, ensure_ascii=False).replace('$', '$$')
+        lines.append(f'{name}={escaped}\n')
+    return ''.join(lines).encode('utf-8')
+
+
 def load_configuration(manifest):
     document = json.loads(run(['yq', '-o=json', '.', str(manifest)]))
     if (not isinstance(document, dict) or set(document) != {'files', 'secret_files'}
@@ -103,16 +131,19 @@ def load_configuration(manifest):
                 fail('duplicate encrypted configuration key')
             secrets[key] = value.encode('utf-8')
     files = {}
+    env_documents = {}
     for entry in document['files']:
         if not isinstance(entry, dict) or set(entry) not in (
                 {'source', 'target', 'mode'}, {'secret', 'target', 'mode'},
-                {'onepassword_tag', 'target', 'mode'}, {'content', 'target', 'mode'}):
+                {'onepassword_tag', 'target', 'mode'}, {'content', 'target', 'mode'},
+                {'sops_env', 'target', 'mode'}):
             fail('invalid file mapping')
         target = entry['target']
-        kind = next(name for name in ('source', 'secret', 'onepassword_tag', 'content') if name in entry)
-        if (not valid_target(target) or target in files or not isinstance(entry[kind], str)
-                or not entry[kind].strip() or entry['mode'] != '0600'):
+        kind = next(name for name in entry if name not in ('target', 'mode'))
+        if not valid_target(target) or target in files or entry['mode'] != '0600':
             fail('unexpected or duplicate file mapping')
+        if kind != 'sops_env' and (not isinstance(entry[kind], str) or not entry[kind].strip()):
+            fail('invalid file mapping value')
         if kind == 'source':
             source = (ROOT / entry[kind]).resolve()
             if not source.is_relative_to(ROOT) or not source.is_file():
@@ -124,6 +155,11 @@ def load_configuration(manifest):
             if target != '/boot/config/ssh/root/authorized_keys':
                 fail('1Password public keys must target root authorized_keys')
             value = authorized_keys_from_1password(entry[kind])
+        elif kind == 'sops_env':
+            project = Path(target).parent
+            if project.parent != Path('/boot/config/plugins/compose.manager/projects') or Path(target).name != '.env':
+                fail('SOPS environment files must target a Compose project .env')
+            value = load_sops_env(entry[kind], env_documents)
         else:
             try:
                 value = secrets[entry[kind]]

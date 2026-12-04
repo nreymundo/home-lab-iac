@@ -1,0 +1,17 @@
+data:
+    VIKUNJA_SERVICE_SECRET: ENC[AES256_GCM,data:p8o046ZTmVuhEfwPBDtPSHW91GHeBgMgIf/wu6LdGF269h01PhH9l10phN4QJonlvdXlHEQlkPjhyhAkD4QVbyaiXeFp4bOqWA6keosNeT6+M4cIkSZtCpOQMQP1glW/,iv:fTqC4ZSTUAul9/VX5Phw129LUIk4OWLVWmXE5MZYhRI=,tag:ikwI9Z09C6CowNMaNBo/nw==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBHdUpRcU1CUDU5cW8zWnQx
+            SDdWMU9aSVE0eTBqRVZWMVFNWTBDWjYwUWlzCjRFYTJkNWNZNUtqd3FFMkIyd29j
+            TitBK0ZDQ2JSdUdnTzVwWko2cWpoTWsKLS0tIHdZKzJpTUhYMTBnVEo3a3cxTTVD
+            RDJLZVFheUY0b0RrVDJlSHRFM3lDM3MK7nqw4jOaGB8EjGJPIctw2c8w71MyzvFg
+            e5b3moCu5qaM/5R0Da4U1jfps8UoGNoUNvg8Dqy1raZrByAVwSiYZw==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ejjf4e7dnkc0tmwmyuyr9k5cl8sz9g0rpj4gnywk26x56jut6ygqph0x4h
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-04T22:47:29Z"
+    mac: ENC[AES256_GCM,data:IIFXVq96XbUFrZABk6R0Z8eAzgVnPeLutvp50PhchBzg9mJX3pzTKjM0eB5bsQXRM/iqbleSPre/lGjkToxuPdusUova1CRphVhQewal55NJbPbXlw0xW78U3tEEaikbO4cd6s5+x+bb6Vs81G8c7nXatJE59sptb+uRyprKncQ=,iv:5HNXfbXY27wMWlAAzd00TridsDWLWX1v0flm2s10CEI=,tag:RVTaxFDLiNtt5y4y+9Ff4w==,type:str]
+    version: 3.13.3

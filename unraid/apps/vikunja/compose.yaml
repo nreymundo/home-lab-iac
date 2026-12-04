@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/compose-spec/master/schema/compose-spec.json
+name: vikunja
+services:
+  vikunja:
+    image: vikunja/vikunja:latest
+    container_name: vikunja
+    hostname: vikunja
+    user: "99:100"
+    network_mode: bridge
+    restart: unless-stopped
+    ports:
+      - "${UNRAID_IP:?UNRAID_IP is required}:3456:3456"
+    environment:
+      TZ: Europe/Berlin
+      VIKUNJA_SERVICE_TIMEZONE: Europe/Berlin
+      VIKUNJA_SERVICE_PUBLICURL: https://todo.${CLUSTER_DOMAIN:?CLUSTER_DOMAIN is required}/
+      VIKUNJA_SERVICE_SECRET: ${VIKUNJA_SERVICE_SECRET:?Vikunja service secret is required}
+      VIKUNJA_SERVICE_ENABLEREGISTRATION: "false"
+      VIKUNJA_RATELIMIT_ENABLED: "true"
+      VIKUNJA_AUTH_LOCAL_ENABLED: "true"
+      VIKUNJA_AUTH_OPENID_ENABLED: "true"
+      VIKUNJA_AUTH_OPENID_PROVIDERS_AUTHENTIK_NAME: Authentik
+      VIKUNJA_AUTH_OPENID_PROVIDERS_AUTHENTIK_AUTHURL: https://sso.${CLUSTER_DOMAIN}/application/o/vikunja/
+      VIKUNJA_AUTH_OPENID_PROVIDERS_AUTHENTIK_SCOPE: openid email profile
+      VIKUNJA_AUTH_OPENID_PROVIDERS_AUTHENTIK_CLIENTID: ${VIKUNJA_CLIENT_ID:?Vikunja OIDC client ID is required}
+      VIKUNJA_AUTH_OPENID_PROVIDERS_AUTHENTIK_CLIENTSECRET: ${VIKUNJA_CLIENT_SECRET:?Vikunja OIDC client secret is required}
+    configs:
+      - source: vikunja-config
+        target: /etc/vikunja/config.yml
+    volumes:
+      - type: bind
+        source: /mnt/apps/appdata/vikunja/db
+        target: /db
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /mnt/apps/appdata/vikunja/files
+        target: /app/vikunja/files
+        bind:
+          create_host_path: false
+    labels:
+      net.unraid.docker.managed: composeman
+      net.unraid.docker.icon: https://raw.githubusercontent.com/ImSkully/unraid-templates/master/Vikunja/Vikunja.png
+      net.unraid.docker.webui: https://todo.${CLUSTER_DOMAIN}/
+configs:
+  vikunja-config:
+    content: |
+      auth:
+        openid:
+          providers:
+            authentik: {}
