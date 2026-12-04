@@ -18,6 +18,7 @@ configMapGenerator:
       - scripts/openrouter_rerank.py
       - scripts/sitecustomize.py
       - scripts/secrets_guardrail.py
+      - scripts/secrets_guardrail_examples.json
 
 resources:
   - configmap.yaml

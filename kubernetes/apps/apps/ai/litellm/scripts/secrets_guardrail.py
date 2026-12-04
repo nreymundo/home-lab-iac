@@ -18,6 +18,7 @@ import uuid
 from collections import Counter, OrderedDict, deque
 from collections.abc import Iterable
 from contextvars import ContextVar
+from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -92,19 +93,8 @@ _MASKED_FORMAT_VALUE = re.compile(
     r"VENICE_INFERENCE_KEY_|(?i:Bearer) )"
     r"[xX]{16,}"
 )
-_PUBLISHED_PLACEHOLDERS = frozenset(
-    {
-        "".join(
-            (
-                "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.",
-                "eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6Ikp",
-                "vaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.",
-                "SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c",
-            )
-        ),
-        "AKIA" + "IOSFODNN7EXAMPLE",
-        "wJalrXUtnFEMI/" + "K7MDENG/bPxRfiCYEXAMPLEKEY",
-    }
+_PUBLISHED_EXAMPLE_DIGESTS = frozenset(
+    json.loads(Path(__file__).with_name("secrets_guardrail_examples.json").read_text(encoding="utf-8")).values()
 )
 _ENV_REFERENCE_VALUE = re.compile(
     r"(?:os\.environ/|env:)?\$?\{?[A-Z][A-Z0-9_]{2,}\}?"
@@ -283,12 +273,13 @@ def _sensitive_assignment_name(name: str) -> bool:
     return segments[-1] not in _REFERENCE_NAME_SEGMENTS
 
 
+def _is_published_example(capture: str) -> bool:
+    return capture.isascii() and _span_digest(capture) in _PUBLISHED_EXAMPLE_DIGESTS
+
+
 def _is_placeholder(capture: str) -> bool:
     """True when a credential-shaped capture is documentation filler."""
-    return (
-        capture in _PUBLISHED_PLACEHOLDERS
-        or _PLACEHOLDER_VALUE.fullmatch(capture) is not None
-    )
+    return _PLACEHOLDER_VALUE.fullmatch(capture) is not None or _is_published_example(capture)
 
 
 def _assignment_reference_end(assignment: re.Match[str]) -> int | None:
@@ -447,7 +438,7 @@ def _scan_text(text: str, fingerprints: dict[str, bytes]) -> list[tuple[int, int
     for label, pattern in _PATTERNS:
         for m in pattern.finditer(format_text):
             capture = format_text[m.start() : m.end()]
-            if capture in _PUBLISHED_PLACEHOLDERS or _MASKED_FORMAT_VALUE.fullmatch(capture):
+            if _MASKED_FORMAT_VALUE.fullmatch(capture) or _is_published_example(capture):
                 continue
             matches.append((m.start(), m.end(), label, 80))
 

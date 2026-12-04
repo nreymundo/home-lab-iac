@@ -341,3 +341,6 @@ spec:
               - path: /etc/litellm/secrets_guardrail.py
                 subPath: secrets_guardrail.py
                 readOnly: true
+              - path: /etc/litellm/secrets_guardrail_examples.json
+                subPath: secrets_guardrail_examples.json
+                readOnly: true
