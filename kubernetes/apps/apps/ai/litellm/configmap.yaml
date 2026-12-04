@@ -1054,6 +1054,7 @@ data:
           default_on: true
 
     litellm_settings:
+      openai_system_messages_first: true
       ui_theme_config:
         logo_url: https://assets.web.${CLUSTER_DOMAIN}/icons/litellm-logo-light.png
         logo_url_dark: https://assets.web.${CLUSTER_DOMAIN}/icons/litellm-logo-dark.png
