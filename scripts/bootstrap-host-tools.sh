@@ -61,7 +61,7 @@ SNAP_CLASSIC_PACKAGES_TO_INSTALL=()
 MANUAL_TOOLS_TO_INSTALL=()
 
 usage() {
-  cat <<'EOF'
+  cat << 'EOF'
 Usage: scripts/bootstrap-host-tools.sh [--check | --install]
 
 Checks whether required host tools are available for this repository.
@@ -94,7 +94,7 @@ die() {
 }
 
 command_exists() {
-  command -v "$1" >/dev/null 2>&1
+  command -v "$1" > /dev/null 2>&1
 }
 
 parse_args() {
@@ -106,7 +106,7 @@ parse_args() {
       --install)
         MODE="install"
         ;;
-      -h|--help)
+      -h | --help)
         usage
         exit 0
         ;;
@@ -331,7 +331,7 @@ prepare_ubuntu_package_plan() {
     terraform)
       append_unique SNAP_CLASSIC_PACKAGES_TO_INSTALL terraform
       ;;
-    packer|op)
+    packer | op)
       append_unique MANUAL_TOOLS_TO_INSTALL "$tool"
       ;;
     *)
@@ -415,7 +415,7 @@ print_tool_report() {
 print_install_plan() {
   local tool
 
-  cat >&2 <<EOF
+  cat >&2 << EOF
 Detected distro: $DETECTED_DISTRO_ID
 Install plan for missing tools:
 EOF
