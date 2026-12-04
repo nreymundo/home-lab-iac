@@ -223,7 +223,7 @@
       "matchDatasources": ["docker"],
       "matchDepNames": ["freikin/dawarich"],
       "matchPackageNames": ["freikin/dawarich", "docker.io/freikin/dawarich"],
-      "matchPaths": ["kubernetes/apps/apps/utils/dawarich/helmrelease.yaml"],
+      "matchPaths": ["kubernetes/apps/apps/lifestyle/dawarich/helmrelease.yaml"],
       "versioning": "semver",
       "allowedVersions": "/^\\d+\\.\\d+\\.\\d+$/",
       "automerge": false,
