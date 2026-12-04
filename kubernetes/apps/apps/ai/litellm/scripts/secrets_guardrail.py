@@ -46,12 +46,10 @@ _REDACTION_NOTICE = (
     "from this request before sending it to the model. Do not infer, reconstruct, or ask "
     "for the redacted value. Continue using the remaining request content.]"
 )
-# Stable fragment shared by every generated model notice so notice-carrying
-# request content is recognized without matching one fixed sentence.
-_MODEL_NOTICE_MARK = "[Security notice: LiteLLM redacted"
 _GENERIC_RESPONSE_NOTICE = (
     "Notice: sensitive credential-like content was redacted before processing."
 )
+_DETAILED_RESPONSE_NOTICE = re.compile(r"Notice: \d+ new credential-shaped value\(s\) redacted before processing:")
 _SOPS_CIPHERTEXT = re.compile(r"ENC\[AES256_GCM,[^\]\r\n]*\]")
 _CANDIDATE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_./+=-]{14,}[A-Za-z0-9+/=]")
 _ASSIGNMENT = re.compile(
@@ -507,6 +505,12 @@ def _format_response_notice(new_counts: Counter[str]) -> str:
     return f"Notice: {total} new credential-shaped value(s) redacted before processing: {detail}."
 
 
+def _starts_with_response_notice(text: Any) -> bool:
+    return isinstance(text, str) and (
+        text.startswith(_GENERIC_RESPONSE_NOTICE) or _DETAILED_RESPONSE_NOTICE.match(text) is not None
+    )
+
+
 def _response_notice(data: Any = None) -> str | None:
     """Response-facing notice text, or None when nothing new was redacted.
 
@@ -519,11 +523,10 @@ def _response_notice(data: Any = None) -> str | None:
         if isinstance(new_counts, Counter) and new_counts:
             return _format_response_notice(new_counts)
         return None
-    audits = list(_redaction_audits(data))
-    if audits:
-        return _GENERIC_RESPONSE_NOTICE if any(audit.get("new_spans", 1) for audit in audits) else None
-    if _was_redacted(data):
-        return _GENERIC_RESPONSE_NOTICE
+    for audit in _redaction_audits(data):
+        new_spans = audit.get("new_spans")
+        if type(new_spans) is int and new_spans > 0:
+            return _GENERIC_RESPONSE_NOTICE
     return None
 
 
@@ -722,12 +725,6 @@ def _was_redacted(data: Any = None) -> bool:
     state = _request_call_state(data)
     if state and state.get("redacted"):
         return True
-    if isinstance(data, dict) and any(
-        _MODEL_NOTICE_MARK in text
-        for root in _CONTENT_ROOTS
-        for text in _text_leaves(data.get(root))
-    ):
-        return True
     return any(_redaction_audits(data))
 
 
@@ -763,13 +760,12 @@ def _redaction_audits(data: Any) -> Iterable[dict[str, Any]]:
 def _prepend_assistant_notice(message: dict[str, Any], notice: str) -> None:
     content = message.get("content")
     if isinstance(content, str):
-        if not content.startswith(notice):
+        if not _starts_with_response_notice(content):
             message["content"] = f"{notice}\n\n{content}"
     elif isinstance(content, list):
         if not any(
             isinstance(item, dict)
-            and isinstance(item.get("text"), str)
-            and item["text"].startswith(notice)
+            and _starts_with_response_notice(item.get("text"))
             for item in content
         ):
             message["content"] = [{"type": "text", "text": notice}, *content]
@@ -793,15 +789,15 @@ def _prepend_responses_notice(response: Any, notice: str) -> None:
             text = block.get("text") if isinstance(block, dict) else getattr(block, "text", None)
             if block_type == "output_text" and isinstance(text, str):
                 if isinstance(block, dict):
-                    if not text.startswith(notice):
+                    if not _starts_with_response_notice(text):
                         block["text"] = f"{notice}\n\n{text}"
                 else:
-                    if not text.startswith(notice):
+                    if not _starts_with_response_notice(text):
                         block.text = f"{notice}\n\n{text}"
                 return
         if not any(
             (block.get("type") if isinstance(block, dict) else getattr(block, "type", None)) == "output_text"
-            and (block.get("text") if isinstance(block, dict) else getattr(block, "text", None)) == notice
+            and _starts_with_response_notice(block.get("text") if isinstance(block, dict) else getattr(block, "text", None))
             for block in content
         ):
             content.insert(0, {"type": "output_text", "text": notice})
@@ -810,7 +806,7 @@ def _prepend_responses_notice(response: Any, notice: str) -> None:
         isinstance(item, dict)
         and item.get("type") == "message"
         and any(
-            isinstance(block, dict) and block.get("type") == "output_text" and block.get("text") == notice
+            isinstance(block, dict) and block.get("type") == "output_text" and _starts_with_response_notice(block.get("text"))
             for block in item.get("content", [])
         )
         for item in output
@@ -1716,7 +1712,7 @@ class SecretsObserverGuardrail(CustomGuardrail):
                     if isinstance(message, dict):
                         _prepend_assistant_notice(message, notice)
                     elif isinstance(choice, dict) and isinstance(choice.get("text"), str):
-                        if not choice["text"].startswith(notice):
+                        if not _starts_with_response_notice(choice["text"]):
                             choice["text"] = f"{notice}\n\n{choice['text']}"
                 elif "output" in response:
                     _prepend_responses_notice(response, notice)
@@ -1729,13 +1725,12 @@ class SecretsObserverGuardrail(CustomGuardrail):
                 message = choice.message
                 content = message.content
                 if isinstance(content, str):
-                    if not content.startswith(notice):
+                    if not _starts_with_response_notice(content):
                         message.content = f"{notice}\n\n{content}"
                 elif isinstance(content, list):
                     if not any(
                         isinstance(item, dict)
-                        and isinstance(item.get("text"), str)
-                        and item["text"].startswith(notice)
+                        and _starts_with_response_notice(item.get("text"))
                         for item in content
                     ):
                         message.content = [{"type": "text", "text": notice}, *content]
@@ -1743,7 +1738,7 @@ class SecretsObserverGuardrail(CustomGuardrail):
                     message.content = notice
             elif hasattr(choice, "text"):
                 text = choice.text
-                if isinstance(text, str) and not text.startswith(notice):
+                if isinstance(text, str) and not _starts_with_response_notice(text):
                     choice.text = f"{notice}\n\n{text}"
         except (AttributeError, IndexError, KeyError, TypeError):
             pass
@@ -1761,7 +1756,7 @@ class SecretsObserverGuardrail(CustomGuardrail):
                 try:
                     delta = chunk.choices[0].delta
                     content = delta.content
-                    if isinstance(content, str) and content.startswith(notice):
+                    if _starts_with_response_notice(content):
                         notice_pending = False
                     elif content or getattr(delta, "tool_calls", None):
                         delta.content = f"{notice}\n\n{content or ''}"
@@ -1827,7 +1822,7 @@ def install_proxy_response_hooks() -> None:
             self._secrets_guardrail_state = state
         if event_type == "response.output_text.delta" and not state.get("responses_stream_notice_added"):
             delta = getattr(result, "delta", None)
-            if isinstance(delta, str) and not delta.startswith(notice):
+            if isinstance(delta, str) and not _starts_with_response_notice(delta):
                 state["responses_stream_notice_added"] = True
                 return result.model_copy(update={"delta": f"{notice}\n\n{delta}"})
             state["responses_stream_notice_added"] = True
