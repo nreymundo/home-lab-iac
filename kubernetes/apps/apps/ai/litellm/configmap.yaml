@@ -1045,7 +1045,7 @@ data:
           api_base: http://127.0.0.1:8787
           default_on: true
           unreachable_fallback: fail_open
-          timeout: 5
+          timeout: 10
           ccr_retrieval: false
       - guardrail_name: secrets-observer
         litellm_params:
