@@ -17,6 +17,32 @@ permissions:
   contents: read
 
 jobs:
+  comment-ratchet:
+    name: Comment Ratchet
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+
+      - name: Install pre-commit
+        run: python -m pip install pre-commit==4.6.0
+
+      - name: Check comment ratchet
+        env:
+          COMMENT_LINT_BASE: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}
+        run: |
+          if [[ "$COMMENT_LINT_BASE" == "0000000000000000000000000000000000000000" ]]; then
+            export COMMENT_LINT_BASE=HEAD
+          fi
+          pre-commit run comment-ratchet --all-files
+
   detect-changes:
     name: Detect Changes
     runs-on: ubuntu-latest

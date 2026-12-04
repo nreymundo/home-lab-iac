@@ -54,6 +54,7 @@ The repository uses pre-commit to enforce code quality:
 
 | Hook | Purpose |
 |------|---------|
+| `comment-ratchet` | Ban new prose comments; allow only existing entries in the shrinking baseline |
 | `trailing-whitespace` | Remove trailing whitespace |
 | `end-of-file-fixer` | Ensure files end with newline |
 | `mixed-line-ending` | Normalize mixed line endings |
@@ -97,6 +98,20 @@ The `forbid-commit-attribution` hook runs during `git commit` as a `commit-msg` 
 ---
 
 ## Code Style
+
+### Comments
+
+Do not add prose comments to source or configuration. Make intent clear in code,
+record non-obvious decisions in [Decisions and Trade-offs](docs/decisions-and-tradeoffs.md),
+and file implementation debt as a GitHub issue. Keep functional directives such
+as shebangs, schema markers, dependency-update markers, and lint directives.
+Generated outputs and encrypted files must be changed through their owners.
+
+Run `pre-commit run comment-ratchet --all-files` to check the tree. After deleting
+legacy comments, run `pre-commit run prune-comment-baseline --hook-stage manual --all-files`
+and include the baseline deletions. The baseline tracks exact comment text and
+occurrences per path; never add entries or edit a grandfathered comment in place.
+Use the [delete-comment skill](.agents/skills/delete-comment/SKILL.md) for audits.
 
 ### YAML
 
