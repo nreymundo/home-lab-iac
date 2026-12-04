@@ -14,7 +14,6 @@
     set -eo pipefail
     ds="{{ item.name }}"
 
-    # Safety check
     if [ -z "$ds" ]; then
       echo "Error: empty dataset name derived from item: '{{ item }}'" >&2
       exit 1

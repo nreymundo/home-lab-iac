@@ -10,17 +10,9 @@ data:
       - ollama-cloud.yaml
 
     model_list:
-      # Subscription shadow prices: OpenRouter/OpenAI Standard API rates, checked 2026-11-17.
-      # https://openrouter.ai/api/v1/models and https://developers.openai.com/api/docs/pricing
-      # USD/token estimates, not subscription charges; >272k rates apply to the entire request.
-      # Codex advertises an 872k extended budget; clients retain their own compaction policy.
-      # Ollama Cloud Clef classifies both auto-routes; local d3-mini remains separate.
       - model_name: cloud/codex-auto
         model_info:
           mode: responses
-          # auto_router/* is unknown to LiteLLM's model catalog, so the router
-          # must declare its own window; all subscription tiers below support
-          # the same extended input budget. Client compaction defaults are separate.
           max_input_tokens: 872000
           max_output_tokens: 128000
         litellm_params:
@@ -61,8 +53,6 @@ data:
             modality_routing: true
             return_raw_model_name: true
 
-      # Each tier resolves to a deployment with its own default reasoning effort.
-      # Direct calls use defaults; auto routes enforce the tier-level effort above.
       - model_name: cloud/codex-luna-medium
         model_info:
           mode: responses
@@ -83,7 +73,6 @@ data:
           cache_creation_input_token_cost_above_272k_tokens: 0.00000025
           reasoning_effort: medium
 
-      # Keep the standalone vision route at low effort.
       - model_name: cloud/codex-luna-low
         model_info:
           mode: responses
@@ -164,7 +153,6 @@ data:
           cache_creation_input_token_cost_above_272k_tokens: 0.00002
           reasoning_effort: medium
 
-      # Expose only ChatGPT models verified against this subscription.
       - model_name: chatgpt/gpt-6.2-sol
         model_info:
           mode: responses
@@ -364,7 +352,6 @@ data:
           model: hosted_vllm/qwen-image-2.1-turbo
           custom_llm_provider: hosted_vllm
           api_base: http://comfyui.ai.svc.cluster.local:8188/v1
-          # ComfyUI is internal; client authentication stays at LiteLLM.
           api_key: unused
           input_cost_per_token: 0.0
           output_cost_per_token: 0.0
@@ -502,8 +489,6 @@ data:
           litellm_credential_name: llama-swap
           input_cost_per_token: 0.0
           output_cost_per_token: 0.0
-          # Batch-scale decisions (13K in / ~2.5K out) need more than 20s on pve3;
-          # at 20s the primary timed out and every full batch fell back to cloud.
           timeout: 60
           tags:
             - llama-swap
@@ -721,13 +706,9 @@ data:
             - pve3
           guardrails: []
 
-      # Native GLM routing uses the same cloud classifier and user-turn policy.
       - model_name: cloud/glm-auto
         model_info:
           mode: chat
-          # auto_router/* is unknown to LiteLLM's model catalog, so the router
-          # must declare the window itself; 1M is the floor across members
-          # (glm-5.4 1,000,000 / glm-5.3-flash 1,048,576).
           max_input_tokens: 1000000
           max_output_tokens: 128000
         litellm_params:
@@ -969,7 +950,6 @@ data:
           mode: rerank
           max_input_tokens: 32000
         litellm_params:
-          # Registered by openrouter_rerank.py until upstream supports reranking.
           model: openrouter/voyageai/rerank-3-lite
           custom_llm_provider: openrouter
           api_base: https://openrouter.ai/api/v1
@@ -1110,7 +1090,6 @@ data:
       mcp_trusted_proxy_ranges:
         - 10.42.0.0/16
       mcp_xff_num_trusted_hops: 1
-      # Keep GitOps config authoritative; LiteLLM DB config rows otherwise override router_settings.
       store_model_in_db: false
       # Team MCP grants are ceilings; virtual keys need an explicit per-key grant.
       require_key_mcp_access_defined: true
@@ -1118,7 +1097,6 @@ data:
     router_settings:
       redis_host: litellm-valkey
       redis_port: 6379
-      # Friendly names select primaries; cloud service aliases have explicit failover below.
       model_group_alias:
         cloud/coder: zai-coding/glm-5.4
         cloud/coder-fallback: chatgpt/gpt-6.1-sol
@@ -1148,14 +1126,11 @@ data:
         local/stt-large: hosted_vllm/whisper/large-v3-q5_0
         local/tts: openai/higgs-audio-tts
         remote/vision: cloud/codex-luna-low
-      # Scope failover to service aliases so explicit model names stay predictable.
       fallbacks:
         - cloud/stt:
             - local/stt-fast
         - local/decision:
             - model: cloud/decision
-              # Cap on the CLOUD fallback call itself, not on local/decision;
-              # 2s failed whole requests whenever OpenRouter hiccupped.
               timeout: 30
         # Native modality checks cannot descend from main GLM to a Flash tier.
         - cloud/glm-auto:
@@ -1178,7 +1153,6 @@ data:
               reasoning_effort: low
         - cloud/codex-luna-medium:
             - model: cloud/fast-fallback
-              # GLM Flash has no medium setting; use its next higher effort.
               reasoning_effort: high
         - cloud/codex-sol-low:
             - model: cloud/fast-fallback

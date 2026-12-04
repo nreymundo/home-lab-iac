@@ -22,8 +22,6 @@
   changed_when: true
   when: k3s_existing_server and k3s_restart_required
 
-# Failures propagate to the serial play's any_errors_fatal gate. Nothing in a
-# rescue/always block uncordons a failed node or advances to the next target.
 - name: Apply server configuration and binary changes
   ansible.builtin.include_tasks: apply.yml
 

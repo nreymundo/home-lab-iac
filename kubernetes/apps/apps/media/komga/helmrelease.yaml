@@ -73,10 +73,6 @@ spec:
       main:
         annotations:
           external-dns.kubernetes.io/hostname: comics.lan.${CLUSTER_DOMAIN}
-          # gethomepage.dev/widget.type: "komga"
-          # gethomepage.dev/widget.url: "http://komga.media.svc.cluster.local:25600"
-          # gethomepage.dev/widget.username: '{{"{{HOMEPAGE_VAR_DEFAULT_EMAIL}}"}}'
-          # gethomepage.dev/widget.password: '{{"{{HOMEPAGE_VAR_KOMGA_PASSWORD}}"}}'
         hosts:
           - host: comics.lan.${CLUSTER_DOMAIN}
             paths:

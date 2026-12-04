@@ -33,16 +33,9 @@ _AUDIT_LOGGER = logging.getLogger("LiteLLM Proxy.secrets_observer")
 _AUDIT_LOGGER.setLevel(logging.INFO)
 _CALL_STATE: ContextVar[dict[str, Any] | None] = ContextVar("secrets_guardrail_call_state", default=None)
 _CALL_STATES: dict[str, dict[str, Any]] = {}
-# Spans already reported by this process. Redaction re-applies to every request
-# (replayed history still carries the raw text and must stay redacted in
-# flight), but error reporting — WARNING-level audit lines, guardrail
-# intervention status, and user-facing notices — only fires for spans not
-# reported before. SQLite persists digests by default; Valkey mode uses a
-# shared atomic claim and keeps this bounded cache for outage degradation.
 _SEEN_SPANS: OrderedDict[str, None] = OrderedDict()
 _SEEN_SPANS_LOCK = threading.Lock()
 _SEEN_SPANS_CAP = 10_000
-# SQLite durable layer cap; Valkey uses its 90-day sliding key TTL instead.
 _REPORTED_CAP = 20_000
 _REPORT_TASKS: set[asyncio.Future] = set()
 _STORE_WARNINGS: dict[str, float] = {}
@@ -76,10 +69,6 @@ _ENV_NAME_SEGMENTS = {
     "SECRET",
     "TOKEN",
 }
-# Final segments marking a field as a credential *reference* (identifier or
-# pointer to a secret), not a holder of secret material: `credential_name`,
-# `secret_id`, `token_ref`, etc. Tier-0 fingerprints and tier-1 format
-# detectors still scan these values unconditionally.
 _REFERENCE_NAME_SEGMENTS = {
     "DIR",
     "ENDPOINT",
@@ -92,7 +81,6 @@ _REFERENCE_NAME_SEGMENTS = {
     "URI",
     "URL",
 }
-# Whole placeholder expressions, never substrings within opaque credentials.
 _PLACEHOLDER_VALUE = re.compile(
     r"(?i)(?:example|placeholder|changeme|notareal|dummy|yourkey|"
     r"(?:your|sample|fake|example|dummy|placeholder|not-a-real)"
@@ -104,8 +92,6 @@ _MASKED_FORMAT_VALUE = re.compile(
     r"VENICE_INFERENCE_KEY_|(?i:Bearer) )"
     r"[xX]{16,}"
 )
-# Sample credentials published verbatim by their own documentation pages,
-# split into fragments so repository secret scanners do not flag this file.
 _PUBLISHED_PLACEHOLDERS = frozenset(
     {
         "".join(
@@ -120,8 +106,6 @@ _PUBLISHED_PLACEHOLDERS = frozenset(
         "wJalrXUtnFEMI/" + "K7MDENG/bPxRfiCYEXAMPLEKEY",
     }
 )
-# Environment references are pointers, never secret material; these exemptions
-# apply only to the assignment heuristic (format detectors still scan them).
 _ENV_REFERENCE_VALUE = re.compile(
     r"(?:os\.environ/|env:)?\$?\{?[A-Z][A-Z0-9_]{2,}\}?"
     r"|process\.env\.[A-Z_][A-Z0-9_]*!?"
@@ -169,7 +153,6 @@ _PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
         ),
     ),
 )
-# Typed markers bypass assignment heuristics, never fingerprint/format scanning.
 _REDACTION_MARKER = re.compile(
     r"\[REDACTED: (?:" + "|".join(re.escape(label) for label, _ in _PATTERNS)
     + r"|sensitive_assignment|fingerprint:[A-Za-z0-9_-]{1,64})\]"
@@ -392,8 +375,6 @@ def _append_expression_string_matches(
                 escaped = True
             elif char == quote:
                 if quote == "`":
-                    # Inspect static template fragments and quoted interpolation
-                    # defaults without treating reference syntax as a credential.
                     cursor = literal_start + 1
                     for expression in re.finditer(r"\$\{[^{}]*\}", text[cursor:index]):
                         expr_start = literal_start + 1 + expression.start()
@@ -461,7 +442,6 @@ def _scan_text(text: str, fingerprints: dict[str, bytes]) -> list[tuple[int, int
         scan_text = "".join(masked)
     else:
         scan_text = format_text
-    # Fingerprints inspect the original text, including caller-supplied wrappers.
     matches = list(_candidate_fingerprint_matches(text, fingerprints))
 
     for label, pattern in _PATTERNS:
@@ -484,8 +464,6 @@ def _scan_text(text: str, fingerprints: dict[str, bytes]) -> list[tuple[int, int
             _append_assignment_match(scan_text, value_start, value_end, matches)
 
         if is_reference:
-            # Check literal operands separately; operators and the reference do
-            # not contribute to the credential heuristic.
             reference = scan_text[value_start:reference_end]
             _append_expression_string_matches(
                 scan_text, reference_end, matches, reference.count("(") - reference.count(")")
@@ -618,7 +596,6 @@ def _redact_text(
             decisions = state.get("judge_decisions", {}) if state is not None else {}
             verdict = decisions[digest] if digest in decisions else judge.lookup(label, span_text, before, after)
         if verdict == "pass":
-            # Cached acquittal: keep the span verbatim and move on.
             pieces.append(text[cursor:end])
             judge.passed += 1
             cursor = end
@@ -852,18 +829,6 @@ def _prepend_responses_notice(response: Any, notice: str) -> None:
         )
 
 
-# --- Span judge: cached LLM verdicts for uncertain detector matches ----------
-#
-# Ambiguous assignment captures that survive the deterministic rules are judged
-# by the local decisions model with an optional bounded request wait. Undecided
-# spans are redacted while judging continues through llama-swap (never this proxy,
-# which would recursively scan the judge's own request). Verdicts are cached in
-# the selected SQLite or Valkey store and scoped to context, model and policy.
-# Format and fingerprint matches are never judged. The store holds only
-# digests and verdict metadata, never span text. Judge failure
-# (endpoint down, timeout, unparseable reply) writes no verdict: the span
-# stays redacted and is retried after a per-span backoff, with a global
-# pause after repeated failures.
 
 _JUDGE_DB_PATH_DEFAULT = "/var/lib/litellm/secrets_guardrail_verdicts.sqlite3"
 _JUDGE_SYSTEM_PROMPT = (
@@ -944,7 +909,6 @@ class _ValkeyGuardrailStore:
         return {digest: previous is not None for digest, previous in zip(values, replies)}
 
 def _judge_context(text: str, start: int, end: int) -> tuple[str, str]:
-    # Previous/current line stay stable when later conversation turns are appended.
     line_start = text.rfind("\n", 0, start)
     previous_start = text.rfind("\n", 0, max(0, line_start)) + 1
     line_end = text.find("\n", end)
@@ -978,7 +942,6 @@ def _judge_http(endpoint: str, auth: str, model: str, user_msg: str, timeout_s: 
     headers = {"Content-Type": "application/json"}
     if auth:
         headers["Authorization"] = f"Bearer {auth}"
-    # Match the hosted_vllm Decisions route, bypassing proxy/cloud fallbacks.
     url = endpoint.rstrip("/").removesuffix("/v1") + "/v1/systemone"
     request = urllib.request.Request(url, data=body, headers=headers)
     with urllib.request.urlopen(request, timeout=timeout_s) as response:
@@ -1027,7 +990,6 @@ class _SpanJudge:
             try:
                 self._db = sqlite3.connect(db_path, timeout=5.0, check_same_thread=False)
                 self._db.execute("PRAGMA journal_mode=WAL")
-                # Global legacy acquittals must never survive narrower policy.
                 self._db.execute("DROP TABLE IF EXISTS verdicts")
                 self._db.execute(
                     "CREATE TABLE IF NOT EXISTS scoped_verdicts ("
@@ -1081,7 +1043,6 @@ class _SpanJudge:
         )
 
     def _store(self, digest: str, verdict: str, expires: float) -> None:
-        # Worker-thread I/O: never hold database locks on the request path.
         if self._backend == "valkey":
             if self._shared_store is None:
                 raise RuntimeError("Valkey store unavailable")
@@ -1243,7 +1204,7 @@ class _SeenStore:
                     (_SEEN_SPANS_CAP,),
                 ).fetchall()
                 for digest in reversed(rows):
-                    _SEEN_SPANS[digest[0]] = None  # ascending order: newest last
+                    _SEEN_SPANS[digest[0]] = None
                 while len(_SEEN_SPANS) > _SEEN_SPANS_CAP:
                     _SEEN_SPANS.popitem(last=False)
             self._db.commit()
@@ -1653,7 +1614,7 @@ class SecretsObserverGuardrail(CustomGuardrail):
                     if root in data:
                         counts.update(label for text in _text_leaves(data[root]) for _, _, label, _ in _scan_text_cached(text, self._fingerprints))
                 counts.update(label for text in _text_leaves(extra_content) for _, _, label, _ in _scan_text_cached(text, self._fingerprints))
-        except Exception as exc:  # never expose exception or request values
+        except Exception as exc:
             outcome = "scan_error"
             _safe_log(logging.WARNING, "Secrets observer scan failed; category=%s", type(exc).__name__)
 
@@ -1665,10 +1626,6 @@ class SecretsObserverGuardrail(CustomGuardrail):
         elif counts and outcome == "scanned":
             outcome = "warning"
 
-        # First-report gating: only spans never reported before (persisted in
-        # the seen-store) escalate the guardrail status to an intervention and
-        # the audit line to WARNING. Re-redactions of known spans — replayed
-        # history on every turn — stay redacted in flight but report quietly.
         new_total = int(sum(new_counts.values()))
         guardrail_status = {
             "redacted": "guardrail_intervened" if new_total else "success",
@@ -1716,7 +1673,7 @@ class SecretsObserverGuardrail(CustomGuardrail):
                     request_data=data,
                     guardrail_name=self.guardrail_name,
                 )
-        except Exception as exc:  # reporting failure must not change request handling
+        except Exception as exc:
             _safe_log(logging.WARNING, "Secrets observer audit reporting failed; category=%s", type(exc).__name__)
         _clear_request_scan_state(state)
         if outcome == "scan_error" and self._mode == "redact":

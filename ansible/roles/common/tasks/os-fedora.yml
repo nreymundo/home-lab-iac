@@ -1,5 +1,4 @@
 ---
-# Fedora/RedHat-specific tasks for the common role.
 
 - name: Enable COPR repositories
   community.general.copr:
@@ -64,7 +63,6 @@
   tags:
     - base
 
-# NetworkManager configuration
 - name: Configure NetworkManager ethernet connections
   ansible.builtin.template:
     src: nm-ethernet.nmconnection.j2
@@ -98,7 +96,6 @@
 - name: Configure Fedora/RedHat automatic updates
   ansible.builtin.import_tasks: unattended-upgrades-fedora.yml
 
-# Firewalld management
 - name: Stop and mask firewalld
   ansible.builtin.systemd:
     name: firewalld

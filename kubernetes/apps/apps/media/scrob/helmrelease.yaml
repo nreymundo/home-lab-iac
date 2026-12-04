@@ -9,10 +9,6 @@ spec:
       chart: app-template
   values:
     defaultPodOptions:
-      # The upstream entrypoint starts as root to run init/chown on the data
-      # volume, then drops its own process privileges to PUID/PGID 1000. Do not
-      # impose a runAsNonRoot/runAsUser security context that would conflict
-      # with that root init phase; PUID/PGID below drive the in-container drop.
       securityContext:
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch

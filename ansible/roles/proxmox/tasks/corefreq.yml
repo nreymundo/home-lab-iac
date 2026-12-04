@@ -1,5 +1,4 @@
 ---
-# CoreFreq DKMS install/config for Proxmox
 
 - name: CoreFreq | Remove
   when: not proxmox_corefreq_enabled | bool
@@ -71,8 +70,6 @@
         version: "{{ proxmox_corefreq_git_ref }}"
         force: true
 
-    # Fix CoreFreq DKMS integration on some hosts/kernels:
-    # - dkms.conf PRE_BUILD calls "make prepare" which may not exist in this tree
     - name: CoreFreq | Check dkms.conf presence
       ansible.builtin.stat:
         path: "/usr/src/corefreqk-{{ proxmox_corefreq_version }}/dkms.conf"
@@ -90,7 +87,6 @@
       args:
         creates: "/var/lib/dkms/corefreqk/{{ proxmox_corefreq_version }}"
 
-    # CoreFreq Makefile expects this directory to exist on some setups
     - name: CoreFreq | Ensure DKMS build directory exists
       ansible.builtin.file:
         path: "/var/lib/dkms/corefreqk/{{ proxmox_corefreq_version }}/build/build"

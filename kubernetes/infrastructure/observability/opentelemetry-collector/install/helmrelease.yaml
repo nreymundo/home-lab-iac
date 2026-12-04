@@ -51,7 +51,6 @@ spec:
         otlp:
           protocols:
             grpc:
-              # The chart injects MY_POD_IP; $$ preserves collector env syntax through Flux substitution.
               endpoint: $${env:MY_POD_IP}:4317
               auth:
                 authenticator: basicauth/server
@@ -133,7 +132,6 @@ spec:
           directory: /var/lib/otelcol/queue
           create_directory: true
         health_check:
-          # Bind health checks to this pod rather than every node interface.
           endpoint: $${env:MY_POD_IP}:13133
 
       service:

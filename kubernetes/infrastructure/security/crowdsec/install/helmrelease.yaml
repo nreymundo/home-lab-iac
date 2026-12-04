@@ -21,9 +21,6 @@ spec:
   values:
     container_runtime: containerd
 
-    # --- TLS Configuration ---
-    # Enable TLS for LAPI-agent communication with cert-manager auto-generated CA.
-    # Agents authenticate via TLS client certs, eliminating "user already exists" errors.
     tls:
       enabled: true
       certManager:
@@ -60,7 +57,6 @@ spec:
         limits:
           memory: 512Mi
 
-      # Startup probe: gives LAPI time to initialize before liveness checks begin
       startupProbe:
         httpGet:
           path: /health
@@ -69,7 +65,6 @@ spec:
         periodSeconds: 5
         timeoutSeconds: 3
 
-      # Liveness probe: continuously checks LAPI health and restarts pod if unhealthy
       livenessProbe:
         httpGet:
           path: /health
@@ -103,7 +98,6 @@ spec:
           size: 100Mi
           storageClassName: longhorn-r2
 
-    # --- Agent Configuration ---
     agent:
       daemonsetAnnotations:
         secret.reloader.stakater.com/reload: "crowdsec-agent-tls"
@@ -113,7 +107,6 @@ spec:
         - name: COLLECTIONS
           value: "crowdsecurity/traefik crowdsecurity/base-http-scenarios firix/authentik LePresidente/gitea crowdsecurity/nextcloud"
 
-      # Startup probe: gives agent time to initialize before liveness checks begin
       startupProbe:
         httpGet:
           path: /metrics
@@ -122,7 +115,6 @@ spec:
         periodSeconds: 5
         timeoutSeconds: 3
 
-      # Liveness probe: continuously checks agent health and restarts pod if unhealthy
       livenessProbe:
         httpGet:
           path: /metrics

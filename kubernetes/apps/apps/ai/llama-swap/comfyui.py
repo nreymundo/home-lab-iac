@@ -29,11 +29,9 @@ def main():
                     queue = json.load(response)
                 busy = bool(queue.get("queue_running") or queue.get("queue_pending"))
             except (OSError, ValueError):
-                # A failed poll must not turn a known active queue into idle time.
                 pass
             if busy and not stopping:
                 try:
-                    # Browser jobs outlive POST /prompt; WebSockets do not extend llama-swap's TTL.
                     with urllib.request.urlopen(keepalive, timeout=5) as response:
                         response.read()
                 except OSError as error:
@@ -43,7 +41,6 @@ def main():
             except subprocess.TimeoutExpired:
                 pass
     finally:
-        # Stop queue keepalives before deleting, so shutdown cannot request a new backend.
         try:
             subprocess.run(
                 ["kubeswap", "delete", "--namespace", "ai-backends", "--model", "comfyui_auto", "--wait", "60s"],

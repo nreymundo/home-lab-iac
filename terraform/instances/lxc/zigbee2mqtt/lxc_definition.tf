@@ -23,9 +23,6 @@ locals {
       vmid         = local.zigbee2mqtt.vmid
       ansible_user = local.zigbee2mqtt.ansible_user
 
-      # The shared template must exist in the unraid datastore before this
-      # root is applied. Template lifecycle is deliberately outside this
-      # per-LXC Terraform state.
       template_file_id = var.zigbee2mqtt_template_file_id
       os_type          = "debian"
 

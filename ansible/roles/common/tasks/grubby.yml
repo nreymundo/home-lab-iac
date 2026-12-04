@@ -1,5 +1,4 @@
 ---
-# Bootloader kernel parameters via grubby
 - name: Merge desired kernel parameter lists
   ansible.builtin.set_fact:
     common_kernel_params_add_merged: >-

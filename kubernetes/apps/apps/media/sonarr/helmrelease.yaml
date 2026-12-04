@@ -40,9 +40,6 @@ spec:
       main:
         annotations:
           external-dns.kubernetes.io/hostname: sonarr.lan.${CLUSTER_DOMAIN}
-          # gethomepage.dev/widget.type: "sonarr"
-          # gethomepage.dev/widget.url: "http://sonarr.media.svc.cluster.local:8989"
-          # gethomepage.dev/widget.key: '{{"{{HOMEPAGE_VAR_SONARR_KEY}}"}}'
         hosts:
           - host: sonarr.lan.${CLUSTER_DOMAIN}
             paths:

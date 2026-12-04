@@ -106,8 +106,6 @@ spec:
           }
 
           loki.process "filter_levels" {
-            // Opt-in multiline profiles keyed by pod labels so workloads can be
-            // enabled incrementally without risking cluster-wide false joins.
             stage.match {
               selector = "{multiline_profile=\"timestamp\"}"
 
@@ -138,7 +136,6 @@ spec:
               }
             }
 
-            // Try JSON first (common structured logs)
             stage.json {
               expressions = { level = "level" }
             }
@@ -148,7 +145,6 @@ spec:
               drop_counter_reason = "drop_level_debug_trace"
             }
 
-            // Fallback for unstructured logs (only when no structured level is present)
             stage.drop {
               expression = "level == nil && regexp(\"(?i)\\\\b(debug|trace)\\\\b\", .message)"
               drop_counter_reason = "drop_regex_debug_trace"

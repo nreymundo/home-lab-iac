@@ -8,7 +8,6 @@ services:
     network_mode: bridge
     restart: unless-stopped
     healthcheck:
-      # The unauthenticated status request checks HTTP liveness, not repository health.
       test:
         - CMD-SHELL
         - >-

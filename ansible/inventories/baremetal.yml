@@ -1,6 +1,5 @@
 ---
 all:
-# Listing all bare metal hosts here
   hosts:
     main-rpi4:
       ansible_host: 192.168.1.7
@@ -21,7 +20,6 @@ all:
       ansible_host: 192.168.10.32
       ansible_user: ubuntu
 
-# Here we group the hosts defined above based on type/functionality
   children:
     rpi:
       hosts:

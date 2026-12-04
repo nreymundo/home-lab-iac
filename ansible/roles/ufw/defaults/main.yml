@@ -1,18 +1,13 @@
 ---
-# Toggle UFW package installation.
 ufw_install_enabled: true
 
-# Final firewall state.
 ufw_enabled: false
 
-# Default UFW policies.
 ufw_default_incoming_policy: deny
 ufw_default_outgoing_policy: allow
 
-# Convenience toggle for inbound SSH access.
 ufw_allow_ssh: false
 
-# Convenience toggle for inbound Mosh (UDP 60000:61000) access.
 ufw_allow_mosh: true
 
 # Additional inbound rules.

@@ -215,7 +215,6 @@ spec:
                   port: http
 
     persistence:
-      # Persistent storage for Discord user data
       home:
         enabled: true
         type: custom
@@ -227,7 +226,6 @@ spec:
             kasmcord:
               - path: /home/kasm-user
 
-      # Shared runtime directory for IPC socket communication
       runtime:
         enabled: true
         type: emptyDir
@@ -242,7 +240,6 @@ spec:
               - path: /run/user/1000
                 readOnly: true
 
-      # Shared memory for Kasm (replaces shm_size)
       shm:
         enabled: true
         type: emptyDir
@@ -253,7 +250,6 @@ spec:
             kasmcord:
               - path: /dev/shm
 
-      # Ephemeral storage for drpp data
       drpp-data:
         enabled: true
         type: emptyDir
@@ -262,7 +258,6 @@ spec:
             drpp:
               - path: /app/data
 
-      # DRPP config from secret
       drpp-config:
         enabled: true
         type: secret
@@ -274,7 +269,6 @@ spec:
                 subPath: config.yaml
                 readOnly: true
 
-      # Steam presence config from secret
       steam-config:
         enabled: true
         type: secret

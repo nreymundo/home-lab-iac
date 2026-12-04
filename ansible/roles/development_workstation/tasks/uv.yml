@@ -1,12 +1,4 @@
 ---
-# uv and uvx (uvx ships with uv) for the Terraform-created dev account,
-# bootstrapped from Astral's official standalone installer. The installer
-# script is downloaded with get_url to the root-owned staging directory
-# and then executed as the dev user; no curl|shell pipelines. The role
-# only performs the initial install when the uv binary is absent: once
-# installed, uv owns its own upgrades via `uv self update`. UV_NO_MODIFY_PATH
-# keeps the installer out of shell rc files; dev-tools.yml already manages
-# ~/.local/bin on the dev user's PATH.
 
 - name: Check for an existing uv installation
   ansible.builtin.stat:

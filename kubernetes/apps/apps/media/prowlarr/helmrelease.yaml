@@ -46,9 +46,6 @@ spec:
       main:
         annotations:
           external-dns.kubernetes.io/hostname: prowlarr.lan.${CLUSTER_DOMAIN}
-          # gethomepage.dev/widget.type: "prowlarr"
-          # gethomepage.dev/widget.url: "http://prowlarr.media.svc.cluster.local:9696"
-          # gethomepage.dev/widget.key: '{{"{{HOMEPAGE_VAR_PROWLARR_KEY}}"}}'
         hosts:
           - host: prowlarr.lan.${CLUSTER_DOMAIN}
             paths:

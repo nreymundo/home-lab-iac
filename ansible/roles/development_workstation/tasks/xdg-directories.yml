@@ -1,7 +1,4 @@
 ---
-# Standard XDG home directories for the Terraform-created dev account.
-# The role never creates the user itself; these tasks only shape the
-# home directory that Terraform cloud-init provisioned.
 
 - name: Ensure development user XDG directories exist
   ansible.builtin.file:

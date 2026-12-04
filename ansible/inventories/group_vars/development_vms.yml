@@ -1,13 +1,7 @@
 ---
-# Hand-maintained group variables for development VMs.
-# The development_vms inventory group and its hosts are Terraform-generated
-# output (ansible/inventories/development.yml); this file only supplies
-# Ansible-side configuration and must not define hosts.
 
-# The dev login user is created by Terraform cloud-init.
 common_user: dev
 
-# Homebrew manages the development CLI tools for the dev login user.
 homebrew_install_enabled: true
 homebrew_brew_packages:
   - code-server
@@ -18,25 +12,16 @@ homebrew_brew_packages:
   - sops
   - yq
 
-# Docker: enabled, targeting the Terraform-created dev login user.
 docker_install_enabled: true
 docker_users:
   - dev
 
-# Node.js runtime: user-scoped npm prefix and linger stay at the role's
-# normal behavior. OpenCode comes from the npm registry (which provides
-# tarball integrity verification) instead of the upstream installer,
-# which ships no checksum artifacts. Unversioned so user- and
-# package-manager-driven updates survive Ansible reruns.
 nodejs_runtime_user: dev
 nodejs_runtime_configure_user_npm: true
 nodejs_runtime_enable_user_linger: true
 nodejs_runtime_global_npm_packages:
   - opencode-ai
 
-# UFW: default deny inbound, allow outbound, permit SSH and Mosh, expose
-# code-server only to the K3s pod network, and allow Syncthing sync/discovery
-# on the LAN.
 ufw_install_enabled: true
 ufw_enabled: true
 ufw_allow_ssh: true

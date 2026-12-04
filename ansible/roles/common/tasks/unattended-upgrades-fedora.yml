@@ -1,5 +1,4 @@
 ---
-# Automatic updates via dnf-automatic
 - name: Install dnf-automatic
   ansible.builtin.dnf:
     name: dnf-automatic

@@ -26,7 +26,7 @@ spec:
   postgresql:
     parameters:
       wal_level: "replica"
-      archive_timeout: "21600" # Wait 6 hours before shipping WALs when no activity
+      archive_timeout: "21600"
       archive_mode: "on"
 
   bootstrap:
@@ -64,7 +64,7 @@ metadata:
   name: paperless-pg-backup
   namespace: paperless
 spec:
-  schedule: "0 0 0 * * 0"  # Weekly Sunday at midnight
+  schedule: "0 0 0 * * 0"
   backupOwnerReference: self
   cluster:
     name: paperless-pg

@@ -50,8 +50,7 @@ spec:
       guaranteedInstanceManagerCPU: '{"v1":"8","v2":"8"}'
       storageReservedPercentageForDefaultDisk: "0"
     persistence:
-      defaultClass: false # we will create our own StorageClass + mark it default
-    # S3 Backup Target (Garage)
+      defaultClass: false
     defaultBackupStore:
       backupTarget: "s3://longhorn@garage/"
       backupTargetCredentialSecret: longhorn-backup-secret

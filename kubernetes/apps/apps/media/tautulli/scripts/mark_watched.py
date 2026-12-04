@@ -22,7 +22,6 @@ import os
 from plexapi.server import PlexServer
 from plexapi.video import Video
 
-# Environmental Variables
 PLEX_URL = os.getenv("PLEX_URL")
 PLEX_TOKEN = os.getenv("PLEX_TOKEN")
 

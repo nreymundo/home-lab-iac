@@ -37,11 +37,9 @@ spec:
         labels:
           release: observability-kube-prometheus-stack
 
-    # --- Disable caches that do not make sense for a homelab ---
     chunksCache:
       enabled: false
 
-    # (optional but sane to keep small; remove if you want zero caches)
     resultsCache:
       enabled: true
       resources:
@@ -87,7 +85,7 @@ spec:
               rules_directory: /var/loki/rules
 
         limits_config:
-          retention_period: 744h # 31 days
+          retention_period: 744h
           max_cache_freshness_per_query: 10m
           split_queries_by_interval: 15m
           query_timeout: 300s
@@ -136,7 +134,6 @@ spec:
         storageClass: longhorn-r2
         size: 20Gi
 
-    # Ensure ONLY SingleBinary runs
     backend:
       replicas: 0
     read:

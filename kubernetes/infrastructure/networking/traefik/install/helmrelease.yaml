@@ -38,7 +38,7 @@ spec:
     ingressClass:
       enabled: true
       isDefaultClass: false
-      name: traefik # Overriding this so the ingressClass becomes "traefik" instead of "traefik-traefik"
+      name: traefik
     ports:
       web:
         forwardedHeaders:
@@ -55,7 +55,6 @@ spec:
             - 10.42.0.0/16
         transport:
           respondingTimeouts:
-            # Registry pull-through cache fills can exceed 10m for large layers; keep reads open.
             readTimeout: 1h
             writeTimeout: 0s
             idleTimeout: 1h
@@ -105,17 +104,14 @@ spec:
         enabled: true
       kubernetesCRD:
         enabled: true
-        # Allow Traefik to read resources from crowdsec namespace for the bouncer middleware
         allowCrossNamespace: true
 
-    # --- Crowdsec Bouncer Plugin ---
     experimental:
       plugins:
         crowdsec-bouncer-traefik-plugin:
           moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
           version: v1.3.5
 
-    # Mount the Crowdsec bouncer API key into Traefik
     additionalVolumeMounts:
       - name: crowdsec-bouncer-api-key
         mountPath: /etc/traefik/crowdsec-bouncer-api-key

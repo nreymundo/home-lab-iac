@@ -53,7 +53,6 @@ while (($#)); do
   esac
 done
 
-# Validate all entries before filtering or contacting the host.
 if ! manifest_json=$(yq -o=json '.' "$manifest"); then
   echo 'Unable to parse plugin manifest' >&2
   exit 1
@@ -117,7 +116,6 @@ mode=$1
 request=$(printf '%s' "$2" | base64 -d)
 entries=$(printf '%s' "$request" | jq -c '.plugins')
 only=$(printf '%s' "$request" | jq -r '.only')
-# Persistent plugin manifests identify user plugins; stock registrations live elsewhere.
 live=$(
   shopt -s nullglob
   for persistent in /boot/config/plugins/*.plg; do
@@ -133,7 +131,6 @@ live=$(
       fi
       target=$(readlink -m -- "$registration")
       if [[ $target != "$persistent" ]]; then
-        # Never remove a stock plugin through a shadowing boot manifest.
         [[ $target == /boot/config/plugins/* ]] || continue
         echo "Plugin registration points to a different user manifest: $registration" >&2; exit 1
       fi
@@ -172,7 +169,6 @@ plan=$(jq -cn --argjson selected "$selected" --argjson installed "$installed" '
 changed=0
 declare -a filenames names sources actions
 
-# Inspect every selected registration before performing any mutations.
 while IFS=$'\t' read -r filename name source state; do
   persistent="/boot/config/plugins/$filename"
   registration="/var/log/plugins/$filename"
@@ -226,7 +222,6 @@ for i in "${!filenames[@]}"; do
       echo "Plugin registration verification failed: $filename" >&2; exit 1
     fi
   else
-    # The native remove command needs a registration even for a boot-only file.
     if [[ -f $persistent && ! -L $registration ]]; then ln -s -- "$persistent" "$registration"; fi
     plugin remove "$filename"
     if [[ -e $persistent || -e $registration || -L $registration ]]; then

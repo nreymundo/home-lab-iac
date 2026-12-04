@@ -18,7 +18,6 @@ proxmox_power_tuning_cron_entries_to_remove:
   - "@reboot /usr/bin/cpupower frequency-set -g powersave"
   - "@reboot /usr/sbin/powertop --auto-tune"
 
-# GPU Passthrough - Intel Iris Xe (Tiger Lake)
 proxmox_gpu_passthrough:
   pci_ids:
     - "8086:9a49"   # Iris Xe Graphics

@@ -34,7 +34,6 @@ spec:
               HINDSIGHT_API_LLM_PROVIDER: openai
               HINDSIGHT_API_LLM_BASE_URL: http://litellm-main.ai.svc.cluster.local:4000/v1
               HINDSIGHT_API_LLM_MODEL: cloud/fast
-              # GPT reasoning models reject Hindsight's per-operation temperature defaults.
               HINDSIGHT_API_LLM_TEMPERATURE: "none"
               HINDSIGHT_API_REFLECT_LLM_MODEL: cloud/fast
               HINDSIGHT_API_LLM_OUTPUT_LANGUAGE: English
@@ -136,7 +135,6 @@ spec:
               HINDSIGHT_API_LLM_PROVIDER: openai
               HINDSIGHT_API_LLM_BASE_URL: http://litellm-main.ai.svc.cluster.local:4000/v1
               HINDSIGHT_API_LLM_MODEL: cloud/fast
-              # GPT reasoning models reject Hindsight's per-operation temperature defaults.
               HINDSIGHT_API_LLM_TEMPERATURE: "none"
               HINDSIGHT_API_REFLECT_LLM_MODEL: cloud/fast
               HINDSIGHT_API_LLM_OUTPUT_LANGUAGE: English
@@ -159,7 +157,6 @@ spec:
               HINDSIGHT_API_RERANKER_LITELLM_MAX_TOKENS_PER_DOC: "8192"
               HINDSIGHT_API_RERANKER_LITELLM_TIMEOUT: "60"
               HINDSIGHT_API_WORKER_ID: hindsight-worker-1
-              # Three reserved slots below plus one shared slot for other worker tasks.
               HINDSIGHT_API_WORKER_MAX_SLOTS: "4"
               HINDSIGHT_API_WORKER_CONSOLIDATION_RESERVED_SLOTS: "1"
               HINDSIGHT_API_WORKER_REFRESH_MENTAL_MODEL_RESERVED_SLOTS: "1"

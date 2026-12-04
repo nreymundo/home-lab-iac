@@ -11,8 +11,6 @@ resource "proxmox_vm_qemu" "home_assistant" {
 
   scsihw = "virtio-scsi-pci"
 
-  # Match the full-cloned HAOS root disk. Lifecycle ignores below keep future
-  # provider refreshes from replacing or deleting this inherited boot disk.
   disk {
     type       = "disk"
     slot       = "scsi0"
@@ -53,13 +51,9 @@ resource "proxmox_vm_qemu" "home_assistant" {
     tag    = 20
   }
 
-  # HAOS owns the cloned scsi0 disk. Do not declare a disks block here.
-  # HAOS also does not consume Terraform's ipconfig0 convention.
   tags = "terraform,home-assistant,automation"
 
   lifecycle {
-    # The template's disks are immutable bootstrap inputs. A release update
-    # must never reflash, replace, or delete the existing boot disks.
     ignore_changes = [clone, disk, efidisk, startup_shutdown]
   }
 }

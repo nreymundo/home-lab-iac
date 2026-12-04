@@ -1,15 +1,5 @@
-# ------------------------------------------------------------------------------
-# Packer variables for the Proxmox Ubuntu 24.04 Base Image
-# ------------------------------------------------------------------------------
 
-# --- Proxmox API Configuration ---
 
-# --- Proxmox API Credentials (Sensitive) ---
-# These variables should be provided via environment variables for security.
-# Example:
-# export PKR_VAR_proxmox_api_url="https://url:port/api2/json"
-# export PKR_VAR_proxmox_api_token_id="your-token-id"
-# export PKR_VAR_proxmox_api_token_secret="your-secret"
 
 variable "proxmox_api_url" {
   type        = string

@@ -1,19 +1,14 @@
 ---
-# Toggle Homebrew installation (per-host/group control)
 homebrew_install_enabled: false
 
-# User that should own and use the Linuxbrew installation
 homebrew_user: "{{ common_user }}"
 
-# Linuxbrew install locations
 homebrew_prefix: /home/linuxbrew/.linuxbrew
 homebrew_home: /home/linuxbrew
 homebrew_shell_rc: "{{ getent_passwd[homebrew_user][4] }}/.bashrc"
 
-# Homebrew installer configuration
 homebrew_installer_url: https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh
 
-# Homebrew prerequisites per OS family
 homebrew_packages_debian:
   - build-essential
   - procps
@@ -30,8 +25,6 @@ homebrew_packages_redhat:
   - file
   - git
 
-# Homebrew packages to install after bootstrap.
-# Intended for host/group overrides in inventory vars.
 homebrew_brew_packages: []
 homebrew_taps: []
 homebrew_casks: []

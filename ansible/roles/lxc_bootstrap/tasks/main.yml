@@ -48,8 +48,6 @@
     state: present
   when: ansible_os_family == 'RedHat'
 
-# Scheduled automatic updates: Debian/Ubuntu via unattended-upgrades,
-# Fedora/RedHat via the dnf-automatic timer.
 - name: Install Debian/Ubuntu unattended-upgrades package
   ansible.builtin.apt:
     name:

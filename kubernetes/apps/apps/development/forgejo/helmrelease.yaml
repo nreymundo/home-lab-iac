@@ -32,7 +32,6 @@ spec:
               FORGEJO__server__SSH_LISTEN_PORT: "22"
               FORGEJO__security__INSTALL_LOCK: "true"
               FORGEJO__database__DB_TYPE: sqlite3
-              # Only the group-restricted Authentik provider can auto-link the imported username.
               FORGEJO__oauth2_client__ENABLE_AUTO_REGISTRATION: "true"
               FORGEJO__oauth2_client__ACCOUNT_LINKING: auto
               FORGEJO__oauth2_client__UPDATE_AVATAR: "true"

@@ -1,5 +1,4 @@
 ---
-# NTP via Chrony
 - name: Ensure chrony is installed
   ansible.builtin.dnf:
     name: chrony

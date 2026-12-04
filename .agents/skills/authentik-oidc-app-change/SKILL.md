@@ -205,16 +205,14 @@ not as ordinary OIDC wiring:
   account-takeover consequences;
 - confirm that Authentik is the only accepted provider for the app and that the
   access policy still limits who can log in;
-- document why the exception is needed next to the setting. If it is only for
-  first-login bootstrap, make the temporary sign-up/linking window explicit and
-  revert it immediately after bootstrap;
-- never enable the setting merely because `email` is one of the normal OIDC
-  scopes.
+- record why the exception is needed in an ADR or issue. If it is only for
+  first-login bootstrap, define the sign-up/linking window and revert it after
+  bootstrap;
+- never enable this setting merely because `email` is a normal OIDC scope.
 
-Karakeep is the local example: its dangerous-linking setting is documented as
-a temporary bootstrap escape hatch alongside disabled password auth and the
-initial sign-up behavior. Treat that comment and the surrounding conditions as
-part of the security review, not as a template to enable for every app.
+Karakeep's first-login exception is tracked in
+[#1968](https://github.com/nreymundo/home-lab-iac/issues/1968). It is not a
+template for enabling email-based account linking elsewhere.
 
 For a parameterized callback or icon URL, copy the exact matching sibling
 expression. Do not infer DNS labels from a rendered domain. For custom icons,

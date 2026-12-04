@@ -8,7 +8,6 @@ common_sudoers_file: /etc/sudoers.d/90-common-user
 common_enable_unattended_upgrades: true
 common_unattended_upgrades_auto_reboot: false
 common_unattended_upgrades_reboot_time: "06:00"
-# Ubuntu is the default; other distributions override origins in inventory.
 common_unattended_upgrades_origins:
   - "origin=Ubuntu,archive=${distro_codename}-security"
   - "origin=Ubuntu,archive=${distro_codename}-updates"
@@ -33,7 +32,6 @@ common_group_packages: []
 common_extra_packages: []
 common_ubuntu_packages: []
 
-# Install the Mosh server package via the OS-native package manager.
 common_enable_mosh: true
 
 common_manage_journald: false
@@ -59,24 +57,19 @@ common_netplan_config: {}
 # List of connection definitions with name, type, interface, ipv4 settings, etc.
 common_nm_connections: []
 
-# NTP servers for systemd-timesyncd (Debian) or chrony (Fedora).
 common_ntp_servers:
   - "0.de.pool.ntp.org"
   - "1.de.pool.ntp.org"
   - "2.de.pool.ntp.org"
   - "3.de.pool.ntp.org"
 
-# System timezone to enforce.
 common_timezone: "Europe/Berlin"
 
-# COPR repositories to enable (Fedora only).
 common_copr_repos: []
 common_copr_extra_repos: []
 
-# Firewalld management (Fedora/RedHat).
 common_mask_firewalld: false
 
-# Kernel parameter management (Fedora/RedHat via grubby).
 common_kernel_params_base_add: []
 common_kernel_params_base_remove: []
 common_kernel_params_add: []

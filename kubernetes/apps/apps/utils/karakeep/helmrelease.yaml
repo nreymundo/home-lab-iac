@@ -28,7 +28,6 @@ spec:
               tag: "0.35.0"
             env:
               TZ: Europe/Berlin
-              # --- Core ---
               PORT: "3000"
               DATA_DIR: /data
               NEXTAUTH_URL: https://keep.${CLUSTER_DOMAIN}
@@ -40,40 +39,22 @@ spec:
               DB_WAL_MODE: "true"
               DISABLE_NEW_RELEASE_CHECK: "true"
               LOG_LEVEL: notice
-              # App-wide asset + request guardrails.
               MAX_ASSET_SIZE_MB: "25"
               RATE_LIMITING_ENABLED: "true"
-              # OCR text extraction from images; cache lives under /data.
               OCR_CACHE_DIR: /data/ocr-cache
               OCR_LANGS: eng,deu,spa
-              # --- Search ---
               MEILI_ADDR: http://karakeep-meilisearch:7700
               MEILI_MASTER_KEY:
                 valueFrom:
                   secretKeyRef:
                     name: karakeep-secrets
                     key: MEILI_MASTER_KEY
-              # --- Browser crawler ---
               BROWSER_WEB_URL: http://karakeep-chrome:9222
-              # Per-domain crawl rate limiting.
               CRAWLER_DOMAIN_RATE_LIMIT_WINDOW_MS: "60000"
               CRAWLER_DOMAIN_RATE_LIMIT_MAX_REQUESTS: "20"
-              # --- Auth: native OIDC against Authentik ---
-              # TEMPORARY bootstrap: DISABLE_SIGNUPS is opened so the intended
-              # Authentik-authorized user can perform the first OIDC login and
-              # become the Karakeep admin. Flip DISABLE_SIGNUPS back to "true"
-              # in Git immediately after that first login lands.
               DISABLE_SIGNUPS: "false"
               DISABLE_PASSWORD_AUTH: "true"
               OAUTH_AUTO_REDIRECT: "true"
-              # Permit linking an existing local account to an OIDC subject on
-              # first SSO login when the Authentik email matches. Required here
-              # because password auth is disabled above and signups are only
-              # temporarily open for the bootstrap first-login (see
-              # DISABLE_SIGNUPS), so the only way to attach pre-existing
-              # accounts to SSO identities is via this documented Karakeep
-              # escape hatch. Safe because Authentik is the sole,
-              # locally-trusted OIDC provider for this cluster.
               OAUTH_ALLOW_DANGEROUS_EMAIL_ACCOUNT_LINKING: "true"
               OAUTH_WELLKNOWN_URL: https://sso.${CLUSTER_DOMAIN}/application/o/karakeep/.well-known/openid-configuration
               OAUTH_SCOPE: openid email profile
@@ -88,7 +69,6 @@ spec:
                   secretKeyRef:
                     name: karakeep-sso-secret
                     key: CLIENT_SECRET
-              # --- AI via LiteLLM (restricted key in karakeep-ai-secrets) ---
               OPENAI_BASE_URL: http://litellm-main.ai.svc.cluster.local:4000/v1
               OPENAI_API_KEY:
                 valueFrom:
@@ -98,11 +78,8 @@ spec:
               INFERENCE_TEXT_MODEL: local/automation-lite
               INFERENCE_IMAGE_MODEL: remote/vision
               EMBEDDING_TEXT_MODEL: local/embedding
-              # AI enrichment is on: auto-tagging and summarization run
-              # through the restricted LiteLLM workload key.
               INFERENCE_ENABLE_AUTO_TAGGING: "true"
               INFERENCE_ENABLE_AUTO_SUMMARIZATION: "true"
-              # Inference tuning: context/output caps and worker pool.
               INFERENCE_CONTEXT_LENGTH: "4096"
               INFERENCE_MAX_OUTPUT_TOKENS: "512"
               INFERENCE_JOB_TIMEOUT_SEC: "120"
@@ -253,7 +230,6 @@ spec:
               repository: docker.io/zenika/alpine-chrome
               tag: "124"
             # Pass flags as args so the image ENTRYPOINT (chromium-browser)
-            # is preserved instead of being overwritten.
             args:
               - --no-sandbox
               - --disable-gpu
@@ -341,8 +317,6 @@ spec:
         volumeSpec:
           persistentVolumeClaim:
             claimName: karakeep
-        # Scope /data to the main Karakeep container only. Meilisearch mounts
-        # its own PVC below; the headless Chrome container needs no data mount.
         advancedMounts:
           main:
             main:

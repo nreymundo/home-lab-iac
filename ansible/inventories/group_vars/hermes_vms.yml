@@ -1,21 +1,13 @@
 ---
-# Hand-maintained group variables for Hermes VMs.
-# The hermes_vms inventory group and its hosts are Terraform-generated output;
-# this file only supplies Ansible-side configuration and must not define hosts.
 
-# Docker: enabled, targeting the hermes login user.
 docker_install_enabled: true
 docker_users:
   - hermes
 
-# Homebrew: install for the hermes login user without installing formulae.
 homebrew_install_enabled: true
 homebrew_user: hermes
 homebrew_brew_packages: []
 
-# UFW: default deny inbound, allow outbound, permit SSH plus authenticated
-# Hermes API, webhook relay, and dashboard access from every known LAN
-# subnet.
 ufw_install_enabled: true
 ufw_enabled: true
 ufw_allow_ssh: true

@@ -1,7 +1,4 @@
 ---
-# ========================================
-# BLOCK 1: Skip check and safety gates
-# ========================================
 - name: Skip Docker installation if disabled
   ansible.builtin.debug:
     msg: "Docker installation disabled by docker_install_enabled=false"
@@ -24,9 +21,6 @@
       (OS family {{ ansible_os_family }})
   when: docker_install_enabled | bool
 
-# ========================================
-# BLOCK 2: Prerequisites and repo setup
-# ========================================
 - name: Run Debian Docker installation tasks
   ansible.builtin.include_tasks: install-debian.yml
   when:
@@ -39,9 +33,6 @@
     - docker_install_enabled | bool
     - ansible_distribution == 'Fedora'
 
-# ========================================
-# BLOCK 3: Configure and start service
-# ========================================
 - name: Create /etc/docker directory
   ansible.builtin.file:
     path: /etc/docker
@@ -71,9 +62,6 @@
     - docker_install_enabled | bool
     - not ansible_check_mode
 
-# ========================================
-# BLOCK 4: User management
-# ========================================
 - name: Add users to docker group
   ansible.builtin.user:
     name: "{{ item }}"
@@ -93,9 +81,6 @@
     - docker_users | length > 0
     - not ansible_check_mode
 
-# ========================================
-# BLOCK 5: Verification (non-check mode only)
-# ========================================
 - name: Run Docker hello-world test
   ansible.builtin.command: docker run --rm hello-world
   register: docker_test

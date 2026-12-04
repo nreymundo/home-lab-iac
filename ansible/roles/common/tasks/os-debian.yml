@@ -1,5 +1,4 @@
 ---
-# Debian/Ubuntu-specific tasks for the common role.
 
 - name: Update apt cache and upgrade packages
   ansible.builtin.apt:

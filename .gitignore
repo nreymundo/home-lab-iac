@@ -1,10 +1,8 @@
-# Editor and OS metadata
 .DS_Store
 .idea/
 .vscode/
 .direnv/
 
-# Python
 __pycache__/
 *.py[cod]
 *.pyo
@@ -14,7 +12,6 @@ __pycache__/
 venv/
 .env
 
-# Ansible
 *.retry
 *.log
 .ansible
@@ -22,7 +19,6 @@ ansible-facts/
 ansible_collections/
 ansible/inventories/*.local.yml
 
-# Terraform / Packer / Kube
 .terraform/
 *.tfstate
 *.tfstate.backup
@@ -32,58 +28,47 @@ packer_cache/
 packer/**/*.auto.pkrvars.hcl
 packer/**/*.pkrvars.hcl
 !packer/**/*.pkrvars.hcl.example
-# Packer: Generated autoinstall configs with secrets
 packer/**/http/user-data
 packer/**/http/ks.cfg
-# Terraform overrides and variable definitions
 *.auto.tfvars
 *_override.tf
 *_override.tf.json
 crash.log
 .bw-provider-state
-# Ignored per user preference/workflow
 .terraform.lock.hcl
 terraform/**/.terraform.lock.hcl
 
-# Security
 *.pem
 *.key
 id_rsa
 id_ed25519
 .proxmox-token
 
-# ISOs and Artifacts
 *.iso
 *.qcow2
 *.img
 
-# Kubernetes
-# Manual secrets manifests
 kubernetes/clusters/homelab/secrets/bitwarden-cert-manager-secrets.yaml
 kubernetes/clusters/homelab/secrets/bitwarden-external-dns-pihole.yaml
 kubernetes/clusters/homelab/secrets/bitwarden-authentik-secret.yaml
 kubernetes/clusters/homelab/secrets/bitwarden-grafana-admin.yaml
 kubernetes/clusters/homelab/secrets/bitwarden-cluster-vars.yaml
 kubernetes/clusters/homelab/secrets/bitwarden-cloudflare-secrets.yaml
-# SOPS secrets and related
 **/*.agekey
 .sops-cache/
 .sops.yaml.bak
 
-# Tests and tooling
 .coverage
 .tox/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
 
-# Others
 *.swp
 *.swo
 k3s.yaml
 local
 
-# Local agent planning artifacts
 .sisyphus/
 .slim/deepwork/
 

@@ -39,7 +39,6 @@ spec:
         - name: AUTHENTIK_LISTEN__TRUSTED_PROXY_IPS
           value: "10.0.0.0/8"
 
-        # Email/SMTP configuration (username/password come from authentik-env secret)
         - name: AUTHENTIK_EMAIL__HOST
           value: "smtp.purelymail.com"
         - name: AUTHENTIK_EMAIL__PORT
@@ -52,7 +51,6 @@ spec:
           value: "30"
         - name: AUTHENTIK_EMAIL__FROM
           value: "authentik@${CLUSTER_DOMAIN}"
-        # SSO Credentials for Blueprint
         - name: GRAFANA_CLIENT_ID
           valueFrom:
             secretKeyRef:
@@ -334,7 +332,6 @@ spec:
               name: tautulli-basic-auth-pbk-secret
               key: PBK
 
-        # Blueprint variables
         - name: AK_BLUEPRINT_USERNAME
           valueFrom:
             secretKeyRef:
@@ -366,7 +363,6 @@ spec:
               name: ldap-search-secret
               key: AK_LDAP_SEARCH_PASSWORD
 
-        # Database connection
         - name: AUTHENTIK_POSTGRESQL__HOST
           value: authentik-pg-rw
         - name: AUTHENTIK_POSTGRESQL__PORT
@@ -454,11 +450,6 @@ spec:
           emptyDir:
             medium: Memory
             sizeLimit: 256Mi
-        # wildcard-cluster-domain-tls is replicated into the authentik
-        # namespace by the mittwald secret replicator. Mounting it at
-        # /certs/ldap-lan exposes tls.crt/tls.key for Authentik certificate
-        # discovery as the managed goauthentik.io/crypto/discovered/ldap-lan
-        # keypair.
         - name: ldap-lan-cert
           secret:
             secretName: wildcard-cluster-domain-tls

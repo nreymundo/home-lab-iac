@@ -1,6 +1,4 @@
 ---
-# Syncthing runs as the dev user's systemd user service, not the packaged
-# system template unit. Linger keeps the user manager (and with it the
 # service) running without an active login session. The dev account is
 # created by Terraform cloud-init and is never created here.
 

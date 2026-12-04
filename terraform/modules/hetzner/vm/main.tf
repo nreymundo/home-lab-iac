@@ -49,8 +49,6 @@ resource "hcloud_server" "vms" {
   rebuild_protection = each.value.rebuild_protection
 
   lifecycle {
-    # Hetzner only accepts SSH keys and user data when provisioning a server.
-    # Bootstrap firewall attachments are intentionally managed outside Terraform afterward.
     ignore_changes = [ssh_keys, user_data, firewall_ids]
 
     precondition {

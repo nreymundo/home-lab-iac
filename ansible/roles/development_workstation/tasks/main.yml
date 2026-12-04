@@ -1,5 +1,4 @@
 ---
-# development_workstation role entrypoint.
 
 - name: Run development workstation preflight tasks
   ansible.builtin.include_tasks: preflight.yml

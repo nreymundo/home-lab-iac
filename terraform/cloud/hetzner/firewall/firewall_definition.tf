@@ -1,5 +1,5 @@
 locals {
-  admin_cidrs = ["0.0.0.0/0", "::/0"] # Yes yes, I know this is the entire wide internet. The jows of non-static IPs. I'll figure it out later.
+  admin_cidrs = ["0.0.0.0/0", "::/0"]
 
   hetzner_firewall = {
     default_labels = {
@@ -80,7 +80,6 @@ locals {
             description = "Allow WireGuard VPN"
           },
           {
-            # NetBird peers can originate from arbitrary networks, so direct P2P requires public UDP ingress.
             direction   = "in"
             protocol    = "udp"
             port        = "51821"

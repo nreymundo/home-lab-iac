@@ -121,7 +121,6 @@ models:
       --lowvram --disable-smart-memory --cache-none --disable-mmap --bf16-vae --disable-pinned-memory &
       pid=$!; trap "kill -TERM $pid; wait $pid" TERM INT; wait "$pid"; }'
     cmdStop: /bin/kill -TERM ${PID}
-    # kubeswap v269's HTTP proxy cannot upgrade WebSockets; its generated Service can.
     proxy: http://comfyui-auto-06978d6a-svc.ai-backends.svc.cluster.local:8000
   audiocpp_auto:
     name: Higgs TTS 3 4B Q8_0

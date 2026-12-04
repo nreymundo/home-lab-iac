@@ -1,8 +1,4 @@
 ---
-# Configure the PVE notification system through the pvesh API. Notification
-# targets and matchers are cluster-wide (pmxcfs), so every API call runs once
-# on a single node. Requires ansible/secrets/proxmox.sops.yml once it has been
-# filled and encrypted; until then the feature stays disabled.
 
 - name: Configure Proxmox SMTP email notifications
   when: proxmox_notifications_enabled | default(false) | bool

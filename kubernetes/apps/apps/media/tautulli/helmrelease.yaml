@@ -33,9 +33,6 @@ spec:
                   secretKeyRef:
                     name: tautulli-secrets
                     key: RADARR_API_KEY
-              # Proxy-mode HTTP basic auth overrides. Tautulli reads these env
-              # vars before config.ini, so the PVC form-login state is preserved
-              # untouched and a revert restores the prior root routing/auth.
               TAUTULLI_HTTP_USERNAME:
                 valueFrom:
                   secretKeyRef:

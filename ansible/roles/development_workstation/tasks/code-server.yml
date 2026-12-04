@@ -1,6 +1,4 @@
 ---
-# code-server is provided by the Homebrew role and runs as the dev user's
-# systemd user service. The dev user's lingering user manager is enabled by
 # syncthing.yml, which runs before this file.
 
 - name: Ensure code-server configuration directory exists

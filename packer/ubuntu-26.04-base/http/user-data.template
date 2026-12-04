@@ -1,5 +1,4 @@
 #cloud-config
-# Autoinstall seed for k3s template; password auth is disabled. Replace placeholder keys with your own.
 
 autoinstall:
   version: 1
@@ -7,7 +6,7 @@ autoinstall:
   identity:
     hostname: ubuntu-base
     username: ubuntu
-    password: "$6$mAoCqsmdAPBDzoQt$58CusDsvB6SXgSSLL0iuXCPLjMLIfT0YxVnn33WzGNnbimo7.W1P4AJAZd/LpTDPjwKJaGoXukyiCLCalXtEj0"  # high-entropy placeholder; SSH password auth remains disabled
+    password: "$6$mAoCqsmdAPBDzoQt$58CusDsvB6SXgSSLL0iuXCPLjMLIfT0YxVnn33WzGNnbimo7.W1P4AJAZd/LpTDPjwKJaGoXukyiCLCalXtEj0"
 
   locale: en_US.UTF-8
   keyboard:
@@ -48,7 +47,7 @@ autoinstall:
     - curtin in-target --target=/target -- sed -i 's/^#PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config  # enforce key-only
     - curtin in-target --target=/target -- sed -i 's/^PasswordAuthentication .*/PasswordAuthentication no/' /etc/ssh/sshd_config  # enforce key-only
 
-    - curtin in-target --target=/target -- sed -i '/^GRUB_CMDLINE_LINUX_DEFAULT=/ s/"$/ net.ifnames=0"/' /etc/default/grub  # use eth0 for cloned guests while preserving existing kernel args
-    - curtin in-target --target=/target -- update-grub  # apply the updated kernel command line
+    - curtin in-target --target=/target -- sed -i '/^GRUB_CMDLINE_LINUX_DEFAULT=/ s/"$/ net.ifnames=0"/' /etc/default/grub
+    - curtin in-target --target=/target -- update-grub
 
   shutdown: reboot

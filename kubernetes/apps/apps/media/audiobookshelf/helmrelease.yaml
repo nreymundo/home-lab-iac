@@ -42,9 +42,6 @@ spec:
         annotations:
           traefik.ingress.kubernetes.io/router.middlewares: traefik-default-chain@kubernetescrd
           external-dns.kubernetes.io/hostname: audiobooks.lan.${CLUSTER_DOMAIN}
-          # gethomepage.dev/widget.type: "audiobookshelf"
-          # gethomepage.dev/widget.url: "http://audiobookshelf.media.svc.cluster.local"
-          # gethomepage.dev/widget.key: '{{"{{HOMEPAGE_VAR_AUDIOBOOKSHELF_KEY}}"}}'
         hosts:
           - host: audiobooks.lan.${CLUSTER_DOMAIN}
             paths:

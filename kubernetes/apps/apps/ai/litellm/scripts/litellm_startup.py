@@ -144,8 +144,6 @@ def patch_virtual_key_model_discovery_routes():
 
 
 def worker_startup_hook():
-    # Keep virtual-key discovery and the narrow upstream string-input backport
-    # active. CacheBypassHandler is registered separately in config.yaml.
     patch_virtual_key_model_discovery_routes()
     patch_chatgpt_responses_string_input()
     openrouter_rerank.worker_startup_hook()

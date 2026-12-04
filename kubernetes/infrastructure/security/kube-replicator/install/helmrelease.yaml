@@ -20,9 +20,6 @@ spec:
         namespace: flux-system
       interval: 1h
   values:
-    # Chart >= 2.12.5 (upstream #427) authorizes push replication explicitly.
-    # Only these operator-controlled namespaces may push objects into other
-    # namespaces via replicator.v1.mittwald.de/replicate-to annotations.
     pushAllowedSourceNamespaces:
       - authentik
       - cert-manager

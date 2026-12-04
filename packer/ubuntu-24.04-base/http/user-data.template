@@ -1,5 +1,4 @@
 #cloud-config
-# Autoinstall seed for k3s template; password auth is disabled. Replace placeholder keys with your own.
 
 autoinstall:
   version: 1
@@ -7,7 +6,7 @@ autoinstall:
   identity:
     hostname: ubuntu-base
     username: ubuntu
-    password: "$6$VnVWNLfqWLvPfAHw$vGxJus8Mt4DcE8E5/TNSXJi0zg/o5c.h3GptSpav9gpCRKpPWF3eaW4pj1hfeS0j6nd/D3tnIW27lpH5dCv4X."  # locked placeholder; SSH is key-only
+    password: "$6$VnVWNLfqWLvPfAHw$vGxJus8Mt4DcE8E5/TNSXJi0zg/o5c.h3GptSpav9gpCRKpPWF3eaW4pj1hfeS0j6nd/D3tnIW27lpH5dCv4X."
 
   locale: en_US.UTF-8
   keyboard:
@@ -47,11 +46,11 @@ autoinstall:
     - libelf-dev
 
   late-commands:
-    - echo 'ubuntu ALL=(ALL) NOPASSWD:ALL' > /target/etc/sudoers.d/ubuntu  # allow passwordless sudo
-    - curtin in-target --target=/target -- chmod 440 /etc/sudoers.d/ubuntu  # sudoers file mode
-    - curtin in-target --target=/target -- systemctl enable ssh  # enable sshd
-    - curtin in-target --target=/target -- systemctl enable qemu-guest-agent  # enable qga
-    - curtin in-target --target=/target -- sed -i 's/^#PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config  # enforce key-only
-    - curtin in-target --target=/target -- sed -i 's/^PasswordAuthentication .*/PasswordAuthentication no/' /etc/ssh/sshd_config  # enforce key-only
+    - echo 'ubuntu ALL=(ALL) NOPASSWD:ALL' > /target/etc/sudoers.d/ubuntu
+    - curtin in-target --target=/target -- chmod 440 /etc/sudoers.d/ubuntu
+    - curtin in-target --target=/target -- systemctl enable ssh
+    - curtin in-target --target=/target -- systemctl enable qemu-guest-agent
+    - curtin in-target --target=/target -- sed -i 's/^#PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config
+    - curtin in-target --target=/target -- sed -i 's/^PasswordAuthentication .*/PasswordAuthentication no/' /etc/ssh/sshd_config
 
   shutdown: reboot

@@ -1,6 +1,4 @@
 ---
-# GPU Passthrough configuration for Proxmox
-# Supports Intel iGPUs via VFIO-PCI binding
 
 - name: GPU Passthrough
   when: proxmox_gpu_passthrough | default({}) | length > 0

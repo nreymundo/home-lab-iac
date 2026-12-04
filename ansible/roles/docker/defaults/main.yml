@@ -1,18 +1,14 @@
 ---
-# Toggle Docker installation (per-host control)
-# Set to true in host_vars/<hostname>.yml to enable
 docker_install_enabled: false
 
 # Docker package state (present = latest, "x.y.z" to pin version)
 docker_package_state: present
 
-# OS families supported by this role
 docker_supported_os_families:
   - Debian
 docker_supported_distributions:
   - Fedora
 
-# Docker packages
 docker_packages:
   - docker-ce
   - docker-ce-cli
@@ -20,34 +16,27 @@ docker_packages:
   - docker-buildx-plugin
   - docker-compose-plugin
 
-# Debian/Ubuntu prerequisites
 docker_debian_prerequisite_packages:
   - ca-certificates
   - curl
   - gnupg
   - lsb-release
 
-# Fedora prerequisites
 docker_fedora_prerequisite_packages:
   - dnf-plugins-core
 
-# Users to add to docker group
 docker_users:
   - "{{ common_user }}"
 
-# Docker daemon.json configuration
-# Applied when daemon_config has content
 docker_daemon_config:
   log-driver: "json-file"
   log-opts:
     max-size: "{{ docker_log_max_size }}"
     max-file: "{{ docker_log_max_files }}"
 
-# Log rotation settings (prevents disk bloat)
 docker_log_max_size: "100m"
 docker_log_max_files: "3"
 
-# Docker repository settings
 docker_repo_base_url: "https://download.docker.com/linux/{{ ansible_distribution | lower }}"
 docker_fedora_repo_baseurl: "{{ docker_repo_base_url }}/$releasever/$basearch/stable"
 docker_fedora_repo_gpgkey: "{{ docker_repo_base_url }}/gpg"

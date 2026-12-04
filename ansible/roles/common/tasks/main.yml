@@ -1,5 +1,4 @@
 ---
-# Common role - shared host bootstrap entrypoint.
 
 - name: Run common preflight tasks
   ansible.builtin.include_tasks:

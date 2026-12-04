@@ -40,9 +40,6 @@ spec:
       main:
         annotations:
           external-dns.kubernetes.io/hostname: radarr.lan.${CLUSTER_DOMAIN}
-          # gethomepage.dev/widget.type: "radarr"
-          # gethomepage.dev/widget.url: "http://radarr.media.svc.cluster.local:7878"
-          # gethomepage.dev/widget.key: '{{"{{HOMEPAGE_VAR_RADARR_KEY}}"}}'
         hosts:
           - host: radarr.lan.${CLUSTER_DOMAIN}
             paths:

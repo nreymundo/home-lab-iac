@@ -1,5 +1,4 @@
 ---
-# Aggregates Terraform-generated K3s nodes and selected baremetal hosts.
 
 all:
   children:

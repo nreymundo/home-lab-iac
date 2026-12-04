@@ -1,5 +1,4 @@
 ---
-# Hand-maintained grouping only. VM identities remain Terraform-owned.
 all:
   children:
     ubuntu_hosts:

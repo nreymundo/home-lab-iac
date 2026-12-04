@@ -38,7 +38,7 @@ spec:
       - service
       - traefik-proxy
 
-    policy: sync # WARNING: deletes any records within domainFilters
+    policy: sync
     registry: noop
 
     domainFilters:

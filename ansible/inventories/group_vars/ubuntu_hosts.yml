@@ -41,7 +41,6 @@ ssh_hardening_sshd_settings:
   UsePAM: "yes"
 
 host_hardware_gpu_users: ["{{ common_user }}"]
-# Installation toggles retain explicitly selected settings in child groups.
 homebrew_install_enabled: false
 docker_install_enabled: false
 nodejs_runtime_install_enabled: false

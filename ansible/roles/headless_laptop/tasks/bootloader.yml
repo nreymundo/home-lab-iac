@@ -1,5 +1,4 @@
 ---
-# common now owns all requested kernel arguments.
 - name: Remove superseded headless laptop GRUB drop-ins
   ansible.builtin.file:
     path: "{{ item }}"

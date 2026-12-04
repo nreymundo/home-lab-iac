@@ -42,8 +42,6 @@ class CacheBypassHandler(CustomLogger):
             "audio_transcription",
         ],
     ):
-        # Auto routes own effort, including classifier failure and fallback paths.
-        # Direct model requests retain the usual client-over-deployment precedence.
         managed_effort = data.get("model") in AUTO_ROUTES
         for name in ("metadata", "litellm_metadata"):
             if isinstance(data.get(name), dict):
@@ -93,8 +91,6 @@ class CacheBypassHandler(CustomLogger):
             isinstance(kwargs.get(name), dict) and kwargs[name].get(AUTO_EFFORT_MARKER) is True
             for name in ("metadata", "litellm_metadata")
         )
-        # Responses treats a nested reasoning object as authoritative. Preserve
-        # summary settings while applying the deployment/tier's resolved effort.
         if managed and kwargs.get("reasoning_effort") is not None and isinstance(kwargs.get("reasoning"), dict):
             kwargs["reasoning"] = {**kwargs["reasoning"], "effort": kwargs["reasoning_effort"]}
         return kwargs

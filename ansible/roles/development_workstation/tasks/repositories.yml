@@ -1,7 +1,4 @@
 ---
-# Official signed APT repositories, following the repo keyring/copy pattern:
-# ASCII key fetched with get_url, dearmored into /etc/apt/keyrings, and a
-# signed-by sources entry written via copy.
 
 - name: Create keyrings directory for development tool repositories
   ansible.builtin.file:
@@ -9,7 +6,6 @@
     state: directory
     mode: "0755"
 
-# --- HashiCorp (Terraform, Packer) ---------------------------------------
 
 - name: Refresh the HashiCorp GPG key
   ansible.builtin.import_tasks: hashicorp-key.yml
@@ -22,7 +18,6 @@
     mode: "0644"
   notify: Update development workstation apt cache
 
-# --- 1Password CLI --------------------------------------------------------
 
 - name: Download 1Password GPG key
   ansible.builtin.get_url:
@@ -48,7 +43,6 @@
     mode: "0644"
   notify: Update development workstation apt cache
 
-# --- Trivy -----------------------------------------------------------------
 
 - name: Download Trivy GPG key
   ansible.builtin.get_url:
@@ -72,10 +66,6 @@
     mode: "0644"
   notify: Update development workstation apt cache
 
-# --- GitHub CLI --------------------------------------------------------------
-# Like Syncthing, the GitHub CLI archive keyring is already a binary
-# keyring, so it is stored directly as the signed-by keyring without an
-# intermediate download and dearmor step.
 
 - name: Store GitHub CLI archive keyring directly
   ansible.builtin.get_url:
@@ -91,11 +81,6 @@
     mode: "0644"
   notify: Update development workstation apt cache
 
-# --- Syncthing --------------------------------------------------------------
-# Unlike the vendors above, the Syncthing release key is already a binary
-# keyring, so it is stored directly as the signed-by keyring without an
-# intermediate download and dearmor step. The preference pins the official
-# origin above the distribution's syncthing package.
 
 - name: Store Syncthing release keyring directly
   ansible.builtin.get_url:
@@ -122,7 +107,6 @@
     dest: "{{ development_workstation_syncthing_preference_path }}"
     mode: "0644"
 
-# --- Install packages from the repositories -------------------------------
 
 - name: Refresh apt cache after adding development repositories
   ansible.builtin.meta: flush_handlers

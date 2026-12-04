@@ -158,9 +158,7 @@ spec:
               HEADROOM_CONFIG_DIR: /home/nonroot/.headroom/config
               HEADROOM_TELEMETRY: "off"
               HEADROOM_BEACON: "off"
-              # LiteLLM owns provider calls; this container only compresses/retrieves.
               HEADROOM_SKIP_UPSTREAM_CHECK: "1"
-              # Preserve user instructions; compress tool results.
               HEADROOM_COMPRESS_USER_MESSAGES: "0"
               HEADROOM_WORKERS: "1"
             lifecycle:

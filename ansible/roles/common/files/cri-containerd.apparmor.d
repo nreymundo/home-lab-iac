@@ -11,15 +11,10 @@ profile cri-containerd.apparmor.d flags=(attach_disconnected,mediate_deleted) {
   capability,
   file,
   umount,
-  # Host (privileged) processes may send signals to container processes.
   signal (receive) peer=unconfined,
-  # runc may send signals to container processes.
   signal (receive) peer=runc,
-  # crun may send signals to container processes.
   signal (receive) peer=crun,
-  # Manager may send signals to container processes.
   signal (receive) peer=unconfined,
-  # Container processes may send signals amongst themselves.
   signal (send,receive) peer=cri-containerd.apparmor.d,
   # Exec-created processes may have a stacked AppArmor profile.
   signal (send,receive) peer=cri-containerd.apparmor.d//&*,

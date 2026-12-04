@@ -1,6 +1,4 @@
 ---
-# User-scoped tooling for the Terraform-created dev account. Tasks that
-# install into the user's home run as that user, never as root.
 
 - name: Install Checkov with pipx for the development user
   ansible.builtin.command:

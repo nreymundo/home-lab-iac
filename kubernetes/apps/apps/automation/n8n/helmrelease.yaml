@@ -22,7 +22,6 @@ spec:
         runAsGroup: 1000
 
     controllers:
-      # Main N8N Service
       main:
         annotations:
           reloader.stakater.com/auto: "true"
@@ -103,7 +102,6 @@ spec:
                   failureThreshold: 30
                   periodSeconds: 5
 
-      # N8N Worker
       worker:
         annotations:
           reloader.stakater.com/auto: "true"
@@ -164,7 +162,6 @@ spec:
               limits:
                 memory: 1Gi
 
-      # Redis
       redis:
         containers:
           redis:

@@ -23,9 +23,6 @@ locals {
       vmid         = local.emqx.vmid
       ansible_user = local.emqx.ansible_user
 
-      # The shared template must exist in the unraid datastore before this
-      # root is applied. Template lifecycle is deliberately outside this
-      # per-LXC Terraform state.
       template_file_id = var.emqx_template_file_id
       os_type          = "debian"
 

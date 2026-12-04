@@ -4,9 +4,7 @@ metadata:
   name: longhorn-ui
   namespace: longhorn-system
   annotations:
-    # Attach your existing middleware chain (optional)
     traefik.ingress.kubernetes.io/router.middlewares: traefik-gatekeeper-auth-chain@kubernetescrd
-    # Ensure Traefik uses the secure entrypoint (common convention)
     traefik.ingress.kubernetes.io/router.entrypoints: websecure
     external-dns.kubernetes.io/hostname: longhorn.lan.${CLUSTER_DOMAIN}
 spec:

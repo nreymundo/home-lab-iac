@@ -139,7 +139,6 @@ def load_configuration(manifest):
 
 
 def reconcile(files, host, apply):
-    # Payload is passed on SSH stdin, never in process arguments or output.
     script = [r'''set -eu
 umask 077
 if [ "$(id -u)" != 0 ]; then echo 'SSH user must be root' >&2; exit 1; fi

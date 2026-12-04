@@ -1,5 +1,3 @@
-// /etc/apt/apt.conf.d/50unattended-upgrades
-// Managed by Ansible
 
 Unattended-Upgrade::Origins-Pattern {
         // Codename based matching:
@@ -10,16 +8,11 @@ Unattended-Upgrade::Origins-Pattern {
         "origin=Raspbian,codename=${distro_codename},label=Raspbian";
         "origin=Raspberry Pi Foundation,codename=${distro_codename},label=Raspberry Pi Foundation";
 
-        // Ubuntu
         "origin=Ubuntu,archive=${distro_codename}-security";
         "origin=Ubuntu,archive=${distro_codename}-updates";
 };
 
 Unattended-Upgrade::Package-Blacklist {
-    // "vim";
-    // "libc6";
-    // "libc6-dev";
-    // "libc6-i686";
 };
 
 Unattended-Upgrade::Automatic-Reboot "{{ lxc_bootstrap_unattended_upgrades_auto_reboot | default(false) | bool | lower }}";

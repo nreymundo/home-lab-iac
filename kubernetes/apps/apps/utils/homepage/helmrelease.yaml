@@ -21,22 +21,12 @@ spec:
       repository: ghcr.io/gethomepage/homepage
       tag: v2.9.1
 
-    # Enable RBAC. RBAC is necessary to use Kubernetes integration
     enableRbac: true
 
     extraClusterRoles:
-      # - apiGroups:
-      #   - some-group
-      #   resources:
-      #   - some-resource
-      #   verbs:
-      #   - get
 
     serviceAccount:
-      # Specify a different service account name. When blank it will default to the release
-      # name if *create* is enabled, otherwise it will refer to the default service account.
       name: ""
-      # Create service account. Needed when RBAC is enabled.
       create: true
 
     service:
@@ -57,7 +47,6 @@ spec:
           - name: ndots
             value: "4"
 
-    # Enable the ingress to expose Homepage to the network.
     ingress:
       main:
         enabled: true
@@ -69,7 +58,6 @@ spec:
             paths:
               - path: /
                 pathType: Prefix
-        # Homepage cards are defined statically under config.services below.
       static:
         enabled: true
         annotations:
@@ -84,10 +72,7 @@ spec:
               - path: /api
                 pathType: Prefix
 
-    # All the config files for Homepage can be specified under their relevant config block.
     config:
-      # To use an existing ConfigMap uncomment this line and specify the name
-      # useExistingConfigMap: existing-homepage-configmap
 
       bookmarks:
         - Dev:
@@ -159,10 +144,6 @@ spec:
 
       services:
         - Local Services:
-            # - Code Server:
-            #     icon: code-server.png
-            #     description: "Development VM IDE"
-            #     href: https://dev.lan.${CLUSTER_DOMAIN}
             - EMQX:
                 icon: emqx.png
                 description: "MQTT broker"
@@ -187,10 +168,6 @@ spec:
                 icon: kopia.png
                 description: "Backup software"
                 href: https://kopia.lan.${CLUSTER_DOMAIN}
-            # - NetBird:
-            #     icon: netbird.png
-            #     description: "Zero-trust network access"
-            #     href: https://netbird.${CLUSTER_DOMAIN}
             - Omada:
                 icon: omada.png
                 description: "TP-Link device manager"
@@ -199,19 +176,10 @@ spec:
                 icon: opnsense.png
                 description: "Virtualized Firewall"
                 href: http://opnsense.lan.${CLUSTER_DOMAIN}
-                # widget:
-                #   type: opnsense
-                #   url: http://192.168.10.1
-                #   username: "{{HOMEPAGE_VAR_OPNSENSE_KEY}}"
-                #   password: "{{HOMEPAGE_VAR_OPNSENSE_SECRET}}"
             - Pi-hole:
                 icon: pi-hole.png
                 description: "DNS resolver and ad-blocker"
                 href: https://pihole.lan.${CLUSTER_DOMAIN}/admin
-                # widget:
-                #   type: pihole
-                #   url: https://192.168.10.2
-                #   version: 6
             - Plex:
                 icon: plex.png
                 description: "Media server"
@@ -220,20 +188,6 @@ spec:
                 icon: proxmox.png
                 description: "Proxmox Virtual Environment"
                 href: https://pve.lan.${CLUSTER_DOMAIN}
-                # widget:
-                #   type: proxmox
-                #   url: https://pve.lan.${CLUSTER_DOMAIN}
-                #   username: "api-ro@pam!homepage"
-                #   password: "{{HOMEPAGE_VAR_PROXMOX_API_KEY}}"
-            # - Proxmox Backup Server:
-            #     icon: proxmox.png
-            #     description: "Backup server for Proxmox"
-            #     href: https://pbs.lan.${CLUSTER_DOMAIN}
-                # widget:
-                #   type: proxmoxbackupserver
-                #   url: https://pbs.lan.${CLUSTER_DOMAIN}
-                #   username: "api-ro@pbs!homepage"
-                #   password: "{{HOMEPAGE_VAR_PBS_API_KEY}}"
             - Syncthing:
                 icon: syncthing.png
                 description: "File synchronization"
@@ -242,10 +196,6 @@ spec:
                 icon: unraid.png
                 description: "Standalone NAS"
                 href: https://unraid.lan.${CLUSTER_DOMAIN}/graphql/api/auth/oidc/authorize/authentik?state=homepage&redirect_uri=https%3A%2F%2Funraid.lan.${CLUSTER_DOMAIN}
-                # widget:
-                #   type: unraid
-                #   url: http://192.168.10.4:8001
-                #   key: "{{HOMEPAGE_VAR_UNRAID_KEY}}"
             - Zigbee2MQTT:
                 icon: zigbee2mqtt.png
                 description: "Zigbee to MQTT bridge"
@@ -364,8 +314,6 @@ spec:
                 description: "Storage management"
                 href: https://longhorn.lan.${CLUSTER_DOMAIN}
             - MailFlow:
-                # No mailflow icon in homarr-labs/dashboard-icons (full tree
-                # searched); use the upstream project logo.
                 icon: https://raw.githubusercontent.com/maathimself/mailflow/main/media/mailflow-logo.png
                 description: "Self-hosted unified webmail"
                 href: https://mail.${CLUSTER_DOMAIN}
@@ -458,12 +406,6 @@ spec:
                 description: "Media watch state sync"
                 href: https://watchstate.lan.${CLUSTER_DOMAIN}
       widgets:
-        # - resources:
-        #     # change backend to 'kubernetes' to use Kubernetes integration. Requires RBAC.
-        #     backend: kubernetes
-        #     expanded: true
-        #     cpu: true
-        #     memory: true
         - search:
             provider: custom
             url: https://search.lan.${CLUSTER_DOMAIN}/search?q=
@@ -500,9 +442,6 @@ spec:
       docker:
       settings:
 
-      # all sections can alternately be appended with "String" such as this example settings. This is useful
-      # for defining a stable ordering. Unfortunately Go's (and therefore Helm's) toYaml function sorts keys
-      # and loses and input ordering. Using a string is the best way around this.
       settingsString: |
         title: Homepage
         headerStyle: boxed
@@ -527,24 +466,6 @@ spec:
             style: row
             columns: 5
 
-    # -- Main environment variables. Template enabled.
-    # Syntax options:
-    # A) TZ: UTC
-    # B) PASSWD: '{{ .Release.Name }}'
-    # C) PASSWD:
-    #      configMapKeyRef:
-    #        name: config-map-name
-    #        key: key-name
-    # D) PASSWD:
-    #      valueFrom:
-    #        secretKeyRef:
-    #          name: secret-name
-    #          key: key-name
-    #      ...
-    # E) - name: TZ
-    #      value: UTC
-    # F) - name: TZ
-    #      value: '{{ .Release.Name }}'
     env:
       - name: HOMEPAGE_AUTH_ENABLED
         value: "true"
@@ -565,8 +486,6 @@ spec:
             name: homepage-sso-secret
             key: CLIENT_SECRET
       - name: HOMEPAGE_ALLOWED_HOSTS
-        # This value must be set
-        # ref: https://gethomepage.dev/installation/#homepage_allowed_hosts
         value: start.lan.${CLUSTER_DOMAIN}
       - name: TZ
         value: Europe/Berlin
@@ -575,13 +494,6 @@ spec:
       - secretRef:
           name: homepage-secrets
 
-    # To include environment variables from other configs or other secrets for use in
-    # Homepage's variable substitutions. Refer to them here.
-    # envFrom:
-    #   - secretRef:
-    #       name: my-secret
-    #   - configMapRef:
-    #       name: my-configmap
 
     persistence:
       logs:

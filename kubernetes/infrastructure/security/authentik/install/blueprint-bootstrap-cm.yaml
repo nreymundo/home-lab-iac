@@ -12,7 +12,6 @@ data:
       labels:
         blueprints.goauthentik.io/instantiate: "true"
     entries:
-      # 1. Create the Admin User
       - model: authentik_core.user
         state: present
         identifiers:
@@ -21,12 +20,11 @@ data:
           name: !Env AK_BLUEPRINT_NAME
           email: !Env AK_BLUEPRINT_EMAIL
           is_active: true
-          is_superuser: true  # This ensures the Admin Console is visible
+          is_superuser: true
           password: !Env AK_BLUEPRINT_USER_PASSWORD
           attributes:
             avatar: !Env AK_BLUEPRINT_USER_AVATAR
 
-      # 2. Create the additional user
       - model: authentik_core.user
         state: present
         identifiers:
@@ -41,7 +39,6 @@ data:
           attributes:
             avatar: !Env AK_USER2_AVATAR
 
-      # 3. Ensure user is in the "authentik Admins" group
       - model: authentik_core.group
         identifiers:
           name: "authentik Admins"
@@ -49,7 +46,6 @@ data:
           users:
             - !Find [authentik_core.user, [username, !Env AK_BLUEPRINT_USERNAME]]
 
-      # 3. Define the Proxy Provider
       - model: authentik_providers_proxy.proxyprovider
         id: proxy-provider
         identifiers:
@@ -67,7 +63,6 @@ data:
           access_token_validity: "hours=24"
           refresh_token_validity: "days=30"
 
-      # 4. Define the Application
       - model: authentik_core.application
         identifiers:
           slug: "gatekeeper"
@@ -84,7 +79,6 @@ data:
       labels:
         blueprints.goauthentik.io/instantiate: "true"
     entries:
-      # Generic, cross-blueprint scope mappings shared by multiple applications.
       - model: authentik_providers_oauth2.scopemapping
         state: present
         id: shared-email-verified-scope
@@ -103,7 +97,6 @@ data:
       labels:
         blueprints.goauthentik.io/instantiate: "true"
     entries:
-      # Default ak-proxy scope mapping used by proxy providers
       - model: authentik_providers_oauth2.scopemapping
         state: present
         id: ak-proxy-mapping
@@ -292,7 +285,6 @@ data:
       labels:
         blueprints.goauthentik.io/instantiate: "true"
     entries:
-      # Create Grafana Admins and assign the bootstrap user
       - model: authentik_core.group
         state: present
         identifiers:
@@ -303,7 +295,6 @@ data:
           users:
             - !Find [authentik_core.user, [username, !Env AK_BLUEPRINT_USERNAME]]
 
-      # Create Grafana Editors (currently empty)
       - model: authentik_core.group
         state: present
         identifiers:
@@ -544,7 +535,6 @@ data:
       labels:
         blueprints.goauthentik.io/instantiate: "true"
     entries:
-      # Paperless Users group
       - model: authentik_core.group
         state: present
         identifiers:
@@ -555,7 +545,6 @@ data:
           users:
             - !Find [authentik_core.user, [username, !Env AK_BLUEPRINT_USERNAME]]
 
-      # OAuth2 Provider for Paperless
       - model: authentik_providers_oauth2.oauth2provider
         id: paperless-provider
         identifiers:
@@ -581,7 +570,6 @@ data:
             - !Find [authentik_providers_oauth2.scopemapping, [scope_name, email]]
             - !Find [authentik_providers_oauth2.scopemapping, [scope_name, profile]]
 
-      # Paperless Application
       - model: authentik_core.application
         identifiers:
           slug: "paperless"
@@ -591,7 +579,6 @@ data:
           provider: !KeyOf paperless-provider
           group: "Kubernetes"
 
-      # Restrict access to Paperless Users
       - model: authentik_policies.policybinding
         identifiers:
           target: !Find [authentik_core.application, [slug, "paperless"]]
@@ -606,7 +593,6 @@ data:
       labels:
         blueprints.goauthentik.io/instantiate: "true"
     entries:
-      # Immich Admins group (your user gets admin role)
       - model: authentik_core.group
         state: present
         identifiers:
@@ -617,7 +603,6 @@ data:
           users:
             - !Find [authentik_core.user, [username, !Env AK_BLUEPRINT_USERNAME]]
 
-      # Immich Users group (regular users)
       - model: authentik_core.group
         state: present
         identifiers:
@@ -626,7 +611,6 @@ data:
           is_superuser: false
           parent: null
 
-      # Custom scope mapping for immich_role claim
       - model: authentik_providers_oauth2.scopemapping
         id: immich-role-scope
         identifiers:
@@ -678,7 +662,6 @@ data:
           group: "Kubernetes"
           meta_launch_url: "https://photos.${CLUSTER_DOMAIN}/auth/login?autoLaunch=1"
 
-      # Allow Immich Users
       - model: authentik_policies.policybinding
         identifiers:
           target: !Find [authentik_core.application, [slug, "immich"]]
@@ -686,7 +669,6 @@ data:
         attrs:
           group: !Find [authentik_core.group, [name, "Immich Users"]]
 
-      # Allow Immich Admins
       - model: authentik_policies.policybinding
         identifiers:
           target: !Find [authentik_core.application, [slug, "immich"]]
@@ -701,7 +683,6 @@ data:
       labels:
         blueprints.goauthentik.io/instantiate: "true"
     entries:
-      # Dawarich Users group
       - model: authentik_core.group
         state: present
         identifiers:
@@ -712,7 +693,6 @@ data:
           users:
             - !Find [authentik_core.user, [username, !Env AK_BLUEPRINT_USERNAME]]
 
-      # OAuth2 Provider for Dawarich
       - model: authentik_providers_oauth2.oauth2provider
         id: dawarich-provider
         identifiers:
@@ -735,7 +715,6 @@ data:
             - !Find [authentik_providers_oauth2.scopemapping, [scope_name, email]]
             - !Find [authentik_providers_oauth2.scopemapping, [scope_name, profile]]
 
-      # Dawarich Application
       - model: authentik_core.application
         identifiers:
           slug: "dawarich"
@@ -745,7 +724,6 @@ data:
           provider: !KeyOf dawarich-provider
           group: "Kubernetes"
 
-      # Restrict access to Dawarich Users
       - model: authentik_policies.policybinding
         identifiers:
           target: !Find [authentik_core.application, [slug, "dawarich"]]
@@ -760,7 +738,6 @@ data:
       labels:
         blueprints.goauthentik.io/instantiate: "true"
     entries:
-      # AirTrail Users group
       - model: authentik_core.group
         state: present
         identifiers:
@@ -771,7 +748,6 @@ data:
           users:
             - !Find [authentik_core.user, [username, !Env AK_BLUEPRINT_USERNAME]]
 
-      # OAuth2 Provider for AirTrail
       - model: authentik_providers_oauth2.oauth2provider
         id: airtrail-provider
         identifiers:
@@ -794,7 +770,6 @@ data:
             - !Find [authentik_providers_oauth2.scopemapping, [scope_name, email]]
             - !Find [authentik_providers_oauth2.scopemapping, [scope_name, profile]]
 
-      # AirTrail Application
       - model: authentik_core.application
         identifiers:
           slug: "airtrail"
@@ -804,7 +779,6 @@ data:
           provider: !KeyOf airtrail-provider
           group: "Kubernetes"
 
-      # Restrict access to AirTrail Users
       - model: authentik_policies.policybinding
         identifiers:
           target: !Find [authentik_core.application, [slug, "airtrail"]]
@@ -819,7 +793,6 @@ data:
       labels:
         blueprints.goauthentik.io/instantiate: "true"
     entries:
-      # Nextcloud Admins group (default user gets admin role)
       - model: authentik_core.group
         state: present
         identifiers:
@@ -830,7 +803,6 @@ data:
           users:
             - !Find [authentik_core.user, [username, !Env AK_BLUEPRINT_USERNAME]]
 
-      # Nextcloud Users group (regular users, 15 GB quota)
       - model: authentik_core.group
         state: present
         identifiers:
@@ -841,7 +813,6 @@ data:
           attributes:
             nextcloud_quota: "15 GB"
 
-      # OpenClaw regular Nextcloud user
       - model: authentik_core.user
         state: present
         identifiers:
@@ -858,7 +829,6 @@ data:
           groups:
             - !Find [authentik_core.group, [name, "Nextcloud Users"]]
 
-      # Custom scope mapping for Nextcloud claims
       - model: authentik_providers_oauth2.scopemapping
         id: nextcloud-scope
         identifiers:
@@ -885,7 +855,6 @@ data:
                 "user_id": request.user.attributes.get("nextcloud_user_id", request.user.username),
             }
 
-      # OAuth2 provider for Nextcloud
       - model: authentik_providers_oauth2.oauth2provider
         id: nextcloud-provider
         identifiers:
@@ -908,7 +877,6 @@ data:
             - !Find [authentik_providers_oauth2.scopemapping, [scope_name, profile]]
             - !KeyOf nextcloud-scope
 
-      # Nextcloud application
       - model: authentik_core.application
         identifiers:
           slug: "nextcloud"
@@ -919,7 +887,6 @@ data:
           group: "Kubernetes"
           meta_launch_url: "https://cloud.${CLUSTER_DOMAIN}"
 
-      # Allow Nextcloud Users
       - model: authentik_policies.policybinding
         identifiers:
           target: !Find [authentik_core.application, [slug, "nextcloud"]]
@@ -927,7 +894,6 @@ data:
         attrs:
           group: !Find [authentik_core.group, [name, "Nextcloud Users"]]
 
-      # Allow Nextcloud Admins
       - model: authentik_policies.policybinding
         identifiers:
           target: !Find [authentik_core.application, [slug, "nextcloud"]]
@@ -1072,7 +1038,6 @@ data:
       labels:
         blueprints.goauthentik.io/instantiate: "true"
     entries:
-      # Karakeep Users group
       - model: authentik_core.group
         state: present
         identifiers:
@@ -1083,7 +1048,6 @@ data:
           users:
             - !Find [authentik_core.user, [username, !Env AK_BLUEPRINT_USERNAME]]
 
-      # OAuth2 Provider for Karakeep
       - model: authentik_providers_oauth2.oauth2provider
         id: karakeep-provider
         identifiers:
@@ -1108,7 +1072,6 @@ data:
             - !Find [authentik_providers_oauth2.scopemapping, [scope_name, email]]
             - !Find [authentik_providers_oauth2.scopemapping, [scope_name, profile]]
 
-      # Karakeep Application
       - model: authentik_core.application
         identifiers:
           slug: "karakeep"
@@ -1118,7 +1081,6 @@ data:
           provider: !KeyOf karakeep-provider
           group: "Kubernetes"
 
-      # Restrict access to Karakeep Users
       - model: authentik_policies.policybinding
         identifiers:
           target: !Find [authentik_core.application, [slug, "karakeep"]]
@@ -1133,7 +1095,6 @@ data:
       labels:
         blueprints.goauthentik.io/instantiate: "true"
     entries:
-      # Homepage Users group
       - model: authentik_core.group
         state: present
         identifiers:
@@ -1144,7 +1105,6 @@ data:
           users:
             - !Find [authentik_core.user, [username, !Env AK_BLUEPRINT_USERNAME]]
 
-      # OAuth2 Provider for Homepage
       - model: authentik_providers_oauth2.oauth2provider
         id: homepage-provider
         identifiers:
@@ -1169,7 +1129,6 @@ data:
             - !Find [authentik_providers_oauth2.scopemapping, [scope_name, email]]
             - !Find [authentik_providers_oauth2.scopemapping, [scope_name, profile]]
 
-      # Homepage Application
       - model: authentik_core.application
         identifiers:
           slug: "homepage"
@@ -1179,7 +1138,6 @@ data:
           provider: !KeyOf homepage-provider
           group: "Kubernetes"
 
-      # Restrict access to Homepage Users
       - model: authentik_policies.policybinding
         identifiers:
           target: !Find [authentik_core.application, [slug, "homepage"]]
@@ -1194,7 +1152,6 @@ data:
       labels:
         blueprints.goauthentik.io/instantiate: "true"
     entries:
-      # OAuth2 Provider for Scrob
       - model: authentik_providers_oauth2.oauth2provider
         id: scrob-provider
         identifiers:
@@ -1217,7 +1174,6 @@ data:
             - !Find [authentik_providers_oauth2.scopemapping, [scope_name, email]]
             - !Find [authentik_providers_oauth2.scopemapping, [scope_name, profile]]
 
-      # Scrob Application
       - model: authentik_core.application
         identifiers:
           slug: "scrob"
@@ -1227,7 +1183,6 @@ data:
           provider: !KeyOf scrob-provider
           group: "Kubernetes"
 
-      # Restrict access to existing Media group (no admin mapping; Scrob has no OIDC group admin support)
       - model: authentik_policies.policybinding
         identifiers:
           target: !Find [authentik_core.application, [slug, "scrob"]]
@@ -1242,7 +1197,6 @@ data:
       labels:
         blueprints.goauthentik.io/instantiate: "true"
     entries:
-      # Unraid Users group
       - model: authentik_core.group
         state: present
         identifiers:
@@ -1253,7 +1207,6 @@ data:
           users:
             - !Find [authentik_core.user, [username, !Env AK_BLUEPRINT_USERNAME]]
 
-      # OAuth2 Provider for Unraid
       - model: authentik_providers_oauth2.oauth2provider
         id: unraid-provider
         identifiers:
@@ -1276,7 +1229,6 @@ data:
             - !Find [authentik_providers_oauth2.scopemapping, [scope_name, email]]
             - !Find [authentik_providers_oauth2.scopemapping, [scope_name, profile]]
 
-      # Unraid Application
       - model: authentik_core.application
         identifiers:
           slug: "unraid"
@@ -1286,7 +1238,6 @@ data:
           provider: !KeyOf unraid-provider
           group: "Local Services"
 
-      # Restrict access to Unraid Users
       - model: authentik_policies.policybinding
         identifiers:
           target: !Find [authentik_core.application, [slug, "unraid"]]
@@ -1362,7 +1313,6 @@ data:
       labels:
         blueprints.goauthentik.io/instantiate: "true"
     entries:
-      # Jellyfin Admins group (default user gets admin role)
       - model: authentik_core.group
         state: present
         identifiers:
@@ -1373,7 +1323,6 @@ data:
           users:
             - !Find [authentik_core.user, [username, !Env AK_BLUEPRINT_USERNAME]]
 
-      # Jellyfin Users group
       - model: authentik_core.group
         state: present
         identifiers:
@@ -1391,7 +1340,6 @@ data:
       labels:
         blueprints.goauthentik.io/instantiate: "true"
     entries:
-      # Proxmox Admins group (members receive the pve-admins entitlement)
       - model: authentik_core.group
         state: present
         id: proxmox-admins
@@ -1403,7 +1351,6 @@ data:
           users:
             - !Find [authentik_core.user, [username, !Env AK_BLUEPRINT_USERNAME]]
 
-      # OAuth2/OIDC Provider for Proxmox VE
       - model: authentik_providers_oauth2.oauth2provider
         id: proxmox-provider
         identifiers:
@@ -1470,7 +1417,6 @@ data:
       labels:
         blueprints.goauthentik.io/instantiate: "true"
     entries:
-      # OPNsense admin group (default user gets admin role)
       - model: authentik_core.group
         state: present
         identifiers:
@@ -1481,7 +1427,6 @@ data:
           users:
             - !Find [authentik_core.user, [username, !Env AK_BLUEPRINT_USERNAME]]
 
-      # OPNsense user group
       - model: authentik_core.group
         state: present
         identifiers:
@@ -1497,7 +1442,6 @@ data:
       labels:
         blueprints.goauthentik.io/instantiate: "true"
     entries:
-      # Home Assistant Admins group
       - model: authentik_core.group
         state: present
         id: home-assistant-admins
@@ -1509,7 +1453,6 @@ data:
           users:
             - !Find [authentik_core.user, [username, !Env AK_BLUEPRINT_USERNAME]]
 
-      # Home Assistant Users group
       - model: authentik_core.group
         state: present
         id: home-assistant-users
@@ -1521,7 +1464,6 @@ data:
           users:
             - !Find [authentik_core.user, [username, !Env AK_USER2_USERNAME]]
 
-      # OAuth2/OIDC Provider for Home Assistant
       - model: authentik_providers_oauth2.oauth2provider
         id: home-assistant-provider
         identifiers:
@@ -1546,7 +1488,6 @@ data:
             - !Find [authentik_providers_oauth2.scopemapping, [scope_name, email]]
             - !Find [authentik_providers_oauth2.scopemapping, [scope_name, profile]]
 
-      # Home Assistant Application
       - model: authentik_core.application
         id: home-assistant-application
         identifiers:
@@ -1557,7 +1498,6 @@ data:
           provider: !KeyOf home-assistant-provider
           group: "Local Services"
 
-      # Restrict access to Home Assistant Users
       - model: authentik_policies.policybinding
         identifiers:
           target: !KeyOf home-assistant-application
@@ -1565,7 +1505,6 @@ data:
         attrs:
           group: !KeyOf home-assistant-users
 
-      # Restrict access to Home Assistant Admins
       - model: authentik_policies.policybinding
         identifiers:
           target: !KeyOf home-assistant-application
@@ -1580,7 +1519,6 @@ data:
       labels:
         blueprints.goauthentik.io/instantiate: "true"
     entries:
-      # Proxmox Backup Admins group (members get application access)
       - model: authentik_core.group
         state: present
         id: proxmox-backup-admins
@@ -1592,7 +1530,6 @@ data:
           users:
             - !Find [authentik_core.user, [username, !Env AK_BLUEPRINT_USERNAME]]
 
-      # OAuth2/OIDC Provider for Proxmox Backup Server
       - model: authentik_providers_oauth2.oauth2provider
         id: proxmox-backup-provider
         identifiers:
@@ -1627,7 +1564,6 @@ data:
           provider: !KeyOf proxmox-backup-provider
           group: "Local Services"
 
-      # Restrict application access to Proxmox Backup Admins
       - model: authentik_policies.policybinding
         identifiers:
           target: !KeyOf proxmox-backup-application
@@ -1642,7 +1578,6 @@ data:
       labels:
         blueprints.goauthentik.io/instantiate: "true"
     entries:
-      # MailFlow Users group (application access without the MailFlow admin role)
       - model: authentik_core.group
         state: present
         id: mailflow-users
@@ -1741,7 +1676,6 @@ data:
       labels:
         blueprints.goauthentik.io/instantiate: "true"
     entries:
-      # Frigate Admins group
       - model: authentik_core.group
         state: present
         identifiers:
@@ -1752,7 +1686,6 @@ data:
           users:
             - !Find [authentik_core.user, [username, !Env AK_BLUEPRINT_USERNAME]]
 
-      # Frigate Viewers group
       - model: authentik_core.group
         state: present
         identifiers:
@@ -1791,7 +1724,6 @@ data:
                 }
             }
 
-      # Frigate Proxy Provider
       - model: authentik_providers_proxy.proxyprovider
         id: frigate-provider
         identifiers:
@@ -1807,7 +1739,6 @@ data:
             - !Find [authentik_providers_oauth2.scopemapping, [scope_name, "ak-proxy"]]
             - !Find [authentik_providers_oauth2.scopemapping, [name, "Frigate Role Mapping"]]
 
-      # Frigate Application
       - model: authentik_core.application
         identifiers:
           slug: "frigate"
@@ -1817,7 +1748,6 @@ data:
           provider: !KeyOf frigate-provider
           group: "Kubernetes"
 
-      # Restrict access to Frigate Admins
       - model: authentik_policies.policybinding
         identifiers:
           target: !Find [authentik_core.application, [slug, "frigate"]]
@@ -1825,7 +1755,6 @@ data:
         attrs:
           group: !Find [authentik_core.group, [name, "Frigate Admins"]]
 
-      # Restrict access to Frigate Viewers
       - model: authentik_policies.policybinding
         identifiers:
           target: !Find [authentik_core.application, [slug, "frigate"]]
@@ -1840,7 +1769,6 @@ data:
       labels:
         blueprints.goauthentik.io/instantiate: "true"
     entries:
-      # Discord Users group
       - model: authentik_core.group
         state: present
         identifiers:
@@ -1851,7 +1779,6 @@ data:
           users:
             - !Find [authentik_core.user, [username, !Env AK_BLUEPRINT_USERNAME]]
 
-      # Custom scope mapping that injects Authorization header
       - model: authentik_providers_oauth2.scopemapping
         state: present
         id: discord-auth-mapping
@@ -1906,7 +1833,6 @@ data:
             - !Find [authentik_providers_oauth2.scopemapping, [scope_name, "ak-proxy"]]
             - !Find [authentik_providers_oauth2.scopemapping, [name, "Discord Auth Mapping"]]
 
-      # Discord Main Application
       - model: authentik_core.application
         identifiers:
           slug: "discord-main"
@@ -1916,7 +1842,6 @@ data:
           provider: !KeyOf discord-main-provider
           group: "Kubernetes"
 
-      # Discord Alternate Application
       - model: authentik_core.application
         identifiers:
           slug: "discord-alternate"
@@ -1926,7 +1851,6 @@ data:
           provider: !KeyOf discord-alternate-provider
           group: "Kubernetes"
 
-      # Restrict Discord Main to Discord Users group
       - model: authentik_policies.policybinding
         identifiers:
           target: !Find [authentik_core.application, [slug, "discord-main"]]
@@ -1934,7 +1858,6 @@ data:
         attrs:
           group: !Find [authentik_core.group, [name, "Discord Users"]]
 
-      # Restrict Discord Alternate to Discord Users group
       - model: authentik_policies.policybinding
         identifiers:
           target: !Find [authentik_core.application, [slug, "discord-alternate"]]
@@ -1949,7 +1872,6 @@ data:
       labels:
         blueprints.goauthentik.io/instantiate: "true"
     entries:
-      # Kopia Users group
       - model: authentik_core.group
         state: present
         identifiers:
@@ -1960,7 +1882,6 @@ data:
           users:
             - !Find [authentik_core.user, [username, !Env AK_BLUEPRINT_USERNAME]]
 
-      # Custom scope mapping that injects Basic auth header
       - model: authentik_providers_oauth2.scopemapping
         state: present
         id: kopia-auth-mapping
@@ -1983,7 +1904,6 @@ data:
                 }
             }
 
-      # Kopia Proxy Provider
       - model: authentik_providers_proxy.proxyprovider
         id: kopia-provider
         identifiers:
@@ -2110,7 +2030,6 @@ data:
       labels:
         blueprints.goauthentik.io/instantiate: "true"
     entries:
-      # Open WebUI Users group
       - model: authentik_core.group
         state: present
         identifiers:
@@ -2119,7 +2038,6 @@ data:
           is_superuser: false
           parent: null
 
-      # Open WebUI Admins group
       - model: authentik_core.group
         state: present
         identifiers:
@@ -2130,7 +2048,6 @@ data:
           users:
             - !Find [authentik_core.user, [username, !Env AK_BLUEPRINT_USERNAME]]
 
-      # Scope mapping for Open WebUI role claim
       - model: authentik_providers_oauth2.scopemapping
         id: open-webui-role-scope
         identifiers:
@@ -2146,7 +2063,6 @@ data:
                 open_webui_claims["open_webui_role"] = "user"
             return open_webui_claims
 
-      # OAuth2 Provider for Open WebUI
       - model: authentik_providers_oauth2.oauth2provider
         id: open-webui-provider
         identifiers:
@@ -2172,7 +2088,6 @@ data:
             - !Find [authentik_providers_oauth2.scopemapping, [scope_name, profile]]
             - !KeyOf open-webui-role-scope
 
-      # Open WebUI Application
       - model: authentik_core.application
         identifiers:
           slug: "open-webui"
@@ -2183,7 +2098,6 @@ data:
           group: "Kubernetes"
           meta_launch_url: "https://chat.${CLUSTER_DOMAIN}"
 
-      # Restrict access to Open WebUI Users
       - model: authentik_policies.policybinding
         identifiers:
           target: !Find [authentik_core.application, [slug, "open-webui"]]
@@ -2191,7 +2105,6 @@ data:
         attrs:
           group: !Find [authentik_core.group, [name, "Open WebUI Users"]]
 
-      # Allow access for Open WebUI Admins
       - model: authentik_policies.policybinding
         identifiers:
           target: !Find [authentik_core.application, [slug, "open-webui"]]
@@ -2217,7 +2130,6 @@ data:
           users:
             - !Find [authentik_core.user, [username, !Env AK_BLUEPRINT_USERNAME]]
 
-      # Custom scope mapping that injects Authorization header
       - model: authentik_providers_oauth2.scopemapping
         state: present
         id: llama-auth-mapping
@@ -2240,7 +2152,6 @@ data:
                 }
             }
 
-      # Llama Proxy Provider
       - model: authentik_providers_proxy.proxyprovider
         id: llama-provider
         identifiers:
@@ -2352,7 +2263,6 @@ data:
       labels:
         blueprints.goauthentik.io/instantiate: "true"
     entries:
-      # Tautulli users group
       - model: authentik_core.group
         state: present
         id: tautulli-users
@@ -2437,7 +2347,6 @@ data:
       labels:
         blueprints.goauthentik.io/instantiate: "true"
     entries:
-      # Hermes Users group
       - model: authentik_core.group
         state: present
         identifiers:
@@ -2448,7 +2357,6 @@ data:
           users:
             - !Find [authentik_core.user, [username, !Env AK_BLUEPRINT_USERNAME]]
 
-      # OAuth2/OIDC Provider for Hermes Remote
       - model: authentik_providers_oauth2.oauth2provider
         id: hermes-provider
         identifiers:
@@ -2473,7 +2381,6 @@ data:
             - !Find [authentik_providers_oauth2.scopemapping, [scope_name, email]]
             - !Find [authentik_providers_oauth2.scopemapping, [scope_name, profile]]
 
-      # Hermes Remote Application
       - model: authentik_core.application
         identifiers:
           slug: "hermes"
@@ -2483,7 +2390,6 @@ data:
           provider: !KeyOf hermes-provider
           group: "Local Services"
 
-      # Restrict access to Hermes Users
       - model: authentik_policies.policybinding
         identifiers:
           target: !Find [authentik_core.application, [slug, "hermes"]]
@@ -2498,7 +2404,6 @@ data:
       labels:
         blueprints.goauthentik.io/instantiate: "true"
     entries:
-      # LDAP search service account
       - model: authentik_core.user
         id: ldap-search-user
         identifiers:
@@ -2516,7 +2421,6 @@ data:
             - authentik_providers_ldap.search_full_directory
 
 
-      # LDAP authentication password stage
       - model: authentik_stages_password.passwordstage
         id: ldap-authentication-password
         identifiers:
@@ -2528,7 +2432,6 @@ data:
           configure_flow: !Find [authentik_flows.flow, [slug, default-password-change]]
           failed_attempts_before_cancel: 5
 
-      # LDAP authentication identification stage
       - model: authentik_stages_identification.identificationstage
         id: ldap-authentication-identification
         identifiers:
@@ -2543,7 +2446,6 @@ data:
           pretend_user_exists: true
           show_matched_user: true
 
-      # LDAP authentication login stage
       - model: authentik_stages_user_login.userloginstage
         id: ldap-authentication-login
         identifiers:
@@ -2553,7 +2455,6 @@ data:
           session_duration: "seconds=0"
           remember_me_offset: "seconds=0"
 
-      # LDAP authentication flow
       - model: authentik_flows.flow
         id: ldap-authentication-flow
         identifiers:
@@ -2567,7 +2468,6 @@ data:
           denied_action: "message_continue"
           policy_engine_mode: "any"
 
-      # LDAP flow identification stage binding
       - model: authentik_flows.flowstagebinding
         identifiers:
           target: !KeyOf ldap-authentication-flow
@@ -2578,7 +2478,6 @@ data:
           invalid_response_action: "retry"
           policy_engine_mode: "any"
 
-      # LDAP flow login stage binding
       - model: authentik_flows.flowstagebinding
         identifiers:
           target: !KeyOf ldap-authentication-flow
@@ -2589,7 +2488,6 @@ data:
           invalid_response_action: "retry"
           policy_engine_mode: "any"
 
-      # LDAP provider
       - model: authentik_providers_ldap.ldapprovider
         id: ldap-provider
         identifiers:
@@ -2607,7 +2505,6 @@ data:
           uid_start_number: 2000
           gid_start_number: 4000
 
-      # LDAP application
       - model: authentik_core.application
         id: ldap-application
         identifiers:
@@ -2618,7 +2515,6 @@ data:
           group: "Kubernetes"
           policy_engine_mode: "any"
 
-      # LDAP outpost
       - model: authentik_outposts.outpost
         id: ldap-outpost
         identifiers:
@@ -2793,11 +2689,6 @@ data:
       labels:
         blueprints.goauthentik.io/instantiate: "true"
     entries:
-      # Shared proxy outpost for all proxy providers
-      # IMPORTANT: This MUST be the last blueprint to run (99- prefix)
-      # All proxy providers must be defined BEFORE this outpost is created
-      # Blueprint attrs REPLACE entire objects, not merge - defining outpost
-      # in multiple files will wipe configuration from earlier definitions
       - model: authentik_outposts.outpost
         identifiers:
           name: "gatekeeper-proxy"
@@ -2825,9 +2716,6 @@ data:
               - traefik middleware
             kubernetes_json_patches:
               deployment:
-                # Force a managed outpost rollout when the shared forward-domain
-                # cookie scope changes; authentik only applies provider
-                # cookie_domain to the proxy session store at process start.
                 - op: add
                   path: /spec/template/metadata/labels/authentik-cookie-domain
                   value: "${CLUSTER_DOMAIN}"

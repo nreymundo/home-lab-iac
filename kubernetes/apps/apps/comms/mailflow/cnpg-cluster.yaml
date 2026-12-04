@@ -19,7 +19,6 @@ spec:
       memory: 256Mi
   monitoring:
     enablePodMonitor: true
-  # Preserve the source capacity for cached message bodies and full-text indexes.
   storage:
     size: 10Gi
     storageClass: longhorn-r2
@@ -32,7 +31,6 @@ spec:
       archive_timeout: "21600"
       archive_mode: "on"
 
-  # Restore the quiesced utils database into a separate PVC; never share its WAL archive.
   bootstrap:
     recovery:
       source: origin
@@ -89,7 +87,7 @@ metadata:
   name: mailflow-pg-backup
   namespace: comms
 spec:
-  schedule: "0 0 0 * * 0"  # Weekly Sunday at midnight
+  schedule: "0 0 0 * * 0"
   backupOwnerReference: self
   cluster:
     name: mailflow-pg

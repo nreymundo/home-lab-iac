@@ -156,8 +156,6 @@ async function reconcileProvider(token) {
     },
     autoProvision: {
       enabled: true,
-      // Authentik is the sole trusted issuer; linking matches its preferred_username,
-      // not an arbitrary email address. Local self-registration is disabled below.
       allowLocalLinking: true,
       defaultPermissionNames: [],
     },
@@ -244,8 +242,6 @@ async function ensureLibraries(token) {
     }
     managed.push(existing);
   }
-  // This list is authoritative: deleting other libraries also removes their
-  // catalog data (and downloaded media for podcast libraries) through BookOrbit.
   const managedIds = new Set(managed.map((library) => library.id));
   for (const library of libraries) {
     if (!managedIds.has(library.id)) {
@@ -316,8 +312,6 @@ async function reconcileProwlarr(token) {
       body: { type: 'prowlarr', ...configuration },
       expected: [201],
     });
-  // Create/update attempts a sync but suppresses failures; this explicit sync
-  // makes an unreachable manager or invalid key fail the reconciliation job.
   await request(`${path}/${manager.id}/sync`, { method: 'POST', token });
 }
 
@@ -329,7 +323,6 @@ async function reconcileSabnzbd(token) {
     enabled: true,
     priority: 1,
     baseUrl: process.env.SABNZBD_URL,
-    // BookOrbit stores API-key client credentials in its password field.
     password: process.env.SABNZBD_API_KEY,
     category: 'books',
     useHardlinks: false,
@@ -353,7 +346,6 @@ async function reconcileSabnzbd(token) {
 }
 
 async function reconcileOpenLibraryPlugins(token) {
-  // Updating this revision and the file hashes is an explicit Git change, not a moving branch fetch.
   const revision = '7cfab2dd0779237a504ee06df07437c483e168b5';
   const desired = [
     {
@@ -373,7 +365,6 @@ async function reconcileOpenLibraryPlugins(token) {
   const { adapters } = await request(`${path}/adapters`, { token });
   const { updates } = await request(`${path}/plugins/updates`, { token });
   for (const plugin of desired) {
-    // Disable any existing moving update channel before restoring the pinned source.
     if (updates.find((update) => update.type === plugin.type)?.autoUpdate) {
       await request(`${path}/plugins/${plugin.type}/auto-update`, {
         method: 'PUT', token, body: { enabled: false },
@@ -403,7 +394,6 @@ async function reconcileOpenLibraryPlugins(token) {
       upload.set('file', new Blob([source], { type: 'text/javascript' }), 'index.mjs');
       const result = await request(`${path}/plugins`, { method: 'POST', token, body: upload, expected: [201] });
       if (!result.active || result.type !== plugin.type) throw new Error(`The ${plugin.name} plugin did not activate`);
-      // New installs default to manual updates; explicitly keep the Git pin authoritative.
       await request(`${path}/plugins/${plugin.type}/auto-update`, {
         method: 'PUT', token, body: { enabled: false },
       });
@@ -427,7 +417,6 @@ async function reconcileOpenLibraryPlugins(token) {
 }
 
 async function reconcileMetadataAndHardcover(token) {
-  // Personal settings belong to the authenticated user, not an admin-selected ID.
   const user = await request('/auth/me', { token });
   if (user.username !== process.env.HARDCOVER_BOOKORBIT_USERNAME) {
     throw new Error('Hardcover target does not match the authenticated BookOrbit account; refusing to configure it');
@@ -440,7 +429,6 @@ async function reconcileMetadataAndHardcover(token) {
     expected: [201],
   });
   if (!validation.valid) throw new Error('Hardcover API token validation failed');
-  // The metadata API merges this patch, preserving unlisted providers and fields.
   await request('/metadata-preferences/providers', {
     method: 'PUT',
     token,
@@ -454,7 +442,6 @@ async function reconcileMetadataAndHardcover(token) {
       ranobedb: { enabled: true },
     },
   });
-  // Keep book-selection scope unchanged; enable public auto-sync without running sync/import.
   await request('/hardcover/settings', {
     method: 'PATCH',
     token,
@@ -470,7 +457,6 @@ async function reconcileMetadataAndHardcover(token) {
 }
 
 async function reconcileEmail(token) {
-  // Roll out the app's EMAIL_ENCRYPTION_KEY before provisioning SMTP passwords.
   const path = '/email/providers';
   const providers = await request(path, { token });
   const configuration = {

@@ -40,9 +40,6 @@ spec:
       main:
         annotations:
           external-dns.kubernetes.io/hostname: lidarr.lan.${CLUSTER_DOMAIN}
-          # gethomepage.dev/widget.type: "lidarr"
-          # gethomepage.dev/widget.url: "http://lidarr.media.svc.cluster.local:8686"
-          # gethomepage.dev/widget.key: '{{"{{HOMEPAGE_VAR_LIDARR_KEY}}"}}'
         hosts:
           - host: lidarr.lan.${CLUSTER_DOMAIN}
             paths:

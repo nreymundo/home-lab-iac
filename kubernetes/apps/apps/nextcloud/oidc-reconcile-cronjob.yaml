@@ -77,8 +77,6 @@ spec:
                   NS=nextcloud
                   SELECTOR='app.kubernetes.io/controller=main,app.kubernetes.io/instance=nextcloud,app.kubernetes.io/name=nextcloud'
 
-                  # Select a nextcloud main pod whose main container is ready,
-                  # retrying while the workload comes up.
                   POD=""
                   for _ in $(seq 1 30); do
                     POD="$(kubectl -n "$NS" get pods -l "$SELECTOR" \
@@ -94,14 +92,9 @@ spec:
                   fi
                   echo "Reconciling user_oidc provider via nextcloud pod: $POD"
 
-                  # Credentials are read from the mounted replicated secret and
-                  # only ever touch local variables; nothing is logged.
                   CLIENT_ID="$(cat /secrets/sso/client-id)"
                   CLIENT_SECRET="$(cat /secrets/sso/client-secret)"
 
-                  # Forward both values over stdin to the in-pod shell. The
-                  # secret is exported there and read by occ through
-                  # --clientsecret-env, so it never appears in argv or logs.
                   printf '%s\n%s\n' "$CLIENT_ID" "$CLIENT_SECRET" \
                     | kubectl -n "$NS" exec -i "$POD" -c main -- /bin/sh -c '
                         set -eu

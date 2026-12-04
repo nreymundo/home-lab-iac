@@ -85,7 +85,7 @@ metadata:
   name: airtrail-pg-backup
   namespace: lifestyle
 spec:
-  schedule: "0 0 0 * * 0"  # Weekly Sunday at midnight
+  schedule: "0 0 0 * * 0"
   backupOwnerReference: self
   cluster:
     name: airtrail-pg

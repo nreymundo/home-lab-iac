@@ -1,16 +1,12 @@
 ---
-# Baseline kernel parameters for all Proxmox hosts.
 proxmox_kernel_params_base_add: []
 proxmox_kernel_params_base_remove: []
 
-# Host-specific kernel parameter overrides (set in host_vars).
 proxmox_kernel_params_add: []
 proxmox_kernel_params_remove: []
 
-# Host-specific modprobe blacklist entries (module names).
 proxmox_modprobe_blacklist: []
 
-# Host-specific modprobe options entries (without the 'options' keyword).
 proxmox_modprobe_options: []
 
 # Host-specific smartd.conf device lines, inserted before DEVICESCAN.
@@ -21,20 +17,15 @@ proxmox_zfs_thin_pools:
 proxmox_zfs_thin_enforce: false
 proxmox_zfs_thin_audit: true
 
-# --- Host directories ---
 proxmox_host_directories: []
 proxmox_extra_host_directories: []
 
-# --- Unraid NFS storage mount ---
-# Master switch for the shared Proxmox storage NFS mount.
 proxmox_unraid_nfs_enabled: false
 
-# NFS server and export.
 proxmox_unraid_nfs_server: 192.168.10.4
 proxmox_unraid_nfs_export: /mnt/user/proxmox
 proxmox_unraid_nfs_mountpoint: /mnt/unraid/proxmox
 
-# Mount options (joined with commas).
 proxmox_unraid_nfs_options:
   - _netdev
   - noatime
@@ -49,11 +40,9 @@ proxmox_unraid_nfs_legacy_cron_entries:
   - "*/15 * * * * /root/mnt_unraid.sh"
 proxmox_unraid_nfs_legacy_script_path: /root/mnt_unraid.sh
 
-# --- ZFS ARC ---
 proxmox_zfs_arc_min_bytes: 1073741824  # 1 GiB
 proxmox_zfs_arc_max_bytes: 4294967296  # 4 GiB
 
-# --- CoreFreq (DKMS) ---
 proxmox_corefreq_enabled: false
 
 proxmox_corefreq_version: "2.00"
@@ -71,7 +60,6 @@ proxmox_corefreq_modprobe_options: >-
   Register_CPU_Idle=1
   Override_SubCstate="1,1,1,1,1,1,0,0"
 
-# --- Power tuning ---
 proxmox_power_tuning_enabled: false
 proxmox_power_tuning_start_now: false
 proxmox_power_cpu_governor: ""
@@ -83,10 +71,8 @@ proxmox_power_tuning_units_to_remove: []
 proxmox_power_tuning_remove_legacy_cron: true
 proxmox_power_tuning_cron_entries_to_remove: []
 
-# --- GPU passthrough ---
 proxmox_gpu_passthrough_cleanup: true
 
-# --- AMD AI/GPU host support ---
 proxmox_install_ai_amd_packages: false
 proxmox_ai_amd_kernel_modules:
   - amdgpu
@@ -107,39 +93,27 @@ proxmox_ai_amd_packages:
   - amd-smi
   - rocm-opencl-icd
 
-# --- Email notifications (PVE notification system) ---
-# Master switch. Keep disabled until ansible/secrets/proxmox.sops.yml has been
-# filled and encrypted; see ansible/secrets/README.md.
 proxmox_notifications_enabled: false
 
-# SOPS-encrypted SMTP credentials (same pattern as the NetBird role).
 proxmox_notifications_secrets_file: "{{ playbook_dir }}/../secrets/proxmox.sops.yml"
 proxmox_notifications_sops_age_key_file: >-
   {{ lookup('env', 'SOPS_AGE_KEY_FILE') | default(lookup('env', 'HOME') + '/.config/sops/age/keys.txt', true) }}
 
-# SMTP transport (non-secret).
 proxmox_smtp_server: smtp.purelymail.com
 proxmox_smtp_port: 587
 proxmox_smtp_mode: starttls
 proxmox_smtp_endpoint_name: infrastructure-email
 proxmox_smtp_author: Proxmox VE
 
-# Matcher routing: notify only these severities. The defaults exclude info
-# events such as successful backups and package-update notices.
 proxmox_notifications_matcher_name: infrastructure-issues
 proxmox_notifications_severities:
   - error
   - warning
   - unknown
 
-# Optionally disable the built-in matcher without replacing its routing rules.
-# This avoids duplicate delivery while preserving its configuration for rollback.
 proxmox_notifications_disable_default_matcher: false
 proxmox_notifications_default_matcher_name: default-matcher
 
-# Migrate backup jobs still on legacy-sendmail/auto to notification-system
-# when notifications are enabled. Old mailto fields are left in place.
 proxmox_notifications_migrate_backup_jobs: false
 
-# Send a test notification to the SMTP endpoint on demand (never automatic).
 proxmox_notifications_test_target: false

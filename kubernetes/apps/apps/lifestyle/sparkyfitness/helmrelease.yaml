@@ -109,7 +109,6 @@ spec:
               SPARKY_FITNESS_FRONTEND_URL: https://fitness.${CLUSTER_DOMAIN}
               SPARKY_FITNESS_TRUSTED_PROXY_HOPS: '2'
               GARMIN_MICROSERVICE_URL: http://sparkyfitness-garmin.lifestyle.svc.cluster.local:8000
-              # Initialization uses a session lock: never use transaction-pooling PgBouncer here.
               SPARKY_FITNESS_DB_HOST: sparkyfitness-pg-rw.lifestyle.svc.cluster.local
               SPARKY_FITNESS_DB_PORT: '5432'
               SPARKY_FITNESS_DB_NAME: sparkyfitness
@@ -141,7 +140,6 @@ spec:
                     key: CLIENT_SECRET
               SPARKY_FITNESS_OIDC_ADMIN_GROUP: sparkyfitness-admins
               SPARKY_FITNESS_OIDC_AUTO_REGISTER: 'true'
-              # Allow future Authentik group members to register via OIDC, not local passwords.
               SPARKY_FITNESS_DISABLE_SIGNUP: 'false'
               SPARKY_FITNESS_DISABLE_EMAIL_LOGIN: 'true'
               SPARKY_FITNESS_DISABLE_PASSKEY_LOGIN: 'true'

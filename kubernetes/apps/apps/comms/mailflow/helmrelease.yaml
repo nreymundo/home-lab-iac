@@ -1,41 +1,4 @@
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
-# MailFlow — self-hosted unified webmail.
-#
-# POST-DEPLOY OPERATOR STEPS — MailFlow stores the settings below in its own
-# database and exposes no env/config-file equivalent for them, so they are
-# configured in the admin UI after the first rollout (source: upstream README
-# and backend/src/routes/{admin,oidc}.js, which read everything from the
-# oidc_providers / system_settings tables):
-#
-#   1. First registered account becomes admin: register once at
-#      https://mail.${CLUSTER_DOMAIN}, then close open registration
-#      (Settings -> Users).
-#   2. Settings -> SSO: add an Authentik OIDC provider. Use the client
-#      credentials from the Authentik-owned SOPS source Secret (the blueprint
-#      consumes that source and kube-replicator delivers its in-cluster copy):
-#        issuer           https://sso.${CLUSTER_DOMAIN}/application/o/mailflow/
-#        scopes           openid email profile groups
-#        redirect URI     https://mail.${CLUSTER_DOMAIN}/auth/oidc/authentik/callback
-#                         (must stay byte-identical to the strict URI in the
-#                         Authentik blueprint)
-#        admin group claim  groups
-#        admin group value  MailFlow Admins
-#      Authentik group "MailFlow Admins" grants the MailFlow admin role on
-#      every SSO login (and removes it when membership is lost); "MailFlow
-#      Users" is login-only admission. Both groups are bound to the
-#      application policy in the Authentik blueprint.
-#      After the first successful SSO login, disable password login in
-#      Settings -> SSO.
-#   3. Settings -> Security: enable "Allow private / local hosts". MailFlow
-#      rejects private-address AI/IMAP/CardDAV hosts by default (SSRF guard);
-#      this is required for the in-cluster LiteLLM endpoint in step 4.
-#   4. Settings -> AI: choose the OpenAI-compatible API provider connection
-#      method and configure:
-#        base URL  http://litellm-main.ai.svc.cluster.local:4000/v1
-#        API key   a dedicated LiteLLM virtual key created in the LiteLLM UI
-#                  (kept only in MailFlow's encrypted settings; not in this repo)
-#        model     an existing LiteLLM-routed model
-#      then run MailFlow's built-in connection test.
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
@@ -50,32 +13,20 @@ spec:
       main:
         annotations:
           reloader.stakater.com/auto: "true"
-        # Single replica: the backend keeps persistent IMAP connections and
-        # runs SQL migrations at startup; upstream expects one writer.
         replicas: 1
         containers:
-          # Caddy (since 4.4.0; was nginx) serving the SPA and proxying /api,
-          # /oauth, /auth/oidc, /ws and /api/ai to the backend container on
-          # localhost.
           frontend:
             image:
               # renovate: datasource=docker depName=maathimself/mailflow-frontend registryUrl=https://ghcr.io
               repository: ghcr.io/maathimself/mailflow-frontend
               tag: "4.5.2"
             env:
-              # mailflow-start builds Caddy's reverse_proxy upstream from
-              # BACKEND_HOST/BACKEND_PORT and picks the listener set from
-              # TLS_MODE (upstream #436). Its defaults are Compose-shaped —
-              # upstream hostname `backend` (unresolvable in-cluster) and
-              # self-signed TLS — while here the backend shares this pod and
-              # Traefik terminates TLS in front.
               BACKEND_HOST: 127.0.0.1
               TLS_MODE: "off"
             ports:
               - name: http
                 containerPort: 80
             probes:
-              # the static SPA itself: "/" always answers.
               liveness:
                 enabled: true
                 custom: true
@@ -87,9 +38,6 @@ spec:
                   periodSeconds: 30
                   timeoutSeconds: 5
                   failureThreshold: 5
-              # Readiness/startup probe the full chain (nginx -> backend) so
-              # the pod only takes traffic once the API answers. The generous
-              # startup threshold covers first-boot SQL migrations.
               readiness:
                 enabled: true
                 custom: true
@@ -142,10 +90,6 @@ spec:
                     name: mailflow-db-secrets
                     key: password
               REDIS_URL: redis://mailflow-valkey:6379
-              # SESSION_SECRET signs express sessions. ENCRYPTION_KEY (exactly
-              # 64 hex chars) encrypts stored IMAP/SMTP credentials and OAuth
-              # tokens at rest; losing it makes those unreadable, so it must
-              # never be rotated casually.
               SESSION_SECRET:
                 valueFrom:
                   secretKeyRef:
@@ -198,10 +142,6 @@ spec:
               limits:
                 memory: 1Gi
 
-      # Valkey holds sessions, rate-limit counters and cache only. It is
-      # intentionally ephemeral (same contract as the litellm valkey sibling):
-      # no PVC and no RDB/AOF — losing it only forces a one-click Authentik
-      # re-login.
       valkey:
         containers:
           valkey:

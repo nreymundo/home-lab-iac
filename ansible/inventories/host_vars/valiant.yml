@@ -31,7 +31,6 @@ k3s_node_labels:
   homelab.lan/runtime: baremetal
   topology.kubernetes.io/zone: valiant
 
-# Enable Homebrew installation on this host
 homebrew_install_enabled: true
 homebrew_taps: [ublue-os/tap]
 homebrew_casks: [ublue-os/tap/asusctl-linux]
@@ -56,7 +55,6 @@ headless_laptop_asusd_enabled: true
 headless_laptop_asusd_fan_curve: '30c:64,45c:64,55c:89,65c:115,72c:153,78c:191,85c:230,90c:255'
 host_hardware_extra_packages: [nvtop]
 common_extra_packages:
-  # System diagnostics
   - htop
   - btop
   - sysstat
@@ -70,18 +68,15 @@ common_extra_packages:
   - dmidecode
   - ethtool
 
-  # Storage diagnostics
   - smartmontools
   - nvme-cli
 
-  # Network/debug tooling
   - bind9-dnsutils
   - iperf3
   - mtr-tiny
   - tcpdump
   - net-tools
 
-  # Developer/build tooling
   - git
   - build-essential
   - pkg-config
@@ -97,21 +92,17 @@ common_extra_packages:
   - fd-find
   - gh
 
-  # Remote/admin convenience
   - tmux
   - tree
   - rsync
   - restic
 
-  # Performance profiling
   - linux-tools-generic
   - linux-cloud-tools-generic
   - perf-tools-unstable
 
-  # Host firewall tooling
   - ufw
 
-  # Laptop telemetry and power tooling
   - fastfetch
 host_hardware_gpu_users:
   - "{{ ansible_user }}"

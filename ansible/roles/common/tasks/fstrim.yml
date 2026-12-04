@@ -1,6 +1,4 @@
 ---
-# fstrim.timer management tasks
-# These tasks are shared across Debian and Fedora systems
 
 - name: Ensure fstrim timer override directory exists
   ansible.builtin.file:
