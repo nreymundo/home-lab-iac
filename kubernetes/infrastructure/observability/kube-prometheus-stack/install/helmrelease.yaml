@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
@@ -19,6 +20,46 @@ spec:
         namespace: flux-system
       interval: 12h
   values:
+    defaultRules:
+      disabled:
+        KubeMemoryOvercommit: true
+
+    additionalPrometheusRulesMap:
+      memory-failover:
+        groups:
+          - name: memory-failover
+            rules:
+              - alert: KubeMemoryFailoverOvercommit
+                expr: |
+                  (
+                    sum by (cluster) (namespace_memory:kube_pod_container_resource_requests:sum)
+                    - sum by (cluster) (
+                      max by (cluster, node) (kube_node_status_allocatable{job="kube-state-metrics",resource="memory"})
+                    )
+                  )
+                  + on (cluster) group_right ()
+                  (
+                    max by (cluster, node) (kube_node_status_allocatable{job="kube-state-metrics",resource="memory"})
+                    - on (cluster, node)
+                    (
+                      label_replace(
+                        sum by (cluster) (namespace_memory:kube_pod_container_resource_requests:sum{namespace="ai-backends"}),
+                        "node", "steadfast", "cluster", ".*"
+                      )
+                      or on (cluster, node)
+                      0 * max by (cluster, node) (kube_node_status_allocatable{job="kube-state-metrics",resource="memory"})
+                    )
+                  ) > 0
+                for: 10m
+                labels:
+                  severity: warning
+                annotations:
+                  summary: Not enough allocatable memory to tolerate loss of {{ $labels.node }}
+                  description: >-
+                    If {{ $labels.node }} goes down, pod memory requests exceed the remaining nodes' allocatable
+                    memory by {{ $value | humanize1024 }}B. Only ai-backends requests are excluded, and only for
+                    loss of steadfast.
+
     crds:
       upgradeJob:
         enabled: true
