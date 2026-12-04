@@ -41,8 +41,6 @@ proxmox_kernel_params_base_add:
 
 proxmox_kernel_params_base_remove: []
 
-proxmox_corefreq_enabled: false
-
 proxmox_unraid_nfs_enabled: true
 
 proxmox_notifications_enabled: true

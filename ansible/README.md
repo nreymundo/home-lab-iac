@@ -27,7 +27,6 @@ that should all be run on every host.
 | `netbird.yml` | `netbird` | NetBird stack and identity bootstrap. Requires its inventory host and [SOPS secrets](secrets/README.md#netbird). |
 | `emqx_lxc.yml` | `emqx_lxc` | LXC hardening/bootstrap and the playbook's pinned EMQX package. |
 | `zigbee2mqtt_lxc.yml` | `zigbee2mqtt_lxc` | LXC hardening/bootstrap, Docker, and Zigbee2MQTT. |
-| `llm_lxc.yml` | `llm_lxc` | GPU LXC runtimes and applications. Requires the passed-through devices and application data/secrets. The `llama_cpp_update` play is opt-in via its tag. |
 | `k3s_bootstrap.yml` | `k3s_server` | Explicitly initialize a fresh cluster on `k3s_bootstrap_host`, then join the remaining selected servers. Rejects existing datastore state. |
 | `k3s_cluster.yml` | `k3s_server` | Join or reconcile selected servers against an existing cluster using `k3s_admin_host`; it does not implicitly initialize a new cluster. |
 | `k3s_upgrade.yml` | `k3s_server` | Upgrade selected servers sequentially through the shared K3s workflow. |
@@ -39,11 +38,6 @@ initialization and joining plays. A K3s no-op does not drain or restart a node.
 For a complete recovery, follow the
 [cluster rebuild runbook](../docs/kubernetes-bootstrap.md).
 
-The LXC playbook manages local runtimes and apps such as ComfyUI. It does not
-manage the Kubernetes llama-swap catalog or LiteLLM routing. See the
-[llama-swap role guide](roles/llama_swap/README.md#kubernetes-models-and-routing)
-to find the source of truth for each deployment.
-
 ## Inventory and configuration ownership
 
 `ansible.cfg` loads the entire `inventories/` directory and resolves roles from
@@ -53,7 +47,7 @@ to find the source of truth for each deployment.
   host identities. Change their owning Terraform root, not the output file.
 - `baremetal.yml` supplies manually managed hosts. `all-vms.yml`, `ubuntu.yml`,
   and `k3s-cluster.yml` assemble groups without taking over generated identities.
-- The active Proxmox hosts are `pve1` and `pve3`. The `development` and `hermes`
+- The only active Proxmox host is `pve1`. The `development` and `hermes`
   guests now run on Unraid; their Terraform roots still generate their Ansible
   inventory, and their application playbooks are unchanged.
 - The K3s server group currently contains only bare-metal hosts: `daring`,
@@ -116,8 +110,6 @@ Keep the operation's update policy in mind when rerunning a playbook.
 | Swap | `swapfile_enabled: false` skips swapfile provisioning; it does not remove active swap. New K3s enrollment separately disables swap. |
 | Cockpit | Disabling it removes previously role-managed access/packages; an installation never managed by the role is left alone. See the [role guide](roles/cockpit/README.md). |
 | Host power | Backend `none` relinquishes managed policy; kernel values may persist until reboot. See the [role guide](roles/host_power/README.md). |
-| llama-swap | Ansible creates the model configuration only when absent; later edits remain manual. Runs resolve the latest stable binary release. See the [role guide](roles/llama_swap/README.md). |
-| llama.cpp / whisper.cpp | Source updates are opt-in; build markers also detect relevant build-setting changes. See [LLM runtime](roles/llm_runtime/README.md) and [Whisper runtime](roles/whisper_runtime/README.md). |
 
 Other feature switches retain their role-specific semantics. Inspect the role's
 defaults and tasks rather than assuming `false` means uninstall or cleanup.
@@ -129,11 +121,9 @@ The larger roles use role-local task files, imported in execution order from
 
 | Role | Task files |
 |------|------------|
-| `llm_runtime` | `preflight`, `packages`, `source`, `build`, `validation` |
 | `hermes` | `install-prerequisites`, `identity`, `install`, `default-gateway` |
 | `netbird` | `secrets`, `networking`, `deployment`, `verification` |
 | `comfyui` | `preflight`, `deployment`, `openai-api`, `idle-restart`, `models`, `services` |
-
 These use static `ansible.builtin.import_tasks` so existing tasks remain
 visible to `--list-tasks` and selectable through `--start-at-task`, with
 their original ordering, conditions, tags, and handler notifications.
@@ -152,12 +142,8 @@ not apply category tags to the whole imported file. Existing dynamic includes
 for sudo, timers, and Ubuntu GRUB remain unchanged.
 
 Static helpers belong in role-local `files/`; templated configuration belongs
-in `templates/`. This convention applies to Proxmox's shell files and CoreFreq unit, the
-ASUS quiet fan policy service unit, and NetBird's CrowdSec acquisition config.
-
-ComfyUI's task imports preserve the original sequence, including model downloads
-before the handler flush and service management in `services.yml`. Feature
-conditions remain on each task, including cleanup when an integration is disabled.
+in `templates/`. This convention applies to Proxmox's shell files, the ASUS
+quiet fan policy service unit, and NetBird's CrowdSec acquisition config.
 
 ## Development workstation repository keys
 

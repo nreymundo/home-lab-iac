@@ -39,7 +39,6 @@ locals {
 
   distro_base_id = 9000
   pve1_vm_id     = 9001
-  pve3_vm_id     = 9003
 }
 
 source "proxmox-iso" "ubuntu-base-pve1" {
@@ -88,59 +87,8 @@ source "proxmox-iso" "ubuntu-base-pve1" {
   qemu_agent             = true
 }
 
-source "proxmox-iso" "ubuntu-base-pve3" {
-  proxmox_url              = var.proxmox_api_url
-  username                 = var.proxmox_api_token_id
-  token                    = var.proxmox_api_token_secret
-  insecure_skip_tls_verify = true
-  node                     = "pve3"
-  task_timeout             = "20m"
-
-  vm_id                = local.pve3_vm_id
-  vm_name              = local.vm_name
-  template_description = "${local.template_desc_prefix} pve3 ${local.template_desc_suffix}"
-  tags                 = "packer;pve3"
-
-  cores           = local.cores
-  memory          = local.memory
-  scsi_controller = local.scsi_controller
-  disks {
-    disk_size    = local.disk_size
-    format       = local.disk_format
-    storage_pool = local.disk_storage_pool
-    type         = local.disk_type
-    discard      = local.disk_discard
-    ssd          = local.disk_ssd
-  }
-  network_adapters {
-    model    = local.network_model
-    bridge   = local.network_bridge
-    firewall = local.network_firewall
-  }
-  cloud_init              = true
-  cloud_init_storage_pool = local.cloud_init_storage
-  boot_iso {
-    type     = "scsi"
-    iso_file = "${var.iso_storage_pool}:iso/${var.iso_name}"
-    unmount  = true
-  }
-  boot_wait              = local.boot_wait
-  boot_command           = local.boot_command
-  ssh_username           = "ubuntu"
-  ssh_private_key_file   = var.ssh_private_key_file
-  ssh_timeout            = local.ssh_timeout
-  ssh_handshake_attempts = local.ssh_handshake_attempts
-  http_directory         = local.http_directory
-  qemu_agent             = true
-}
-
-
 build {
-  sources = [
-    "source.proxmox-iso.ubuntu-base-pve1",
-    "source.proxmox-iso.ubuntu-base-pve3"
-  ]
-
+  sources = ["source.proxmox-iso.ubuntu-base-pve1"]
 
   provisioner "file" {
     source      = "${path.root}/../scripts/setup-ubuntu-base.sh"

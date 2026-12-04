@@ -43,23 +43,6 @@ proxmox_unraid_nfs_legacy_script_path: /root/mnt_unraid.sh
 proxmox_zfs_arc_min_bytes: 1073741824  # 1 GiB
 proxmox_zfs_arc_max_bytes: 4294967296  # 4 GiB
 
-proxmox_corefreq_enabled: false
-
-proxmox_corefreq_version: "2.00"
-proxmox_corefreq_cleanup_versions:
-  - "2.00"
-  - "2.01"
-proxmox_corefreq_git_repo: "https://github.com/cyring/CoreFreq.git"
-proxmox_corefreq_git_ref: "master"
-
-proxmox_corefreq_modprobe_options: >-
-  options corefreqk
-  Register_ClockSource=1
-  Register_CPU_Freq=1
-  Register_Governor=1
-  Register_CPU_Idle=1
-  Override_SubCstate="1,1,1,1,1,1,0,0"
-
 proxmox_power_tuning_enabled: false
 proxmox_power_tuning_start_now: false
 proxmox_power_cpu_governor: ""
@@ -72,26 +55,6 @@ proxmox_power_tuning_remove_legacy_cron: true
 proxmox_power_tuning_cron_entries_to_remove: []
 
 proxmox_gpu_passthrough_cleanup: true
-
-proxmox_install_ai_amd_packages: false
-proxmox_ai_amd_kernel_modules:
-  - amdgpu
-proxmox_ai_amd_required_devices:
-  - /dev/kfd
-  - /dev/dri/renderD128
-proxmox_ai_amd_packages:
-  - amd64-microcode
-  - pve-firmware
-  - mesa-vulkan-drivers
-  - vulkan-tools
-  - mesa-utils
-  - vainfo
-  - radeontop
-  - libdrm-tests
-  - rocminfo
-  - rocm-smi
-  - amd-smi
-  - rocm-opencl-icd
 
 proxmox_notifications_enabled: false
 

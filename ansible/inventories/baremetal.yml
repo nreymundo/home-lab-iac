@@ -7,9 +7,6 @@ all:
     pve1:
       ansible_host: 192.168.1.4
       ansible_user: root
-    pve3:
-      ansible_host: 192.168.1.6
-      ansible_user: root
     valiant:
       ansible_host: 192.168.10.31
       ansible_user: ubuntu
@@ -27,7 +24,6 @@ all:
     proxmox:
       hosts:
         pve1: {}
-        pve3: {}
     headless_laptops:
       hosts:
         valiant: {}

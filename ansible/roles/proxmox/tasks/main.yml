@@ -18,20 +18,6 @@
   tags:
     - gpu_passthrough
 
-- name: Install AMD AI/GPU host packages
-  ansible.builtin.include_tasks:
-    file: ai_amd_packages.yml
-    apply:
-      tags:
-        - ai
-        - amd
-        - gpu
-  when: proxmox_install_ai_amd_packages | default(install_ai_amd_packages | default(false)) | bool
-  tags:
-    - ai
-    - amd
-    - gpu
-
 - name: Manage Proxmox host directories
   ansible.builtin.include_tasks:
     file: host_directories.yml
@@ -174,15 +160,6 @@
         - notifications
   tags:
     - notifications
-
-- name: CoreFreq (DKMS)
-  ansible.builtin.include_tasks:
-    file: corefreq.yml
-    apply:
-      tags:
-        - corefreq
-  tags:
-    - corefreq
 
 - name: Set root .profile
   ansible.builtin.copy:

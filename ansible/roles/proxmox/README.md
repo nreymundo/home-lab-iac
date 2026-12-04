@@ -2,8 +2,7 @@
 
 This role manages durable host configuration for Proxmox nodes. It is intended to run through
 `ansible/playbooks/proxmox.yml` against the `proxmox` inventory group.
-The current inventory targets `pve1` and `pve3`; it does not include Unraid or
-the guests hosted there.
+The current inventory targets only `pve1`, not Unraid or its guests.
 
 ## Responsibilities
 
@@ -17,7 +16,6 @@ the guests hosted there.
   previous CIFS mount at the same mountpoint and removing the legacy retry cron.
 - SMTP email notifications through the PVE notification API: endpoint,
   matcher routing, and backup-job notification-mode migration.
-- Optional CoreFreq DKMS install/removal.
 - Root shell profile defaults.
 
 ## Important Variables
@@ -34,18 +32,12 @@ the guests hosted there.
 - `proxmox_zfs_thin_enforce`: set `refreservation=none` for discovered datasets. Enabled for the
   `proxmox` inventory group.
 - `proxmox_zfs_arc_min_bytes` / `proxmox_zfs_arc_max_bytes`: ARC module limits.
-- `proxmox_install_ai_amd_packages`: install AMD GPU/ROCm/Vulkan host support packages and validate `/dev/kfd`,
-  `/dev/dri/renderD128`, and the `amdgpu` kernel module.
-- `proxmox_ai_amd_kernel_modules`: kernel modules loaded immediately and at boot when AMD AI/GPU support is enabled.
-- `proxmox_ai_amd_required_devices`: device nodes asserted after AMD AI/GPU support is enabled.
-- `proxmox_ai_amd_packages`: package list installed when `proxmox_install_ai_amd_packages` is enabled.
 - `proxmox_power_tuning_enabled`: install and enable the power tuning service.
 - `proxmox_power_cpu_governor`, `proxmox_power_cpu_epp`: CPU power policy written at boot.
 - `proxmox_power_cpu_boost`: enable or disable CPU boost/turbo at boot.
 - `proxmox_power_powertop_auto_tune`: run `powertop --auto-tune` at boot.
 - `proxmox_power_tuning_cron_entries_to_remove`: exact root crontab lines removed after migration to
   the systemd unit.
-- `proxmox_corefreq_enabled`: install or remove CoreFreq.
 - `proxmox_unraid_nfs_enabled`: master switch for the Unraid NFS storage mount
   (default `false`). The export `/mnt/user/proxmox` is mounted at
   `/mnt/unraid/proxmox` on every node when enabled.
@@ -58,8 +50,7 @@ the guests hosted there.
 - `proxmox_unraid_nfs_cleanup_legacy`, `proxmox_unraid_nfs_legacy_cron_entries`,
   `proxmox_unraid_nfs_legacy_script_path`: remove the exact root cron lines and
   the `/root/mnt_unraid.sh` retry script left over from the CIFS workaround
-  (cleanup defaults to `true`). The separate `/mnt/unraid/backup` mount on
-  pve3 is not managed by this role and is never modified.
+  (cleanup defaults to `true`).
 - `proxmox_notifications_enabled`: master switch for email notifications
   (default `false`). Requires `ansible/secrets/proxmox.sops.yml` to be filled
   and encrypted first; see `ansible/secrets/README.md`.
@@ -93,7 +84,6 @@ the guests hosted there.
 - `swap`: swapfile tasks.
 - `zfs`: ZFS audit, enforcement, and ARC tasks.
 - `power` / `power_tuning`: power tuning service management.
-- `corefreq`: CoreFreq tasks.
 - `notifications`: PVE notification system (SMTP endpoint, matcher, backup-job
   migration).
 - `shell`: root shell profile files.
@@ -132,7 +122,7 @@ systemctl restart proxmox-power-tuning.service
 Run Ansible from the `ansible/` directory so `ansible.cfg` supplies the expected inventory and role paths:
 
 ```bash
-ansible-playbook -i inventories/baremetal.yml playbooks/proxmox.yml --limit pve3 --tags power_tuning
+ansible-playbook -i inventories/baremetal.yml playbooks/proxmox.yml --limit pve1 --tags power_tuning
 ```
 
 The Unraid NFS mount replaces any previous CIFS mount at the same mountpoint
