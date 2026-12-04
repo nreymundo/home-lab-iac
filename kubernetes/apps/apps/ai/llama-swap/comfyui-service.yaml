@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/v1/service.json
+apiVersion: v1
+kind: Service
+metadata:
+  name: comfyui-backend
+  namespace: ai-backends
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/instance: comfyui-backend
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000

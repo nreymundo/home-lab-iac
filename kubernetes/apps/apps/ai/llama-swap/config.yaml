@@ -14,6 +14,10 @@ startPort: 10001
 sendLoadingState: false
 includeAliasesInList: true
 globalTTL: 0
+macros:
+  audio-start: >-
+    printf %s "$AUDIOCPP_CONFIG_BASE64" | base64 -d > /tmp/audio.json &&
+    exec audiocpp_server --config /tmp/audio.json --host 0.0.0.0 --port 8080 --ui
 groups:
   always-on:
     swap: false
@@ -99,6 +103,7 @@ models:
       --image docker.io/library/comfyui-qwen-image:0.40.0-rocm10.1@sha256:7e97034c9a803c1d4efd40f469a7411f91ecdc80afe09ded348976b3b232f315
       --command /bin/bash --command -lc
       --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast
+      --label app.kubernetes.io/instance=comfyui-backend
       --request cpu=100m --request memory=4Gi
       --env HOME=/root --env HF_HOME=/root/comfy-models/.cache/huggingface
       --env HF_XET_HIGH_PERFORMANCE=1 --env MCP_ENABLED=false
@@ -121,7 +126,7 @@ models:
       --lowvram --disable-smart-memory --cache-none --disable-mmap --bf16-vae --disable-pinned-memory &
       pid=$!; trap "kill -TERM $pid; wait $pid" TERM INT; wait "$pid"; }'
     cmdStop: /bin/kill -TERM ${PID}
-    proxy: http://comfyui-auto-06978d6a-svc.ai-backends.svc.cluster.local:8000
+    proxy: http://comfyui-backend.ai-backends.svc.cluster.local:8000
   audiocpp_auto:
     name: Higgs TTS 3 4B Q8_0
     description: Boson AI multilingual speech and voice cloning; native audio.cpp, on-demand backend
@@ -144,8 +149,7 @@ models:
       --env AUDIOCPP_CONFIG_BASE64=${env.AUDIOCPP_HIGGS_CONFIG}
       --volume hostpath:/srv/ai/models:/opt/ai/models:ro
       --volume hostpath:/srv/ai/audio/voices:/var/lib/audio-cpp/voices
-      -- 'printf %s "$AUDIOCPP_CONFIG_BASE64" | base64 -d > /tmp/audio.json &&
-      exec audiocpp_server --config /tmp/audio.json --host 0.0.0.0 --port 8080 --ui'
+      -- '${audio-start}'
     cmdStop: kubeswap delete --namespace ai-backends --model audiocpp_auto --wait 60s
     proxy: http://127.0.0.1:${PORT}
   chatterbox-turbo:
@@ -168,8 +172,7 @@ models:
       --env AUDIOCPP_CONFIG_BASE64=${env.AUDIOCPP_CHATTERBOX_CONFIG}
       --volume hostpath:/srv/ai/models:/opt/ai/models:ro
       --volume hostpath:/srv/ai/audio/voices:/var/lib/audio-cpp/voices
-      -- 'printf %s "$AUDIOCPP_CONFIG_BASE64" | base64 -d > /tmp/audio.json &&
-      exec audiocpp_server --config /tmp/audio.json --host 0.0.0.0 --port 8080 --ui'
+      -- '${audio-start}'
     cmdStop: kubeswap delete --namespace ai-backends --model chatterbox-turbo --wait 60s
     proxy: http://127.0.0.1:${PORT}
   d3-mini:
