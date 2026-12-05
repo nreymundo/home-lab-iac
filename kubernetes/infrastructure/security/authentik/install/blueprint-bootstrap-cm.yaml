@@ -1704,6 +1704,8 @@ data:
           redirect_uris:
             - url: "https://todo.${CLUSTER_DOMAIN}/auth/openid/authentik"
               matching_mode: strict
+            - url: "mdone://oidc-callback"
+              matching_mode: strict
             - url: "https://todo.${CLUSTER_DOMAIN}/"
               matching_mode: strict
               redirect_uri_type: logout
