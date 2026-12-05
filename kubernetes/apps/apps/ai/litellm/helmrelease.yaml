@@ -325,6 +325,9 @@ spec:
               - path: /etc/litellm/config.yaml
                 subPath: config.yaml
                 readOnly: true
+              - path: /etc/litellm/chatgpt.yaml
+                subPath: chatgpt.yaml
+                readOnly: true
               - path: /etc/litellm/ollama-cloud.yaml
                 subPath: ollama-cloud.yaml
                 readOnly: true
