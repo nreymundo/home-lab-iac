@@ -17,14 +17,15 @@ locals {
   vm_name = "development"
 
   vm_definition = [{
-    name           = local.vm_name
-    ansible_user   = "dev"
-    ip_address     = "192.168.10.101"
-    vm_cores       = 8
-    vm_memory_mb   = 16384
-    disk_path      = "/mnt/apps/domains/development/vdisk1.qcow2"
-    cloudinit_path = "/mnt/apps/domains/development/cloudinit.iso"
-    os_type        = "ubuntu"
-    running        = tobool(data.external.domain_power.result.running)
+    name               = local.vm_name
+    ansible_user       = "dev"
+    ip_address         = "192.168.10.101"
+    vm_cores           = 8
+    vm_memory_mb       = 16384
+    disk_path          = "/mnt/apps/domains/development/vdisk1.qcow2"
+    cloudinit_path     = "/mnt/apps/domains/development/cloudinit.iso"
+    os_type            = "ubuntu"
+    running            = tobool(data.external.domain_power.result.running)
+    start_at_node_boot = true
   }]
 }
