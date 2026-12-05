@@ -1,0 +1,252 @@
+model_list:
+  - model_name: cloud/codex-luna-medium
+    model_info:
+      mode: responses
+      max_input_tokens: 872000
+      max_output_tokens: 128000
+      supports_vision: true
+      supports_reasoning: true
+      supports_function_calling: true
+    litellm_params:
+      model: chatgpt/gpt-6-luna
+      input_cost_per_token: 0.0000001
+      output_cost_per_token: 0.0000005
+      cache_read_input_token_cost: 0.00000001
+      cache_creation_input_token_cost: 0.000000125
+      input_cost_per_token_above_272k_tokens: 0.0000002
+      output_cost_per_token_above_272k_tokens: 0.00000075
+      cache_read_input_token_cost_above_272k_tokens: 0.00000002
+      cache_creation_input_token_cost_above_272k_tokens: 0.00000025
+      reasoning_effort: medium
+
+  - model_name: cloud/codex-luna-low
+    model_info:
+      mode: responses
+      max_input_tokens: 872000
+      max_output_tokens: 128000
+      supports_vision: true
+      supports_reasoning: true
+      supports_function_calling: true
+    litellm_params:
+      model: chatgpt/gpt-6-luna
+      input_cost_per_token: 0.0000001
+      output_cost_per_token: 0.0000005
+      cache_read_input_token_cost: 0.00000001
+      cache_creation_input_token_cost: 0.000000125
+      input_cost_per_token_above_272k_tokens: 0.0000002
+      output_cost_per_token_above_272k_tokens: 0.00000075
+      cache_read_input_token_cost_above_272k_tokens: 0.00000002
+      cache_creation_input_token_cost_above_272k_tokens: 0.00000025
+      reasoning_effort: low
+
+  - model_name: cloud/codex-sol-low
+    model_info:
+      mode: responses
+      max_input_tokens: 872000
+      max_output_tokens: 128000
+      supports_vision: true
+      supports_reasoning: true
+      supports_function_calling: true
+    litellm_params:
+      model: chatgpt/gpt-6.2-sol
+      input_cost_per_token: 0.000002
+      output_cost_per_token: 0.00001
+      cache_read_input_token_cost: 0.0000001
+      cache_creation_input_token_cost: 0.0000025
+      input_cost_per_token_above_272k_tokens: 0.000004
+      output_cost_per_token_above_272k_tokens: 0.000015
+      cache_read_input_token_cost_above_272k_tokens: 0.0000002
+      cache_creation_input_token_cost_above_272k_tokens: 0.000005
+      reasoning_effort: low
+
+  - model_name: cloud/codex-sol-high
+    model_info:
+      mode: responses
+      max_input_tokens: 872000
+      max_output_tokens: 128000
+      supports_vision: true
+      supports_reasoning: true
+      supports_function_calling: true
+    litellm_params:
+      model: chatgpt/gpt-6.2-sol
+      input_cost_per_token: 0.000002
+      output_cost_per_token: 0.00001
+      cache_read_input_token_cost: 0.0000001
+      cache_creation_input_token_cost: 0.0000025
+      input_cost_per_token_above_272k_tokens: 0.000004
+      output_cost_per_token_above_272k_tokens: 0.000015
+      cache_read_input_token_cost_above_272k_tokens: 0.0000002
+      cache_creation_input_token_cost_above_272k_tokens: 0.000005
+      reasoning_effort: high
+
+  - model_name: cloud/codex-astra-medium
+    model_info:
+      mode: responses
+      max_input_tokens: 872000
+      max_output_tokens: 128000
+      supports_vision: true
+      supports_reasoning: true
+      supports_function_calling: true
+    litellm_params:
+      model: chatgpt/gpt-6.2-astra
+      input_cost_per_token: 0.000008
+      output_cost_per_token: 0.00004
+      cache_read_input_token_cost: 0.0000004
+      cache_creation_input_token_cost: 0.00001
+      input_cost_per_token_above_272k_tokens: 0.000016
+      output_cost_per_token_above_272k_tokens: 0.00006
+      cache_read_input_token_cost_above_272k_tokens: 0.0000008
+      cache_creation_input_token_cost_above_272k_tokens: 0.00002
+      reasoning_effort: medium
+
+  - model_name: chatgpt/gpt-6.2-sol
+    model_info:
+      mode: responses
+      max_input_tokens: 872000
+      max_output_tokens: 128000
+      supports_vision: true
+      supports_reasoning: true
+      supports_function_calling: true
+    litellm_params:
+      model: chatgpt/gpt-6.2-sol
+      input_cost_per_token: 0.000002
+      output_cost_per_token: 0.00001
+      cache_read_input_token_cost: 0.0000001
+      cache_creation_input_token_cost: 0.0000025
+      input_cost_per_token_above_272k_tokens: 0.000004
+      output_cost_per_token_above_272k_tokens: 0.000015
+      cache_read_input_token_cost_above_272k_tokens: 0.0000002
+      cache_creation_input_token_cost_above_272k_tokens: 0.000005
+
+  - model_name: chatgpt/gpt-6.2-astra
+    model_info:
+      mode: responses
+      max_input_tokens: 872000
+      max_output_tokens: 128000
+      supports_vision: true
+      supports_reasoning: true
+      supports_function_calling: true
+    litellm_params:
+      model: chatgpt/gpt-6.2-astra
+      input_cost_per_token: 0.000008
+      output_cost_per_token: 0.00004
+      cache_read_input_token_cost: 0.0000004
+      cache_creation_input_token_cost: 0.00001
+      input_cost_per_token_above_272k_tokens: 0.000016
+      output_cost_per_token_above_272k_tokens: 0.00006
+      cache_read_input_token_cost_above_272k_tokens: 0.0000008
+      cache_creation_input_token_cost_above_272k_tokens: 0.00002
+
+  - model_name: chatgpt/gpt-6.1-terra
+    model_info:
+      mode: responses
+      max_input_tokens: 872000
+      max_output_tokens: 128000
+      supports_vision: true
+      supports_reasoning: true
+      supports_function_calling: true
+    litellm_params:
+      model: chatgpt/gpt-6.1-terra
+      input_cost_per_token: 0.000001
+      output_cost_per_token: 0.000005
+      cache_read_input_token_cost: 0.00000005
+      cache_creation_input_token_cost: 0.00000125
+      input_cost_per_token_above_272k_tokens: 0.000002
+      output_cost_per_token_above_272k_tokens: 0.0000075
+      cache_read_input_token_cost_above_272k_tokens: 0.0000001
+      cache_creation_input_token_cost_above_272k_tokens: 0.0000025
+
+  - model_name: chatgpt/gpt-6.1-sol
+    model_info:
+      mode: responses
+      max_input_tokens: 872000
+      max_output_tokens: 128000
+      supports_vision: true
+      supports_reasoning: true
+      supports_function_calling: true
+    litellm_params:
+      model: chatgpt/gpt-6.1-sol
+      input_cost_per_token: 0.000002
+      output_cost_per_token: 0.00001
+      cache_read_input_token_cost: 0.0000001
+      cache_creation_input_token_cost: 0.0000025
+      input_cost_per_token_above_272k_tokens: 0.000004
+      output_cost_per_token_above_272k_tokens: 0.000015
+      cache_read_input_token_cost_above_272k_tokens: 0.0000002
+      cache_creation_input_token_cost_above_272k_tokens: 0.000005
+
+  - model_name: chatgpt/gpt-6-astra
+    model_info:
+      mode: responses
+      max_input_tokens: 872000
+      max_output_tokens: 128000
+      supports_vision: true
+      supports_reasoning: true
+      supports_function_calling: true
+    litellm_params:
+      model: chatgpt/gpt-6-astra
+      input_cost_per_token: 0.00001
+      output_cost_per_token: 0.00005
+      cache_read_input_token_cost: 0.000001
+      cache_creation_input_token_cost: 0.0000125
+      input_cost_per_token_above_272k_tokens: 0.00002
+      output_cost_per_token_above_272k_tokens: 0.000075
+      cache_read_input_token_cost_above_272k_tokens: 0.000002
+      cache_creation_input_token_cost_above_272k_tokens: 0.000025
+
+  - model_name: chatgpt/gpt-6-sol
+    model_info:
+      mode: responses
+      max_input_tokens: 872000
+      max_output_tokens: 128000
+      supports_vision: true
+      supports_reasoning: true
+      supports_function_calling: true
+    litellm_params:
+      model: chatgpt/gpt-6-sol
+      input_cost_per_token: 0.000002
+      output_cost_per_token: 0.00001
+      cache_read_input_token_cost: 0.0000002
+      cache_creation_input_token_cost: 0.0000025
+      input_cost_per_token_above_272k_tokens: 0.000004
+      output_cost_per_token_above_272k_tokens: 0.000015
+      cache_read_input_token_cost_above_272k_tokens: 0.0000004
+      cache_creation_input_token_cost_above_272k_tokens: 0.000005
+
+  - model_name: chatgpt/gpt-6-luna
+    model_info:
+      mode: responses
+      max_input_tokens: 872000
+      max_output_tokens: 128000
+      supports_vision: true
+      supports_reasoning: true
+      supports_function_calling: true
+    litellm_params:
+      model: chatgpt/gpt-6-luna
+      input_cost_per_token: 0.0000001
+      output_cost_per_token: 0.0000005
+      cache_read_input_token_cost: 0.00000001
+      cache_creation_input_token_cost: 0.000000125
+      input_cost_per_token_above_272k_tokens: 0.0000002
+      output_cost_per_token_above_272k_tokens: 0.00000075
+      cache_read_input_token_cost_above_272k_tokens: 0.00000002
+      cache_creation_input_token_cost_above_272k_tokens: 0.00000025
+
+  - model_name: chatgpt/gpt-5.6-luna
+    model_info:
+      mode: responses
+      max_input_tokens: 872000
+      max_output_tokens: 128000
+      supports_vision: true
+      supports_reasoning: true
+      supports_function_calling: true
+    litellm_params:
+      model: chatgpt/gpt-5.6-luna
+      input_cost_per_token: 0.0000002
+      output_cost_per_token: 0.0000012
+      cache_read_input_token_cost: 0.00000002
+      cache_creation_input_token_cost: 0.00000025
+      input_cost_per_token_above_272k_tokens: 0.0000004
+      output_cost_per_token_above_272k_tokens: 0.0000018
+      cache_read_input_token_cost_above_272k_tokens: 0.00000004
+      cache_creation_input_token_cost_above_272k_tokens: 0.0000005

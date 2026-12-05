@@ -11,6 +11,7 @@ configMapGenerator:
     namespace: ai
     behavior: merge
     files:
+      - models/chatgpt.yaml
       - models/ollama-cloud.yaml
       - scripts/cache_bypass.py
       - scripts/headroom_pricing.py
