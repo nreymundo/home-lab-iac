@@ -732,6 +732,14 @@ data:
         auth_value: os.environ/SPARKYFITNESS_API_KEY
         allow_all_keys: false
         available_on_public_internet: false
+      vikunja:
+        server_id: vikunja
+        url: http://vikunja.external-proxy.svc.cluster.local:3456/api/v2/mcp
+        transport: http
+        auth_type: bearer_token
+        auth_value: os.environ/VIKUNJA_MCP_TOKEN
+        allow_all_keys: false
+        available_on_public_internet: false
 
     guardrails:
       - guardrail_name: headroom-compression
