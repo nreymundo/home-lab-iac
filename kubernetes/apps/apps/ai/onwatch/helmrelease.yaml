@@ -38,7 +38,7 @@ spec:
                   secretKeyRef:
                     name: onwatch-secrets
                     key: ONWATCH_ADMIN_PASS
-              CODEX_HOME: /codex
+              CODEX_HOME: /data/codex
               OPENROUTER_API_KEY:
                 valueFrom:
                   secretKeyRef:
@@ -97,11 +97,3 @@ spec:
             claimName: onwatch
         globalMounts:
           - path: /data
-      codex:
-        enabled: true
-        type: custom
-        volumeSpec:
-          persistentVolumeClaim:
-            claimName: onwatch-codex
-        globalMounts:
-          - path: /codex

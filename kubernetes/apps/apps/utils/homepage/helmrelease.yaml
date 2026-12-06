@@ -338,7 +338,7 @@ spec:
                 description: "Push notifications"
                 href: https://ntfy.${CLUSTER_DOMAIN}
             - onWatch:
-                icon: uptime-kuma.png
+                icon: https://raw.githubusercontent.com/onllm-dev/onWatch/v2.14.19/internal/web/static/favicon.svg
                 description: "AI provider quota monitoring"
                 href: https://onwatch.lan.${CLUSTER_DOMAIN}
             - Open WebUI:
