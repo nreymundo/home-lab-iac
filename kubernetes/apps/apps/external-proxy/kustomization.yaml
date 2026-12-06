@@ -16,5 +16,5 @@ resources:
   - omada.yaml
   - kopia.yaml
   - syncthing.yaml
-  - dev.yaml
+  - t3code.yaml
   - vikunja.yaml

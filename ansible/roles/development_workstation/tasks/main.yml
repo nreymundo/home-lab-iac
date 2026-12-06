@@ -23,3 +23,6 @@
 
 - name: Install uv and uvx for the development user
   ansible.builtin.include_tasks: uv.yml
+
+- name: Install and configure T3 Code
+  ansible.builtin.import_tasks: t3code.yml
