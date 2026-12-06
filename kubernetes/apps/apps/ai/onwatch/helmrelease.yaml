@@ -1,0 +1,107 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: onwatch
+  namespace: ai
+spec:
+  chart:
+    spec:
+      chart: app-template
+  values:
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        fsGroupChangePolicy: OnRootMismatch
+    controllers:
+      main:
+        replicas: 1
+        strategy: Recreate
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          main:
+            image:
+              # renovate: datasource=docker depName=onllm-dev/onwatch registryUrl=https://ghcr.io
+              repository: ghcr.io/onllm-dev/onwatch
+              tag: "2.14.19"
+            env:
+              ONWATCH_HOST: 0.0.0.0
+              ONWATCH_AUTH_MODE: trusted_proxy
+              ONWATCH_TRUSTED_USER_HEADER: X-authentik-username
+              ONWATCH_TRUSTED_PROXY_CIDRS: 10.42.0.0/16
+              ONWATCH_ADMIN_PASS:
+                valueFrom:
+                  secretKeyRef:
+                    name: onwatch-secrets
+                    key: ONWATCH_ADMIN_PASS
+              CODEX_HOME: /codex
+              OPENROUTER_API_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: onwatch-provider-credentials
+                    key: OPENROUTER_API_KEY
+              ZAI_API_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: onwatch-provider-credentials
+                    key: ZAI_API_KEY
+              OLLAMA_API_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: onwatch-provider-credentials
+                    key: OLLAMA_API_KEY
+            ports:
+              - name: http
+                containerPort: 9211
+            probes:
+              liveness:
+                enabled: true
+              readiness:
+                enabled: true
+              startup:
+                enabled: true
+            resources:
+              requests:
+                cpu: 25m
+                memory: 64Mi
+              limits:
+                memory: 256Mi
+    service:
+      main:
+        controller: main
+        ports:
+          http:
+            port: 9211
+    ingress:
+      main:
+        annotations:
+          external-dns.kubernetes.io/hostname: onwatch.lan.${CLUSTER_DOMAIN}
+        hosts:
+          - host: onwatch.lan.${CLUSTER_DOMAIN}
+            paths:
+              - path: /
+                pathType: Prefix
+                service:
+                  identifier: main
+                  port: http
+    persistence:
+      data:
+        enabled: true
+        type: custom
+        volumeSpec:
+          persistentVolumeClaim:
+            claimName: onwatch
+        globalMounts:
+          - path: /data
+      codex:
+        enabled: true
+        type: custom
+        volumeSpec:
+          persistentVolumeClaim:
+            claimName: onwatch-codex
+        globalMounts:
+          - path: /codex

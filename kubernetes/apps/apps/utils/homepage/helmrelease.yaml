@@ -337,6 +337,10 @@ spec:
                 icon: ntfy.png
                 description: "Push notifications"
                 href: https://ntfy.${CLUSTER_DOMAIN}
+            - onWatch:
+                icon: uptime-kuma.png
+                description: "AI provider quota monitoring"
+                href: https://onwatch.lan.${CLUSTER_DOMAIN}
             - Open WebUI:
                 icon: open-webui.png
                 description: "Chat interface for AI models"

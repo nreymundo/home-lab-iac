@@ -8,3 +8,5 @@ resources:
   - sillytavern-pvc.yaml
   - litellm-data-pvc.yaml
   - open-webui-pvc.yaml
+  - onwatch-pvc.yaml
+  - onwatch-codex-pvc.yaml

@@ -46,6 +46,7 @@ resources:
   - ../apps/ai/hindsight
   - ../apps/ai/vane
   - ../apps/ai/litellm
+  - ../apps/ai/onwatch
   - ../apps/ai/llama-swap
   - ../apps/ai/comfyui
   - ../apps/ai/audiomuse
