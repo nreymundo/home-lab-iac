@@ -1,0 +1,62 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: t3code
+  namespace: external-proxy
+spec:
+  ports:
+    - name: http
+      port: 3773
+      targetPort: 3773
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: t3code-dev-vm
+  namespace: external-proxy
+  labels:
+    kubernetes.io/service-name: t3code
+    endpointslice.kubernetes.io/managed-by: fluxcd.io
+addressType: IPv4
+ports:
+  - name: http
+    protocol: TCP
+    port: 3773
+endpoints:
+  - addresses:
+      - "${DEV_VM_IP}"
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: t3code
+  namespace: external-proxy
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: traefik-lan-allowlist@kubernetescrd,external-proxy-t3code-forwarded-proto@kubernetescrd
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    external-dns.kubernetes.io/hostname: code.${CLUSTER_DOMAIN}
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: code.${CLUSTER_DOMAIN}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: t3code
+                port:
+                  name: http
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/traefik.io/middleware_v1alpha1.json
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: t3code-forwarded-proto
+  namespace: external-proxy
+spec:
+  headers:
+    customRequestHeaders:
+      X-Forwarded-Proto: https

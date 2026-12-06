@@ -92,3 +92,7 @@ development_workstation_collections:
 development_workstation_uv_installer_url: https://astral.sh/uv/install.sh
 development_workstation_uv_binary: "{{ development_workstation_user_home }}/.local/bin/uv"
 development_workstation_uvx_binary: "{{ development_workstation_user_home }}/.local/bin/uvx"
+
+development_workstation_t3code_port: 3773
+development_workstation_t3code_home: "{{ development_workstation_user_home }}/.t3"
+development_workstation_t3code_binary: "{{ development_workstation_user_home }}/.local/bin/t3"

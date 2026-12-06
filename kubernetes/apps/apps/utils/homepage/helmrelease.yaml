@@ -192,6 +192,10 @@ spec:
                 icon: syncthing.png
                 description: "File synchronization"
                 href: https://syncthing.lan.${CLUSTER_DOMAIN}
+            - T3 Code:
+                icon: https://raw.githubusercontent.com/pingdotgg/t3code/v0.1.14/assets/prod/t3-black-web-icon-192x192.png
+                description: "Web UI for coding agents on the dev VM"
+                href: https://code.${CLUSTER_DOMAIN}
             - Unraid:
                 icon: unraid.png
                 description: "Standalone NAS"

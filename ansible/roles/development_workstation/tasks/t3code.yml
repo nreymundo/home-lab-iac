@@ -1,0 +1,74 @@
+---
+- name: Check for the T3 Code launcher
+  ansible.builtin.stat:
+    path: "{{ development_workstation_t3code_binary }}"
+    follow: true
+  register: development_workstation_t3code_launcher
+
+- name: Bootstrap T3 Code for the development user
+  when: not development_workstation_t3code_launcher.stat.exists
+  block:
+    - name: Download the official T3 Code installer
+      ansible.builtin.get_url:
+        url: https://t3.codes/install.sh
+        dest: "{{ development_workstation_download_dir }}/t3-install.sh"
+        mode: "0644"
+      when: not ansible_check_mode
+
+    - name: Install the T3 Code launcher as the development user
+      ansible.builtin.command:
+        argv:
+          - /bin/sh
+          - "{{ development_workstation_download_dir }}/t3-install.sh"
+        creates: "{{ development_workstation_t3code_binary }}"
+      become: true
+      become_user: "{{ development_workstation_user }}"
+      environment:
+        T3CODE_CHANNEL: stable
+        T3CODE_HOME: "{{ development_workstation_t3code_home }}"
+        T3CODE_INSTALL_BIN_DIR: "{{ development_workstation_t3code_binary | dirname }}"
+
+- name: Configure the T3 Code user service
+  become: true
+  become_user: "{{ development_workstation_user }}"
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ development_workstation_user_uid }}"
+    DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ development_workstation_user_uid }}/bus"
+  block:
+    - name: Configure the T3 Code service environment
+      ansible.builtin.lineinfile:
+        path: "{{ development_workstation_t3code_home }}/service.env"
+        regexp: '^{{ item.key }}='
+        line: "{{ item.key }}={{ item.value }}"
+        create: true
+        mode: "0600"
+      loop:
+        - { key: T3CODE_HOST, value: "0.0.0.0" }
+        - { key: T3CODE_PORT, value: "{{ development_workstation_t3code_port }}" }
+        - { key: T3CODE_TELEMETRY_ENABLED, value: "false" }
+        - { key: DO_NOT_TRACK, value: "1" }
+        - { key: T3CODE_OTEL_SDK_DISABLED, value: "true" }
+      register: development_workstation_t3code_service_env
+      diff: false
+      when: not ansible_check_mode or development_workstation_t3code_launcher.stat.exists
+
+    - name: Install the upstream T3 Code user service
+      ansible.builtin.command:
+        argv:
+          - "{{ development_workstation_t3code_binary }}"
+          - service
+          - install
+          - --base-dir
+          - "{{ development_workstation_t3code_home }}"
+        creates: "{{ development_workstation_user_home }}/.config/systemd/user/t3code.service"
+      register: development_workstation_t3code_service_install
+
+    - name: Enable the T3 Code Web UI at boot
+      ansible.builtin.systemd_service:
+        name: t3code.service
+        scope: user
+        enabled: true
+        state: >-
+          {{ 'restarted' if development_workstation_t3code_service_env.changed
+             and not development_workstation_t3code_service_install.changed else 'started' }}
+      when: not ansible_check_mode
