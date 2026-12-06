@@ -10,3 +10,10 @@ resources:
   - networkpolicy.yaml
   - onwatch-secrets.sops.yaml
   - onwatch-provider-credentials.sops.yaml
+generatorOptions:
+  disableNameSuffixHash: true
+configMapGenerator:
+  - name: onwatch-openai-usage
+    namespace: ai
+    files:
+      - openai_usage.py

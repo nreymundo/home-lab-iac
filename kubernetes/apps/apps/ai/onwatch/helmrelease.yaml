@@ -70,6 +70,24 @@ spec:
                 memory: 64Mi
               limits:
                 memory: 256Mi
+          openai-usage:
+            image:
+              # renovate: datasource=docker depName=library/python registryUrl=https://docker.io
+              repository: docker.io/library/python
+              tag: 3.13-slim-bookworm
+            command: [python, -u, /collector/openai_usage.py]
+            env:
+              OPENAI_ADMIN_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: onwatch-provider-credentials
+                    key: OPENAI_API_KEY
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 128Mi
     service:
       main:
         controller: main
@@ -97,3 +115,12 @@ spec:
             claimName: onwatch
         globalMounts:
           - path: /data
+      openai-usage:
+        enabled: true
+        type: configMap
+        name: onwatch-openai-usage
+        advancedMounts:
+          main:
+            openai-usage:
+              - path: /collector
+                readOnly: true
