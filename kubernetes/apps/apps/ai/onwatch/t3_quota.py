@@ -4,17 +4,20 @@ import re
 from collections import defaultdict
 from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from urllib.request import ProxyHandler, build_opener
 
 ONWATCH = "http://127.0.0.1:9211"
 LOCAL_HTTP = build_opener(ProxyHandler({}))
 MAX_SNAPSHOT_BYTES = 4 * 1024 * 1024
-PROVIDERS = {"codex": "Codex", "openrouter": "OpenRouter", "zai": "Z.ai"}
+PROVIDERS = {"codex": "Codex", "zai": "Z.ai"}
+CREDIT_QUOTAS = Path("/credit-quotas")
 WINDOWS = {
     "five_hour": ("session", "5-hour limit"),
     "seven_day": ("weekly", "Weekly limit"),
     "code_review": ("other", "Review requests"),
-    "credits": ("other", "Credits"),
+    "openrouter_wallet": ("other", "Wallet balance ($20 reference)"),
+    "openai_grant": ("monthly", "Spend against $100 grant (estimate)"),
     "tokens": ("other", "Tokens"),
     "time": ("other", "Time"),
     "session_usage": ("session", "Session usage"),
@@ -92,9 +95,29 @@ def ollama_accounts(summary):
             yield {"id": "ollama", "label": "Ollama Cloud", "windows": windows}
 
 
+def credit_accounts(now):
+    for provider, label, key in (
+        ("openrouter", "OpenRouter", "openrouter_wallet"),
+        ("openai", "OpenAI API", "openai_grant"),
+    ):
+        try:
+            snapshot = json.loads((CREDIT_QUOTAS / f"{provider}.json").read_text(encoding="utf-8"))
+            if datetime.fromisoformat(snapshot["expires_at"]) <= now:
+                continue
+            reset = datetime.fromisoformat(snapshot["resets_at"]) if "resets_at" in snapshot else None
+            percent = snapshot["used_percent"]
+            if type(percent) not in (int, float) or not math.isfinite(percent):
+                continue
+            window = quota_window(key, percent, reset)
+        except (OSError, ValueError, KeyError, TypeError, OverflowError):
+            continue
+        yield {"id": provider, "label": label, "windows": [window]}
+
+
 def quota_snapshot():
     accounts = metrics_accounts(read_onwatch("/metrics").decode())
     accounts.extend(ollama_accounts(json.loads(read_onwatch("/api/menubar/summary"))))
+    accounts.extend(credit_accounts(datetime.now(UTC)))
     return {"version": 1, "accounts": accounts}
 
 
