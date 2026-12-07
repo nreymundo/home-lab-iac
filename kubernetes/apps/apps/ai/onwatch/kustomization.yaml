@@ -17,3 +17,7 @@ configMapGenerator:
     namespace: ai
     files:
       - openai_usage.py
+  - name: onwatch-t3-quota
+    namespace: ai
+    files:
+      - t3_quota.py

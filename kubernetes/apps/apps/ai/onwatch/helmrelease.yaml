@@ -88,12 +88,52 @@ spec:
                 memory: 32Mi
               limits:
                 memory: 128Mi
+          t3-quota:
+            image:
+              # renovate: datasource=docker depName=library/python registryUrl=https://docker.io
+              repository: docker.io/library/python
+              tag: 3.15-slim-bookworm
+            command: [python, -u, /adapter/t3_quota.py]
+            ports:
+              - name: t3-quota
+                containerPort: 9212
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: t3-quota
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: t3-quota
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: t3-quota
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 64Mi
     service:
       main:
         controller: main
         ports:
           http:
             port: 9211
+      t3-quota:
+        controller: main
+        ports:
+          http:
+            port: 9212
+            targetPort: t3-quota
     ingress:
       main:
         annotations:
@@ -106,6 +146,19 @@ spec:
                 service:
                   identifier: main
                   port: http
+      t3-quota:
+        enabled: true
+        className: traefik
+        annotations:
+          traefik.ingress.kubernetes.io/router.middlewares: traefik-lan-allowlist@kubernetescrd
+        hosts:
+          - host: onwatch.lan.${CLUSTER_DOMAIN}
+            paths:
+              - path: /quota
+                pathType: Exact
+                service:
+                  identifier: t3-quota
+                  port: http
     persistence:
       data:
         enabled: true
@@ -113,8 +166,12 @@ spec:
         volumeSpec:
           persistentVolumeClaim:
             claimName: onwatch
-        globalMounts:
-          - path: /data
+        advancedMounts:
+          main:
+            main:
+              - path: /data
+            openai-usage:
+              - path: /data
       openai-usage:
         enabled: true
         type: configMap
@@ -123,4 +180,13 @@ spec:
           main:
             openai-usage:
               - path: /collector
+                readOnly: true
+      t3-quota:
+        enabled: true
+        type: configMap
+        name: onwatch-t3-quota
+        advancedMounts:
+          main:
+            t3-quota:
+              - path: /adapter
                 readOnly: true
