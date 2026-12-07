@@ -151,6 +151,7 @@ spec:
         className: traefik
         annotations:
           traefik.ingress.kubernetes.io/router.middlewares: traefik-lan-allowlist@kubernetescrd
+          traefik.ingress.kubernetes.io/router.priority: "100"
         hosts:
           - host: onwatch.lan.${CLUSTER_DOMAIN}
             paths:
