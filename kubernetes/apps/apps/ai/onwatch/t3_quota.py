@@ -102,12 +102,15 @@ def credit_accounts(now):
     ):
         try:
             snapshot = json.loads((CREDIT_QUOTAS / f"{provider}.json").read_text(encoding="utf-8"))
-        except FileNotFoundError:
+            if datetime.fromisoformat(snapshot["expires_at"]) <= now:
+                continue
+            reset = datetime.fromisoformat(snapshot["resets_at"]) if "resets_at" in snapshot else None
+            percent = snapshot["used_percent"]
+            if type(percent) not in (int, float) or not math.isfinite(percent):
+                continue
+            window = quota_window(key, percent, reset)
+        except (OSError, ValueError, KeyError, TypeError, OverflowError):
             continue
-        if datetime.fromisoformat(snapshot["expires_at"]) <= now:
-            continue
-        reset = datetime.fromisoformat(snapshot["resets_at"]) if "resets_at" in snapshot else None
-        window = quota_window(key, snapshot["used_percent"], reset)
         yield {"id": provider, "label": label, "windows": [window]}
 
 

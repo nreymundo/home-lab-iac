@@ -13,6 +13,7 @@ from urllib.request import Request, urlopen
 DIRECTORY = Path("/data/api-integrations")
 PREFIX = "openai-organization-"
 CREDIT_QUOTAS = Path("/credit-quotas")
+OPENAI_GRANT_USD = Decimal(100)
 INTEGRATION = "OpenAI organization (daily aggregates)"
 USAGE_ENDPOINTS = {
     "completions": ("input_tokens", "output_tokens"),
@@ -124,7 +125,7 @@ def read_openai_credit_usage(key, now, renewal_day):
                 if amount["currency"].lower() != "usd":
                     raise ValueError("OpenAI returned a non-USD cost bucket")
                 spend += amount["value"]
-    return float(spend), reset
+    return float(spend / OPENAI_GRANT_USD * 100), reset
 
 
 def read_openrouter_credit_usage(key):
