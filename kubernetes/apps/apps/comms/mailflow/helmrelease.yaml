@@ -19,7 +19,7 @@ spec:
             image:
               # renovate: datasource=docker depName=maathimself/mailflow-frontend registryUrl=https://ghcr.io
               repository: ghcr.io/maathimself/mailflow-frontend
-              tag: "4.5.2"
+              tag: "4.5.3"
             env:
               BACKEND_HOST: 127.0.0.1
               TLS_MODE: "off"
@@ -69,7 +69,7 @@ spec:
             image:
               # renovate: datasource=docker depName=maathimself/mailflow-backend registryUrl=https://ghcr.io
               repository: ghcr.io/maathimself/mailflow-backend
-              tag: "4.5.2"
+              tag: "4.5.3"
             env:
               TZ: Europe/Berlin
               NODE_ENV: production
