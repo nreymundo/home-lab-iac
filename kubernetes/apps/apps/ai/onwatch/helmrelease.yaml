@@ -27,7 +27,7 @@ spec:
             image:
               # renovate: datasource=docker depName=onllm-dev/onwatch registryUrl=https://ghcr.io
               repository: ghcr.io/onllm-dev/onwatch
-              tag: "2.14.19"
+              tag: "2.15.0"
             env:
               ONWATCH_HOST: 0.0.0.0
               ONWATCH_AUTH_MODE: trusted_proxy
