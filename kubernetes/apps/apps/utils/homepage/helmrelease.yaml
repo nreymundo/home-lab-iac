@@ -148,26 +148,14 @@ spec:
                 icon: emqx.png
                 description: "MQTT broker"
                 href: https://emqx.lan.${CLUSTER_DOMAIN}
-            - Hermes:
-                icon: https://assets.web.${CLUSTER_DOMAIN}/icons/hermes.svg
-                description: "Hermes dashboard"
-                href: https://hermes.lan.${CLUSTER_DOMAIN}
             - Home Assistant:
                 icon: home-assistant.png
                 description: "Home automation server"
                 href: http://home.${CLUSTER_DOMAIN}
-            - Jellyfin:
-                icon: jellyfin.png
-                description: "Media server"
-                href: https://jellyfin.${CLUSTER_DOMAIN}
             - JetKVM:
                 icon: jetkvm.png
                 description: "IP KVM"
                 href: http://kvm.lan.${CLUSTER_DOMAIN}
-            - Kopia:
-                icon: kopia.png
-                description: "Backup software"
-                href: https://kopia.lan.${CLUSTER_DOMAIN}
             - Omada:
                 icon: omada.png
                 description: "TP-Link device manager"
@@ -180,14 +168,31 @@ spec:
                 icon: pi-hole.png
                 description: "DNS resolver and ad-blocker"
                 href: https://pihole.lan.${CLUSTER_DOMAIN}/admin
-            - Plex:
-                icon: plex.png
-                description: "Media server"
-                href: https://plex.${CLUSTER_DOMAIN}
             - Proxmox:
                 icon: proxmox.png
                 description: "Proxmox Virtual Environment"
                 href: https://pve.lan.${CLUSTER_DOMAIN}
+            - Zigbee2MQTT:
+                icon: zigbee2mqtt.png
+                description: "Zigbee to MQTT bridge"
+                href: https://z2m.lan.${CLUSTER_DOMAIN}
+        - In Unraid:
+            - Hermes:
+                icon: https://assets.web.${CLUSTER_DOMAIN}/icons/hermes.svg
+                description: "Hermes dashboard"
+                href: https://hermes.lan.${CLUSTER_DOMAIN}
+            - Jellyfin:
+                icon: jellyfin.png
+                description: "Media server"
+                href: https://jellyfin.${CLUSTER_DOMAIN}
+            - Kopia:
+                icon: kopia.png
+                description: "Backup software"
+                href: https://kopia.lan.${CLUSTER_DOMAIN}
+            - Plex:
+                icon: plex.png
+                description: "Media server"
+                href: https://plex.${CLUSTER_DOMAIN}
             - Syncthing:
                 icon: syncthing.png
                 description: "File synchronization"
@@ -204,10 +209,6 @@ spec:
                 icon: vikunja.png
                 description: "Task lists and project planning"
                 href: https://todo.${CLUSTER_DOMAIN}
-            - Zigbee2MQTT:
-                icon: zigbee2mqtt.png
-                description: "Zigbee to MQTT bridge"
-                href: https://z2m.lan.${CLUSTER_DOMAIN}
         - Kubernetes:
             - AirTrail:
                 icon: air-trail.png
@@ -472,6 +473,9 @@ spec:
 
         layout:
           Local Services:
+            style: row
+            columns: 5
+          In Unraid:
             style: row
             columns: 5
           Kubernetes:
