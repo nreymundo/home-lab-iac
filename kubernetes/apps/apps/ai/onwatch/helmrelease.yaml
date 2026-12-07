@@ -82,6 +82,12 @@ spec:
                   secretKeyRef:
                     name: onwatch-provider-credentials
                     key: OPENAI_API_KEY
+              OPENAI_RENEWAL_DAY: "21"
+              OPENROUTER_MANAGEMENT_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: onwatch-provider-credentials
+                    key: OPENROUTER_MANAGEMENT_KEY
             resources:
               requests:
                 cpu: 10m
@@ -190,4 +196,14 @@ spec:
           main:
             t3-quota:
               - path: /adapter
+                readOnly: true
+      credit-quotas:
+        enabled: true
+        type: emptyDir
+        advancedMounts:
+          main:
+            openai-usage:
+              - path: /credit-quotas
+            t3-quota:
+              - path: /credit-quotas
                 readOnly: true
