@@ -96,3 +96,20 @@ development_workstation_uvx_binary: "{{ development_workstation_user_home }}/.lo
 development_workstation_t3code_port: 3773
 development_workstation_t3code_home: "{{ development_workstation_user_home }}/.t3"
 development_workstation_t3code_binary: "{{ development_workstation_user_home }}/.local/bin/t3"
+
+development_workstation_openhands_enabled: true
+development_workstation_openhands_package: "@openhands/agent-canvas"
+development_workstation_openhands_binary: "{{ development_workstation_user_home }}/.npm-global/bin/agent-canvas"
+development_workstation_openhands_home: "{{ development_workstation_user_home }}/.openhands"
+development_workstation_openhands_projects_dir: "{{ development_workstation_user_home }}/Projects"
+development_workstation_openhands_service: openhands
+development_workstation_openhands_bind_host: "0.0.0.0"
+development_workstation_openhands_port: 8000
+development_workstation_openhands_conversation_runtime: docker
+development_workstation_openhands_conversation_image: "ghcr.io/openhands/agent-server:latest-python"
+development_workstation_openhands_max_concurrent_runs: 2
+development_workstation_openhands_secrets_file: "{{ playbook_dir }}/../secrets/openhands.sops.yml"
+development_workstation_openhands_cluster_identity_file: >-
+  {{ playbook_dir }}/../../kubernetes/clusters/production/identity/cluster-identity.sops.yaml
+development_workstation_openhands_sops_age_key_file: >-
+  {{ lookup('env', 'SOPS_AGE_KEY_FILE') | default(lookup('env', 'HOME') + '/.config/sops/age/keys.txt', true) }}

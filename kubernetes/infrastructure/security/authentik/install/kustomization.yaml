@@ -38,6 +38,7 @@ resources:
   - discord-auth-secret.sops.yaml
   - kopia-auth-secret.sops.yaml
   - llama-auth-secret.sops.yaml
+  - openhands-auth-secret.sops.yaml
   - frigate-proxy-secret.sops.yaml
   - tautulli-basic-auth-pbk-secret.sops.yaml
   - open-webui-sso-secret.sops.yaml

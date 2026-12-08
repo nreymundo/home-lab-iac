@@ -52,6 +52,22 @@ ufw_inbound_rules:
     proto: tcp
     from_ip: 192.168.10.32
     comment: T3 Code from steadfast
+  - port: "8000"
+    proto: tcp
+    from_ip: 192.168.10.51
+    comment: OpenHands from k3s-node-02
+  - port: "8000"
+    proto: tcp
+    from_ip: 192.168.10.30
+    comment: OpenHands from daring
+  - port: "8000"
+    proto: tcp
+    from_ip: 192.168.10.31
+    comment: OpenHands from valiant
+  - port: "8000"
+    proto: tcp
+    from_ip: 192.168.10.32
+    comment: OpenHands from steadfast
   - port: "22000"
     proto: tcp
     from_ip: 192.168.0.0/16

@@ -26,3 +26,6 @@
 
 - name: Install and configure T3 Code
   ansible.builtin.import_tasks: t3code.yml
+
+- name: Install and configure OpenHands Agent Canvas
+  ansible.builtin.import_tasks: openhands.yml

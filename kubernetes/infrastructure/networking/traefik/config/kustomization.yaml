@@ -16,6 +16,7 @@ resources:
   - middlewares/kopia-auth-chain.yaml
   - middlewares/llama-auth-chain.yaml
   - middlewares/camofox-auth-chain.yaml
+  - middlewares/openhands-auth-chain.yaml
   - middlewares/opencode-buffering.yaml
   - middlewares/opencode-streaming-headers.yaml
   - middlewares/opencode-chain.yaml

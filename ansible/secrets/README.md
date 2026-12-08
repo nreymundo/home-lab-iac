@@ -56,3 +56,25 @@ the cluster; increase it whenever the password is rotated so the Proxmox role
 pushes the new credential on the next playbook run. The role refuses to enable
 notifications while the file is missing, undecryptable, or still contains
 `REPLACE_ME` placeholders.
+
+## OpenHands
+
+`openhands.sops.yml` holds the backend session key and LiteLLM API key for
+OpenHands Agent Canvas on the development VM. Edit and verify it with SOPS:
+
+```bash
+sops ansible/secrets/openhands.sops.yml
+sops --decrypt ansible/secrets/openhands.sops.yml >/dev/null
+```
+
+Contents:
+
+```yaml
+openhands_local_backend_api_key: <random session key matching openhands-auth-secret.sops.yaml>
+openhands_litellm_api_key: <LiteLLM virtual API key>
+```
+
+Keep `openhands_local_backend_api_key` synchronized with `SESSION_API_KEY` in
+`kubernetes/infrastructure/security/authentik/install/openhands-auth-secret.sops.yaml`.
+The role refuses to run while the file is missing, undecryptable, or still
+contains `REPLACE_ME` placeholders.

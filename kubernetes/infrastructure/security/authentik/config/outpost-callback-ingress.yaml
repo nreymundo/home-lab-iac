@@ -20,3 +20,13 @@ spec:
                 name: ak-outpost-gatekeeper-proxy
                 port:
                   number: 9000
+    - host: "agentic.${CLUSTER_DOMAIN}"
+      http:
+        paths:
+          - path: /outpost.goauthentik.io/
+            pathType: Prefix
+            backend:
+              service:
+                name: ak-outpost-gatekeeper-proxy
+                port:
+                  number: 9000
