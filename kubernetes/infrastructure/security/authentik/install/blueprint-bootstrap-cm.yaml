@@ -2412,7 +2412,7 @@ data:
       - model: authentik_core.group
         state: present
         identifiers:
-          name: "OpenHands Users"
+          name: "openhands-users"
         attrs:
           is_superuser: false
           parent: null
@@ -2470,7 +2470,7 @@ data:
           target: !Find [authentik_core.application, [slug, "openhands"]]
           order: 0
         attrs:
-          group: !Find [authentik_core.group, [name, "OpenHands Users"]]
+          group: !Find [authentik_core.group, [name, "openhands-users"]]
 
   550-hermes.yaml: |
     version: 1
