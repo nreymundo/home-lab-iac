@@ -8,5 +8,6 @@ resources:
   - middleware-kopia.yaml
   - middleware-llama.yaml
   - middleware-camofox.yaml
+  - middleware-openhands.yaml
   - ingress.yaml
   - outpost-callback-ingress.yaml

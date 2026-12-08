@@ -1,0 +1,177 @@
+---
+- name: Configure OpenHands Agent Canvas
+  when: development_workstation_openhands_enabled | default(false) | bool
+  block:
+    - name: Verify OpenHands secrets file exists
+      ansible.builtin.stat:
+        path: "{{ development_workstation_openhands_secrets_file }}"
+      become: false
+      delegate_to: localhost
+      register: development_workstation_openhands_secrets_stat
+      run_once: true
+
+    - name: Require OpenHands secrets file
+      ansible.builtin.assert:
+        that:
+          - development_workstation_openhands_secrets_stat.stat.exists
+        fail_msg: >-
+          Missing {{ development_workstation_openhands_secrets_file }}. Fill and
+          encrypt ansible/secrets/openhands.sops.yml as documented in
+          ansible/secrets/README.md before running this playbook.
+      run_once: true
+
+    - name: Verify cluster identity file exists for OpenHands URLs
+      ansible.builtin.stat:
+        path: "{{ development_workstation_openhands_cluster_identity_file }}"
+      become: false
+      delegate_to: localhost
+      register: development_workstation_openhands_cluster_identity_stat
+      run_once: true
+
+    - name: Require cluster identity file for OpenHands URLs
+      ansible.builtin.assert:
+        that:
+          - development_workstation_openhands_cluster_identity_stat.stat.exists
+        fail_msg: >-
+          Missing {{ development_workstation_openhands_cluster_identity_file }}
+          needed to resolve CLUSTER_DOMAIN for OpenHands.
+      run_once: true
+
+    - name: Decrypt OpenHands secrets
+      ansible.builtin.command:
+        argv:
+          - sops
+          - --decrypt
+          - "{{ development_workstation_openhands_secrets_file }}"
+      become: false
+      check_mode: false
+      changed_when: false
+      delegate_to: localhost
+      environment:
+        SOPS_AGE_KEY_FILE: "{{ development_workstation_openhands_sops_age_key_file }}"
+      no_log: true
+      register: development_workstation_openhands_decrypted_secrets
+      run_once: true
+
+    - name: Decrypt cluster identity for OpenHands URLs
+      ansible.builtin.command:
+        argv:
+          - sops
+          - --decrypt
+          - "{{ development_workstation_openhands_cluster_identity_file }}"
+      become: false
+      check_mode: false
+      changed_when: false
+      delegate_to: localhost
+      environment:
+        SOPS_AGE_KEY_FILE: "{{ development_workstation_openhands_sops_age_key_file }}"
+      no_log: true
+      register: development_workstation_openhands_decrypted_cluster_identity
+      run_once: true
+
+    - name: Load OpenHands secrets and cluster domain
+      ansible.builtin.set_fact:
+        development_workstation_openhands_secrets: >-
+          {{ development_workstation_openhands_decrypted_secrets.stdout | from_yaml }}
+        development_workstation_openhands_cluster_domain: >-
+          {{ (development_workstation_openhands_decrypted_cluster_identity.stdout | from_yaml).data.CLUSTER_DOMAIN }}
+      no_log: true
+
+    - name: Validate OpenHands secrets and cluster domain
+      ansible.builtin.assert:
+        that:
+          - development_workstation_openhands_secrets.openhands_local_backend_api_key | default('') | trim | length > 0
+          - development_workstation_openhands_secrets.openhands_litellm_api_key | default('') | trim | length > 0
+          - not (development_workstation_openhands_secrets.openhands_local_backend_api_key is search('REPLACE_ME'))
+          - not (development_workstation_openhands_secrets.openhands_litellm_api_key is search('REPLACE_ME'))
+          - development_workstation_openhands_cluster_domain | default('') | trim | length > 0
+        fail_msg: >-
+          ansible/secrets/openhands.sops.yml is missing values or still contains
+          REPLACE_ME placeholders; update and encrypt it before running this playbook.
+      no_log: true
+      run_once: true
+
+    - name: Install OpenHands Agent Canvas for the development user
+      ansible.builtin.command:
+        argv:
+          - npm
+          - install
+          - --global
+          - "{{ development_workstation_openhands_package }}"
+        creates: "{{ development_workstation_openhands_binary }}"
+      become: true
+      become_user: "{{ development_workstation_user }}"
+
+    - name: Ensure OpenHands configuration directory exists
+      ansible.builtin.file:
+        path: "{{ development_workstation_openhands_home }}"
+        state: directory
+        owner: "{{ development_workstation_user }}"
+        group: "{{ development_workstation_user_group }}"
+        mode: "0700"
+
+    - name: Ensure OpenHands user systemd directory exists
+      ansible.builtin.file:
+        path: "{{ development_workstation_user_home }}/.config/systemd/user"
+        state: directory
+        owner: "{{ development_workstation_user }}"
+        group: "{{ development_workstation_user_group }}"
+        mode: "0755"
+
+    - name: Configure OpenHands service environment
+      ansible.builtin.copy:
+        content: |
+          OH_BIND_HOST={{ development_workstation_openhands_bind_host }}
+          OH_ALLOWED_HOSTS=agentic.{{ development_workstation_openhands_cluster_domain }}
+          LOCAL_BACKEND_API_KEY={{ development_workstation_openhands_secrets.openhands_local_backend_api_key }}
+          OH_CONVERSATION_RUNTIME={{ development_workstation_openhands_conversation_runtime }}
+          OH_CONVERSATION_IMAGE={{ development_workstation_openhands_conversation_image }}
+          OH_MAX_CONCURRENT_RUNS={{ development_workstation_openhands_max_concurrent_runs }}
+          PROJECTS_PATH={{ development_workstation_openhands_projects_dir }}
+          LLM_BASE_URL=https://litellm.lan.{{ development_workstation_openhands_cluster_domain }}
+          LLM_API_KEY={{ development_workstation_openhands_secrets.openhands_litellm_api_key }}
+        dest: "{{ development_workstation_openhands_home }}/service.env"
+        owner: "{{ development_workstation_user }}"
+        group: "{{ development_workstation_user_group }}"
+        mode: "0600"
+      diff: false
+      no_log: true
+      notify: Restart openhands
+
+    - name: Install OpenHands user systemd unit
+      ansible.builtin.copy:
+        content: |
+          [Unit]
+          Description=OpenHands Agent Canvas
+          After=network.target
+
+          [Service]
+          Type=simple
+          WorkingDirectory={{ development_workstation_openhands_projects_dir }}
+          EnvironmentFile={{ development_workstation_openhands_home }}/service.env
+          Environment=PATH={{ development_workstation_user_home }}/.npm-global/bin:{{ development_workstation_user_home }}/.local/bin:/usr/local/bin:/usr/bin:/bin
+          ExecStart={{ development_workstation_openhands_binary }} --public --port {{ development_workstation_openhands_port }}
+          Restart=on-failure
+          RestartSec=5
+
+          [Install]
+          WantedBy=default.target
+        dest: "{{ development_workstation_user_home }}/.config/systemd/user/{{ development_workstation_openhands_service }}.service"
+        owner: "{{ development_workstation_user }}"
+        group: "{{ development_workstation_user_group }}"
+        mode: "0644"
+      notify: Restart openhands
+
+    - name: Enable and start OpenHands user service for the development user
+      ansible.builtin.systemd_service:
+        name: "{{ development_workstation_openhands_service }}"
+        scope: user
+        state: started
+        enabled: true
+        daemon_reload: true
+      environment:
+        XDG_RUNTIME_DIR: "/run/user/{{ development_workstation_user_uid }}"
+        DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ development_workstation_user_uid }}/bus"
+      become: true
+      become_user: "{{ development_workstation_user }}"
+      when: not ansible_check_mode

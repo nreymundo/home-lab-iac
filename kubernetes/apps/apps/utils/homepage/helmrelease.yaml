@@ -189,6 +189,10 @@ spec:
                 icon: kopia.png
                 description: "Backup software"
                 href: https://kopia.lan.${CLUSTER_DOMAIN}
+            - OpenHands:
+                icon: https://raw.githubusercontent.com/homarr-labs/dashboard-icons/main/svg/openhands.svg
+                description: "Containerized coding agents on the dev VM"
+                href: https://agentic.${CLUSTER_DOMAIN}
             - Plex:
                 icon: plex.png
                 description: "Media server"
