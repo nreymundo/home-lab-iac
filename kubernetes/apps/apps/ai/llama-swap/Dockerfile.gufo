@@ -1,4 +1,4 @@
-FROM ghcr.io/gufo-org/toolboxes/gufo-runtime:0.40.0@sha256:5879bce86eafb25d8fcd2e60098461487b44084f5d31fd932ebf772038e7afec
+FROM ghcr.io/gufo-org/toolboxes/gufo-runtime:0.41.0@sha256:d7dd91fb093320dd655deaf8bf8a6c58ae38e383aaf5272c774ccf6a6a0a15c3
 
 # CRI uses the passwd primary GID; image group membership supplies render access.
 USER 0
