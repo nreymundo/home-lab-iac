@@ -29,7 +29,7 @@ spec:
               # renovate: datasource=docker depName=kasmweb/discord registryUrl=https://docker.io digest=true
               repository: kasmweb/discord
               tag: 1.19.0-rolling-weekly
-              digest: sha256:f4ec0c3aeb7d7efb262bc3bfba583229e4e32c2927f1cf6eaff39c2822abe1f5
+              digest: sha256:abbfa8eae4482e5a981c86ca8930d4d1aa5753c91addc3252fc02777e9068d05
             env:
               TZ: Europe/Berlin
               KASM_SVC_SMARTCARD: "0"
