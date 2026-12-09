@@ -144,7 +144,7 @@ spec:
             image:
               # renovate: datasource=docker depName=headroomlabs-ai/headroom registryUrl=https://ghcr.io
               repository: ghcr.io/headroomlabs-ai/headroom
-              tag: 0.45.0
+              tag: 0.46.0
             args:
               - --host
               - 127.0.0.1
