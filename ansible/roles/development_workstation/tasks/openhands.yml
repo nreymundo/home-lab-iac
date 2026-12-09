@@ -150,7 +150,7 @@
           WorkingDirectory={{ development_workstation_openhands_projects_dir }}
           EnvironmentFile={{ development_workstation_openhands_home }}/service.env
           Environment=PATH={{ development_workstation_user_home }}/.npm-global/bin:{{ development_workstation_user_home }}/.local/bin:/usr/local/bin:/usr/bin:/bin
-          ExecStart={{ development_workstation_openhands_binary }} --public --port {{ development_workstation_openhands_port }}
+          ExecStart={{ development_workstation_openhands_binary }} --allow-lan-session-key --port {{ development_workstation_openhands_port }}
           Restart=on-failure
           RestartSec=5
 

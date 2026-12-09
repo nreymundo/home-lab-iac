@@ -2461,7 +2461,7 @@ data:
           slug: "openhands"
         attrs:
           name: "OpenHands"
-          icon: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/main/svg/openhands.svg"
+          icon: "https://raw.githubusercontent.com/selfhst/icons/main/svg/openhands.svg"
           provider: !KeyOf openhands-provider
           group: "Local Services"
 
