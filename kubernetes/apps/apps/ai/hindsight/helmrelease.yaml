@@ -17,7 +17,7 @@ spec:
             image:
               # renovate: datasource=docker depName=vectorize-io/hindsight-api registryUrl=https://ghcr.io
               repository: ghcr.io/vectorize-io/hindsight-api
-              tag: 1.3.1-slim
+              tag: 1.3.2-slim
             env:
               TZ: Europe/Berlin
               HINDSIGHT_ENABLE_API: "true"
@@ -119,7 +119,7 @@ spec:
             image:
               # renovate: datasource=docker depName=vectorize-io/hindsight-api registryUrl=https://ghcr.io
               repository: ghcr.io/vectorize-io/hindsight-api
-              tag: 1.3.1-slim
+              tag: 1.3.2-slim
             command:
               - hindsight-worker
             env:
@@ -229,7 +229,7 @@ spec:
             image:
               # renovate: datasource=docker depName=vectorize-io/hindsight-control-plane registryUrl=https://ghcr.io
               repository: ghcr.io/vectorize-io/hindsight-control-plane
-              tag: 1.3.1
+              tag: 1.3.2
             env:
               TZ: Europe/Berlin
               HINDSIGHT_ENABLE_API: "false"
