@@ -1,6 +1,9 @@
 # yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
 ---
 name: CI
+run-name: >-
+  ${{ inputs.pr_number && format('PR #{0} validation from {1}', inputs.pr_number, inputs.base_sha)
+      || github.event.pull_request.title || github.event.head_commit.message || 'CI' }}
 
 "on":
   pull_request:
@@ -8,9 +11,14 @@ name: CI
     branches:
       - master
   workflow_dispatch:
+    inputs:
+      pr_number:
+        type: string
+      base_sha:
+        type: string
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || inputs.pr_number || github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -36,7 +44,7 @@ jobs:
 
       - name: Check comment ratchet
         env:
-          COMMENT_LINT_BASE: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}
+          COMMENT_LINT_BASE: ${{ github.event.pull_request.base.sha || inputs.base_sha || github.event.before || github.sha }}
         run: |
           if [[ "$COMMENT_LINT_BASE" == "0000000000000000000000000000000000000000" ]]; then
             export COMMENT_LINT_BASE=HEAD
@@ -64,12 +72,12 @@ jobs:
         id: filter
         env:
           EVENT_NAME: ${{ github.event_name }}
-          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha || inputs.base_sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           PUSH_BEFORE_SHA: ${{ github.event.before }}
           GITHUB_SHA: ${{ github.sha }}
         run: |
-          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+          if [[ "$EVENT_NAME" == "workflow_dispatch" && -z "$PR_BASE_SHA" ]]; then
             {
               echo "checkov=true"
               echo "kubeconform=true"
@@ -82,7 +90,8 @@ jobs:
             exit 0
           fi
 
-          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+          if [[ "$EVENT_NAME" == "pull_request" || "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            [[ "$PR_BASE_SHA" =~ ^[a-f0-9]{40}$ ]] || exit 1
             base_sha="$PR_BASE_SHA"
             head_sha="$PR_HEAD_SHA"
           else
@@ -330,17 +339,18 @@ jobs:
       - name: Check shfmt formatting for changed standalone scripts
         env:
           EVENT_NAME: ${{ github.event_name }}
-          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha || inputs.base_sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           PUSH_BEFORE_SHA: ${{ github.event.before }}
           GITHUB_SHA: ${{ github.sha }}
         run: |
-          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+          if [[ "$EVENT_NAME" == "workflow_dispatch" && -z "$PR_BASE_SHA" ]]; then
             echo "workflow_dispatch has no event diff; skipping shfmt diff check"
             exit 0
           fi
 
-          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+          if [[ "$EVENT_NAME" == "pull_request" || "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            [[ "$PR_BASE_SHA" =~ ^[a-f0-9]{40}$ ]] || exit 1
             base_sha="$PR_BASE_SHA"
             head_sha="$PR_HEAD_SHA"
           else
