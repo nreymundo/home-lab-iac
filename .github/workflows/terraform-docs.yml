@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
 ---
 name: terraform-docs
 
@@ -48,12 +49,16 @@ jobs:
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.docs.outputs.num_changed != '' && steps.docs.outputs.num_changed != '0'
         env:
           GH_TOKEN: ${{ github.token }}
+          PR_REF: ${{ github.event.pull_request.head.ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
         shell: bash
         run: |
           set -euo pipefail
 
-          gh workflow run commit-message-policy.yml --ref "${{ github.event.pull_request.head.ref }}"
-          gh workflow run terraform-docs.yml --ref "${{ github.event.pull_request.head.ref }}"
+          gh workflow run ci.yml --ref "$PR_REF" -f pr_number="$PR_NUMBER" -f base_sha="$PR_BASE_SHA"
+          gh workflow run commit-message-policy.yml --ref "$PR_REF" -f pr_number="$PR_NUMBER" -f base_sha="$PR_BASE_SHA"
+          gh workflow run terraform-docs.yml --ref "$PR_REF"
 
       - name: Create Terraform docs pull request
         id: docs-pr
@@ -71,9 +76,12 @@ jobs:
         if: github.event_name == 'push' && steps.docs-pr.outputs.pull-request-number != ''
         env:
           GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.docs-pr.outputs.pull-request-number }}
         shell: bash
         run: |
           set -euo pipefail
 
-          gh workflow run commit-message-policy.yml --ref automation/terraform-docs
+          base_sha=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq .base.sha)
+          gh workflow run ci.yml --ref automation/terraform-docs -f pr_number="$PR_NUMBER" -f base_sha="$base_sha"
+          gh workflow run commit-message-policy.yml --ref automation/terraform-docs -f pr_number="$PR_NUMBER" -f base_sha="$base_sha"
           gh workflow run terraform-docs.yml --ref automation/terraform-docs
