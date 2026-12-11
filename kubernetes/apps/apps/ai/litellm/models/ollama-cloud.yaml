@@ -103,6 +103,21 @@ model_list:
         cache_read_input_token_cost: 0.000000003
         output_cost_per_token: 0.0000006
 
+  - model_name: ollama/ergo
+    litellm_params:
+      model: openai/ergo
+      litellm_credential_name: ollama-cloud
+      input_cost_per_token: 0.0000011
+      cache_read_input_token_cost: 0.000000033
+      output_cost_per_token: 0.0000033
+    model_info:
+      mode: chat
+      max_input_tokens: 1048576
+      supports_function_calling: true
+      supports_vision: false
+      supports_reasoning: true
+      supports_response_schema: false
+
   - model_name: ollama/gemma4:31b
     litellm_params:
       model: openai/gemma4:31b
@@ -155,6 +170,21 @@ model_list:
       input_cost_per_token: 0.00000015
       cache_read_input_token_cost: 0.00000003
       output_cost_per_token: 0.0000005
+    model_info:
+      mode: chat
+      max_input_tokens: 1048576
+      supports_function_calling: true
+      supports_vision: true
+      supports_reasoning: true
+      supports_response_schema: false
+
+  - model_name: ollama/glm-5.4
+    litellm_params:
+      model: openai/glm-5.4
+      litellm_credential_name: ollama-cloud
+      input_cost_per_token: 0.0000014
+      cache_read_input_token_cost: 0.00000026
+      output_cost_per_token: 0.0000044
     model_info:
       mode: chat
       max_input_tokens: 1048576
