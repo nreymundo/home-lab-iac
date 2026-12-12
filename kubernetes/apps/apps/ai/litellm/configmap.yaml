@@ -170,7 +170,7 @@ data:
       redis_port: 6379
       model_group_alias:
         cloud/coder: zai-coding/glm-5.4
-        cloud/coder-fallback: chatgpt/gpt-6.1-sol
+        cloud/coder-fallback: chatgpt/gpt-6.2-sol
         cloud/deep: chatgpt/gpt-6.1-sol
         cloud/deep-fallback: zai-coding/glm-5.4
         cloud/decision: ollama/clef:27b
@@ -231,7 +231,13 @@ data:
         - cloud/codex-sol-high:
             - model: cloud/deep-fallback
               reasoning_effort: high
+        - cloud/codex-astra-low:
+            - model: cloud/fast-fallback
+              reasoning_effort: low
         - cloud/codex-astra-medium:
+            - model: cloud/deep-fallback
+              reasoning_effort: high
+        - cloud/codex-astra-high:
             - model: cloud/deep-fallback
               reasoning_effort: high
         - cloud/fast:

@@ -4,8 +4,27 @@ from typing import Literal
 from litellm.integrations.custom_logger import CustomLogger
 from litellm.proxy.proxy_server import DualCache, UserAPIKeyAuth
 
-AUTO_ROUTES = {"cloud/codex-auto", "cloud/glm-auto"}
+AUTO_ROUTES = {"cloud/codex-auto", "cloud/glm-auto", "cloud/ollama-auto"}
 AUTO_EFFORT_MARKER = "_auto_router_manages_effort"
+
+
+def _has_response_state(data):
+    if data.get("previous_response_id") or data.get("conversation"):
+        return True
+    items = data.get("input")
+    if not isinstance(items, list):
+        return False
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        if item.get("encrypted_content") or item.get("type") == "item_reference":
+            return True
+        content = item.get("content")
+        if isinstance(content, list) and any(
+            isinstance(part, dict) and part.get("encrypted_content") for part in content
+        ):
+            return True
+    return False
 
 
 def remove_client_effort(data):
@@ -42,16 +61,21 @@ class CacheBypassHandler(CustomLogger):
             "audio_transcription",
         ],
     ):
-        managed_effort = data.get("model") in AUTO_ROUTES
+        model = data.get("model")
         for name in ("metadata", "litellm_metadata"):
             if isinstance(data.get(name), dict):
                 data[name].pop(AUTO_EFFORT_MARKER, None)
-        if managed_effort:
+        if model in AUTO_ROUTES:
             remove_client_effort(data)
             name = "litellm_metadata" if call_type in ("responses", "aresponses") else "metadata"
             if not isinstance(data.get(name), dict):
                 data[name] = {}
             data[name][AUTO_EFFORT_MARKER] = True
+            if model == "cloud/ollama-auto" or (
+                model == "cloud/codex-auto"
+                and any(_has_response_state(body) for body in (data, data.get("extra_body")) if isinstance(body, dict))
+            ):
+                data["disable_fallbacks"] = True
 
         metadata = getattr(user_api_key_dict, "metadata", {}) or {}
 
@@ -76,7 +100,6 @@ class CacheBypassHandler(CustomLogger):
                     data.pop(param, None)
 
         drop_request_params_by_model = metadata.get("drop_request_params_by_model")
-        model = data.get("model")
         if isinstance(drop_request_params_by_model, dict) and isinstance(model, str):
             model_drop_params = drop_request_params_by_model.get(model)
             if isinstance(model_drop_params, list):
