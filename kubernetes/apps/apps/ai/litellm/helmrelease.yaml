@@ -186,6 +186,12 @@ spec:
               HEADROOM_BEACON: "off"
               HEADROOM_SKIP_UPSTREAM_CHECK: "1"
               HEADROOM_COMPRESS_USER_MESSAGES: "0"
+              HEADROOM_MODEL_LIMITS: >-
+                {"openai":{"context_limits":{
+                  "cloud/glm-tools":1000000,
+                  "cloud/ollama-tools":1048576,
+                  "cloud/codex-tools":872000
+                }}}
               HEADROOM_COMPRESSION_TIMEOUT_SECONDS: "8"
               HEADROOM_TARGET_RATIO: "0.40"
               HEADROOM_WORKERS: "1"
