@@ -325,6 +325,27 @@ spec:
               - path: /etc/litellm/config.yaml
                 subPath: config.yaml
                 readOnly: true
+              - path: /etc/litellm/auto-routers.yaml
+                subPath: auto-routers.yaml
+                readOnly: true
+              - path: /etc/litellm/comfyimage.yaml
+                subPath: comfyimage.yaml
+                readOnly: true
+              - path: /etc/litellm/venice.yaml
+                subPath: venice.yaml
+                readOnly: true
+              - path: /etc/litellm/llama-swap.yaml
+                subPath: llama-swap.yaml
+                readOnly: true
+              - path: /etc/litellm/openai.yaml
+                subPath: openai.yaml
+                readOnly: true
+              - path: /etc/litellm/openrouter.yaml
+                subPath: openrouter.yaml
+                readOnly: true
+              - path: /etc/litellm/zai-coding.yaml
+                subPath: zai-coding.yaml
+                readOnly: true
               - path: /etc/litellm/chatgpt.yaml
                 subPath: chatgpt.yaml
                 readOnly: true

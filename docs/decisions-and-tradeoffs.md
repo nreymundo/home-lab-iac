@@ -65,6 +65,13 @@ Subscription model entries use estimated API-equivalent prices so proxy usage
 can be compared across providers. These shadow prices are not charges from the
 subscription provider.
 
+[ComfyUI](../kubernetes/apps/apps/ai/litellm/models/comfyimage.yaml) uses the
+generic OpenAI-compatible image API to avoid GPT Image-specific parameters.
+[Venice](../kubernetes/apps/apps/ai/litellm/models/venice.yaml) uses low
+moderation for unblurred output. Only named Venice models have configured
+rates; check provider pricing for wildcard requests. Revisit these settings
+when either provider changes its image API or pricing.
+
 ## Hindsight workload limits
 
 The [Hindsight HelmRelease](../kubernetes/apps/apps/ai/hindsight/helmrelease.yaml)
@@ -235,4 +242,3 @@ The upstream application stores these settings in its own database. Until
    API base to `http://litellm-main.ai.svc.cluster.local:4000/v1`, select an existing
    routed model, and use a dedicated virtual key kept in encrypted MailFlow
    settings. Run the built-in connection test.
-

@@ -1,0 +1,13 @@
+model_list:
+  - model_name: comfyimage/qwen-image-2.1-turbo
+    model_info:
+      mode: image_generation
+    litellm_params:
+      model: hosted_vllm/qwen-image-2.1-turbo
+      custom_llm_provider: hosted_vllm
+      api_base: http://comfyui.ai.svc.cluster.local:8188/v1
+      api_key: unused
+      input_cost_per_token: 0.0
+      output_cost_per_token: 0.0
+      timeout: 900
+      response_format: b64_json
