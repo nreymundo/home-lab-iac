@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
@@ -9,25 +10,55 @@ spec:
       chart: app-template
   values:
     fullnameOverride: sabnzbd
+    defaultPodOptions:
+      dnsPolicy: None
+      dnsConfig:
+        nameservers: [127.0.0.1]
     controllers:
       main:
         annotations:
           reloader.stakater.com/auto: "true"
         strategy: Recreate
+        initContainers:
+          gluetun:
+            restartPolicy: Always
+            image:
+              # renovate: datasource=docker depName=qmcgaw/gluetun registryUrl=https://docker.io
+              repository: qmcgaw/gluetun
+              tag: v3.41.3
+            env:
+              VPN_SERVICE_PROVIDER: custom
+              VPN_TYPE: wireguard
+              FIREWALL: "on"
+              FIREWALL_INPUT_PORTS: "8080,8090,8118,9118,58946"
+              FIREWALL_OUTBOUND_SUBNETS: 10.42.0.0/16
+            securityContext:
+              capabilities:
+                add: [NET_ADMIN]
+            probes:
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command: ["/gluetun-entrypoint", "healthcheck"]
+                  periodSeconds: 5
+                  timeoutSeconds: 4
+                  failureThreshold: 48
+            resources:
+              requests:
+                cpu: 50m
+                memory: 128Mi
+              limits:
+                memory: 512Mi
         containers:
           main:
             image:
-              # renovate: datasource=docker depName=binhex/arch-sabnzbdvpn registryUrl=https://docker.io
-              repository: binhex/arch-sabnzbdvpn
+              # renovate: datasource=docker depName=binhex/arch-sabnzbd registryUrl=https://docker.io
+              repository: binhex/arch-sabnzbd
               tag: 5.1.3-1-01
             env:
               TZ: Europe/Berlin
-              VPN_ENABLED: "yes"
-              VPN_PROV: custom
-              VPN_CLIENT: wireguard
-              LAN_NETWORK: 10.42.0.0/16
-              ENABLE_PRIVOXY: "yes"
-              ENABLE_SOCKS: "yes"
               PUID: "99"
               PGID: "100"
               UMASK: "0000"
@@ -36,26 +67,40 @@ spec:
                 containerPort: 8080
               - name: api
                 containerPort: 8090
-              - name: privoxy
-                containerPort: 8118
-              - name: socks
-                containerPort: 9118
               - name: sabnzbd-tcp
                 containerPort: 58946
               - name: sabnzbd-udp
                 containerPort: 58946
                 protocol: UDP
-            securityContext:
-              privileged: true
-              capabilities:
-                add:
-                  - NET_ADMIN
             resources:
               requests:
                 cpu: 100m
                 memory: 1536Mi
               limits:
                 memory: 4Gi
+          proxy:
+            image:
+              # renovate: datasource=docker depName=gogost/gost registryUrl=https://docker.io
+              repository: gogost/gost
+              tag: 3.3.3
+            args: ["-L=http://:8118", "-L=socks5://:9118"]
+            ports:
+              - name: privoxy
+                containerPort: 8118
+              - name: socks
+                containerPort: 9118
+            securityContext:
+              runAsNonRoot: true
+              runAsUser: 65534
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop: [ALL]
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 256Mi
     service:
       main:
         controller: main
@@ -92,26 +137,34 @@ spec:
         volumeSpec:
           persistentVolumeClaim:
             claimName: sabnzbd
-        globalMounts:
-          - path: /config
+        advancedMounts:
+          main:
+            main:
+              - path: /config
       media:
         type: nfs
         server: ${UNRAID_IP}
         path: /mnt/user/media
-        globalMounts:
-          - path: /data
+        advancedMounts:
+          main:
+            main:
+              - path: /data
       wireguard:
         enabled: true
         type: secret
         name: sabnzbd-wireguard
-        globalMounts:
-          - path: /config/wireguard/wg0.conf
-            subPath: wg0.conf
-            readOnly: true
+        advancedMounts:
+          main:
+            gluetun:
+              - path: /gluetun/wireguard/wg0.conf
+                subPath: wg0.conf
+                readOnly: true
       tun:
         enabled: true
         type: hostPath
         hostPath: /dev/net/tun
         hostPathType: CharDevice
-        globalMounts:
-          - path: /dev/net/tun
+        advancedMounts:
+          main:
+            gluetun:
+              - path: /dev/net/tun
