@@ -1,0 +1,38 @@
+model_list:
+  - model_name: venice/lustify-v8
+    model_info:
+      mode: image_generation
+    litellm_params:
+      model: hosted_vllm/lustify-v8
+      custom_llm_provider: hosted_vllm
+      litellm_credential_name: venice
+      output_cost_per_image: 0.01
+      response_format: b64_json
+      timeout: 900
+      extra_body:
+        moderation: low
+
+  - model_name: venice/z-image-turbo
+    model_info:
+      mode: image_generation
+    litellm_params:
+      model: hosted_vllm/z-image-turbo
+      custom_llm_provider: hosted_vllm
+      litellm_credential_name: venice
+      output_cost_per_image: 0.01
+      response_format: b64_json
+      timeout: 900
+      extra_body:
+        moderation: low
+
+  - model_name: venice/*
+    model_info:
+      mode: image_generation
+    litellm_params:
+      model: hosted_vllm/*
+      custom_llm_provider: hosted_vllm
+      litellm_credential_name: venice
+      response_format: b64_json
+      timeout: 900
+      extra_body:
+        moderation: low

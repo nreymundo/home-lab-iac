@@ -11,6 +11,13 @@ configMapGenerator:
     namespace: ai
     behavior: merge
     files:
+      - models/auto-routers.yaml
+      - models/comfyimage.yaml
+      - models/venice.yaml
+      - models/llama-swap.yaml
+      - models/openai.yaml
+      - models/openrouter.yaml
+      - models/zai-coding.yaml
       - models/chatgpt.yaml
       - models/ollama-cloud.yaml
       - scripts/cache_bypass.py

@@ -1,0 +1,18 @@
+model_list:
+  - model_name: openai/gpt-realtime-2.1-mini
+    model_info:
+      mode: realtime
+    litellm_params:
+      model: openai/gpt-realtime-2.1-mini
+      custom_llm_provider: openai
+      litellm_credential_name: openai
+      max_budget: 95.0
+      budget_duration: 30d
+
+  - model_name: openai/*
+    litellm_params:
+      model: openai/*
+      custom_llm_provider: openai
+      litellm_credential_name: openai
+      max_budget: 95.0
+      budget_duration: 30d

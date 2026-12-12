@@ -1,0 +1,86 @@
+model_list:
+  - model_name: cloud/codex-auto
+    model_info:
+      mode: responses
+      max_input_tokens: 872000
+      max_output_tokens: 128000
+    litellm_params:
+      model: auto_router/complexity_router
+      complexity_router_default_model: cloud/codex-astra-medium
+      complexity_router_config:
+        tiers:
+          SIMPLE:
+            model_name: cloud/codex-luna-medium
+            litellm_params:
+              reasoning_effort: medium
+          MEDIUM:
+            model_name: cloud/codex-sol-low
+            litellm_params:
+              reasoning_effort: low
+          COMPLEX:
+            model_name: cloud/codex-sol-high
+            litellm_params:
+              reasoning_effort: high
+          REASONING:
+            model_name: cloud/codex-astra-medium
+            litellm_params:
+              reasoning_effort: medium
+        classifier_type: oss_classifier
+        opensource_classifier_config:
+          deployment_name: ollama/clef:27b
+          model: clef:27b
+          timeout_ms: 2000
+        classifier_fallback: default_model
+        classification_mode: user_turn
+        session_affinity: false
+        deployment_affinity: true
+        classifier_context_window_size: 3
+        classifier_context_budget_chars: 2400
+        classifier_context_per_turn_chars: 800
+        classifier_context_include_assistant_turns: true
+        enable_context_window_escalation: true
+        modality_routing: true
+        return_raw_model_name: true
+
+  - model_name: cloud/glm-auto
+    model_info:
+      mode: chat
+      max_input_tokens: 1000000
+      max_output_tokens: 128000
+    litellm_params:
+      model: auto_router/complexity_router
+      complexity_router_default_model: cloud/glm-high
+      complexity_router_config:
+        tiers:
+          SIMPLE:
+            model_name: cloud/glm-flash-low
+            litellm_params:
+              reasoning_effort: low
+          MEDIUM:
+            model_name: cloud/glm-flash-high
+            litellm_params:
+              reasoning_effort: high
+          COMPLEX:
+            model_name: cloud/glm-high
+            litellm_params:
+              reasoning_effort: high
+          REASONING:
+            model_name: cloud/glm-max
+            litellm_params:
+              reasoning_effort: max
+        classifier_type: oss_classifier
+        opensource_classifier_config:
+          deployment_name: ollama/clef:27b
+          model: clef:27b
+          timeout_ms: 2000
+        classifier_fallback: default_model
+        classification_mode: user_turn
+        session_affinity: false
+        deployment_affinity: true
+        classifier_context_window_size: 3
+        classifier_context_budget_chars: 2400
+        classifier_context_per_turn_chars: 800
+        classifier_context_include_assistant_turns: true
+        enable_context_window_escalation: true
+        modality_routing: true
+        return_raw_model_name: true
