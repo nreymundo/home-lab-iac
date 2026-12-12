@@ -25,7 +25,7 @@ spec:
             image:
               # renovate: datasource=docker depName=library/python registryUrl=https://docker.io
               repository: docker.io/library/python
-              tag: 3.13-slim-bookworm
+              tag: 3.15-slim-bookworm
             command: ["/bin/sh", "-ec"]
             args:
               - |
