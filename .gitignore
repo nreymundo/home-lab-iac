@@ -59,6 +59,7 @@ kubernetes/clusters/homelab/secrets/bitwarden-cloudflare-secrets.yaml
 .sops.yaml.bak
 
 .coverage
+.coverage.*
 .tox/
 .pytest_cache/
 .mypy_cache/
