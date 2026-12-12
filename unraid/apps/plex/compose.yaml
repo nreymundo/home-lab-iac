@@ -20,16 +20,41 @@ services:
       TZ: Europe/Berlin
       LIBVA_DRIVER_NAME: iHD
       VERSION: docker
+      EAE_ROOT: /run/plex-eae
+    configs:
+      - source: plex-eae
+        target: /custom-services.d/plex-eae
     devices:
       - /dev/dri:/dev/dri
     volumes:
       - /mnt/apps/appdata/plex:/config
       - /mnt/user/media:/mnt/smb/unraid/media
-      - /mnt/apps/appdata/plex-transcode:/transcode
+    tmpfs:
+      - /transcode:size=8g,uid=99,gid=100
     labels:
       net.unraid.docker.managed: composeman
       net.unraid.docker.icon: https://raw.githubusercontent.com/linuxserver/docker-templates/master/linuxserver.io/img/plex-logo.png
       net.unraid.docker.webui: "http://[IP]:[PORT:32400]/web/"
+configs:
+  plex-eae:
+    content: |
+      #!/usr/bin/with-contenv bash
+      set -eu
+      codecs="$$PLEX_MEDIA_SERVER_APPLICATION_SUPPORT_DIR/Plex Media Server/Codecs"
+      encoder=
+      for bin in "$$codecs"/EasyAudioEncoder-*/EasyAudioEncoder/EasyAudioEncoder; do
+        if [[ -x "$$bin" && "$$bin" -nt "$$encoder" ]]; then
+          encoder=$$bin
+        fi
+      done
+      if [[ -z "$$encoder" ]]; then
+        echo "Waiting for Plex to download EasyAudioEncoder" >&2
+        sleep 60
+        exit 1
+      fi
+      install -d -m 0700 -o abc -g abc "$$EAE_ROOT"
+      cd "$$EAE_ROOT"
+      exec s6-setuidgid abc "$$encoder"
 networks:
   lan:
     external: true
