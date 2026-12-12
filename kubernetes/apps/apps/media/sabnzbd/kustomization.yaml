@@ -6,6 +6,7 @@ components:
   - ../../../../components/ingress/traefik-base
 resources:
   - helmrelease.yaml
+  - networkpolicy.yaml
   - ingressroutetcp-privoxy.yaml
   - ingressroutetcp-socks.yaml
   - middlewaretcp-privoxy-lan-allowlist.yaml

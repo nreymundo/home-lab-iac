@@ -247,6 +247,15 @@
       "allowedVersions": "/^v\\d+\\.\\d+\\.\\d+$/",
       "automerge": false,
       "platformAutomerge": false
+    },
+    {
+      "description": "Review VPN and proxy updates independently before rollout",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["qmcgaw/gluetun", "gogost/gost"],
+      "minimumReleaseAge": "5 days",
+      "groupName": null,
+      "automerge": false,
+      "platformAutomerge": false
     }
   ],
 
