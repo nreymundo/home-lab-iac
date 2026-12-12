@@ -14,22 +14,22 @@ model_list:
             litellm_params:
               reasoning_effort: medium
           MEDIUM:
-            model_name: cloud/codex-sol-low
+            model_name: cloud/codex-astra-low
             litellm_params:
               reasoning_effort: low
           COMPLEX:
-            model_name: cloud/codex-sol-high
-            litellm_params:
-              reasoning_effort: high
-          REASONING:
             model_name: cloud/codex-astra-medium
             litellm_params:
               reasoning_effort: medium
+          REASONING:
+            model_name: cloud/codex-astra-high
+            litellm_params:
+              reasoning_effort: high
         classifier_type: oss_classifier
         opensource_classifier_config:
           deployment_name: ollama/clef:27b
           model: clef:27b
-          timeout_ms: 2000
+          timeout_ms: 10000
         classifier_fallback: default_model
         classification_mode: user_turn
         session_affinity: false
@@ -72,7 +72,40 @@ model_list:
         opensource_classifier_config:
           deployment_name: ollama/clef:27b
           model: clef:27b
-          timeout_ms: 2000
+          timeout_ms: 10000
+        classifier_fallback: default_model
+        classification_mode: user_turn
+        session_affinity: false
+        deployment_affinity: true
+        classifier_context_window_size: 3
+        classifier_context_budget_chars: 2400
+        classifier_context_per_turn_chars: 800
+        classifier_context_include_assistant_turns: true
+        enable_context_window_escalation: true
+        modality_routing: true
+        return_raw_model_name: true
+
+  - model_name: cloud/ollama-auto
+    model_info:
+      mode: chat
+      max_input_tokens: 1048576
+      supports_function_calling: true
+      supports_vision: true
+      supports_response_schema: false
+    litellm_params:
+      model: auto_router/complexity_router
+      complexity_router_default_model: ollama/deepseek-v4.1-flash
+      complexity_router_config:
+        tiers:
+          SIMPLE: ollama/glm-5.3-flash
+          MEDIUM: ollama/deepseek-v4.1-flash
+          COMPLEX: ollama/glm-5.4
+          REASONING: ollama/kimi-k3.1-pro
+        classifier_type: oss_classifier
+        opensource_classifier_config:
+          deployment_name: ollama/clef:27b
+          model: clef:27b
+          timeout_ms: 10000
         classifier_fallback: default_model
         classification_mode: user_turn
         session_affinity: false

@@ -2,6 +2,11 @@ model_list:
   - model_name: cloud/glm-flash-low
     model_info:
       mode: chat
+      max_input_tokens: 1048576
+      max_output_tokens: 128000
+      supports_reasoning: true
+      supports_function_calling: true
+      supports_tool_choice: true
       reasoning_options:
         - type: effort
           values:
@@ -30,6 +35,11 @@ model_list:
   - model_name: cloud/glm-flash-high
     model_info:
       mode: chat
+      max_input_tokens: 1048576
+      max_output_tokens: 128000
+      supports_reasoning: true
+      supports_function_calling: true
+      supports_tool_choice: true
       reasoning_options:
         - type: effort
           values:
@@ -60,6 +70,9 @@ model_list:
       mode: chat
       max_input_tokens: 1000000
       max_output_tokens: 128000
+      supports_reasoning: true
+      supports_function_calling: true
+      supports_tool_choice: true
       input_modalities:
         - text
         - image
@@ -90,6 +103,9 @@ model_list:
       mode: chat
       max_input_tokens: 1000000
       max_output_tokens: 128000
+      supports_reasoning: true
+      supports_function_calling: true
+      supports_tool_choice: true
       input_modalities:
         - text
         - image
@@ -171,6 +187,11 @@ model_list:
   - model_name: zai-coding/glm-5.3-flash
     model_info:
       mode: chat
+      max_input_tokens: 1048576
+      max_output_tokens: 128000
+      supports_reasoning: true
+      supports_function_calling: true
+      supports_tool_choice: true
       reasoning_options:
         - type: effort
           values:
