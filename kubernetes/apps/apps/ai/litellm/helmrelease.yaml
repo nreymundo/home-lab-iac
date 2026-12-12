@@ -20,6 +20,33 @@ spec:
           terminationGracePeriodSeconds: 300
         annotations:
           reloader.stakater.com/auto: "true"
+        initContainers:
+          switchyard:
+            image:
+              # renovate: datasource=docker depName=library/python registryUrl=https://docker.io
+              repository: docker.io/library/python
+              tag: 3.13-slim-bookworm
+            command: ["/bin/sh", "-ec"]
+            args:
+              - |
+                python -m pip install --disable-pip-version-check --no-cache-dir --no-compile \
+                  --only-binary=:all: --no-deps --require-hashes --target /opt/switchyard -r /dev/stdin <<'EOF'
+                nemo-switchyard==0.4.0a1 --hash=sha256:5a63b3d26b49802827dec3ba6a187765c0b6e26b732bf0a16de59f593ad32a9e
+                EOF
+                PYTHONPATH=/opt/switchyard python -B -c 'from switchyard_rust.libsy import stage_router'
+            securityContext:
+              runAsNonRoot: true
+              runAsUser: 65532
+              runAsGroup: 65532
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop: ["ALL"]
+            resources:
+              requests:
+                cpu: 50m
+                memory: 64Mi
+              limits:
+                memory: 256Mi
         containers:
           main:
             image:
@@ -28,7 +55,7 @@ spec:
               tag: v1.113.3
             env:
               TZ: Europe/Berlin
-              PYTHONPATH: /etc/litellm
+              PYTHONPATH: /etc/litellm:/opt/switchyard
               LITELLM_WORKER_STARTUP_HOOKS: litellm_startup:worker_startup_hook
               CONFIG_FILE_PATH: /etc/litellm/config.yaml
               PROMETHEUS_MULTIPROC_DIR: /var/lib/litellm-prometheus
@@ -280,6 +307,16 @@ spec:
             port: 6379
 
     persistence:
+      switchyard:
+        enabled: true
+        type: emptyDir
+        advancedMounts:
+          main:
+            switchyard:
+              - path: /opt/switchyard
+            main:
+              - path: /opt/switchyard
+                readOnly: true
       headroom-data:
         enabled: true
         type: emptyDir
