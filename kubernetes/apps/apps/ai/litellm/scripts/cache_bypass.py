@@ -4,7 +4,9 @@ from typing import Literal
 from litellm.integrations.custom_logger import CustomLogger
 from litellm.proxy.proxy_server import DualCache, UserAPIKeyAuth
 
-AUTO_ROUTES = {"cloud/codex-auto", "cloud/glm-auto", "cloud/ollama-auto"}
+CODEX_ROUTES = {"cloud/codex-auto", "cloud/codex-tools"}
+OLLAMA_ROUTES = {"cloud/ollama-auto", "cloud/ollama-tools"}
+AUTO_ROUTES = CODEX_ROUTES | OLLAMA_ROUTES | {"cloud/glm-auto", "cloud/glm-tools"}
 AUTO_EFFORT_MARKER = "_auto_router_manages_effort"
 
 
@@ -71,8 +73,8 @@ class CacheBypassHandler(CustomLogger):
             if not isinstance(data.get(name), dict):
                 data[name] = {}
             data[name][AUTO_EFFORT_MARKER] = True
-            if model == "cloud/ollama-auto" or (
-                model == "cloud/codex-auto"
+            if model in OLLAMA_ROUTES or (
+                model in CODEX_ROUTES
                 and any(_has_response_state(body) for body in (data, data.get("extra_body")) if isinstance(body, dict))
             ):
                 data["disable_fallbacks"] = True

@@ -117,3 +117,69 @@ model_list:
         enable_context_window_escalation: true
         modality_routing: true
         return_raw_model_name: true
+
+  - model_name: cloud/glm-tools
+    model_info:
+      mode: chat
+      max_input_tokens: 1000000
+      max_output_tokens: 128000
+      supports_function_calling: true
+      supports_vision: true
+    litellm_params:
+      model: auto_router/switchyard
+      switchyard_router_config:
+        models:
+          efficient: cloud/glm-flash-high
+          capable: cloud/glm-high
+          judge: ollama/clef:27b
+        options:
+          picker: efficient_first
+          recent_window: 3
+          confidence_threshold: 0.7
+        classifier:
+          kind: decision
+          cutoff: 0.6
+
+  - model_name: cloud/ollama-tools
+    model_info:
+      mode: chat
+      max_input_tokens: 1048576
+      supports_function_calling: true
+      supports_vision: true
+      supports_response_schema: false
+    litellm_params:
+      model: auto_router/switchyard
+      switchyard_router_config:
+        models:
+          efficient: ollama/deepseek-v4.1-flash
+          capable: ollama/kimi-k3.1-pro
+          judge: ollama/clef:27b
+        options:
+          picker: efficient_first
+          recent_window: 3
+          confidence_threshold: 0.7
+        classifier:
+          kind: decision
+          cutoff: 0.6
+
+  - model_name: cloud/codex-tools
+    model_info:
+      mode: responses
+      max_input_tokens: 872000
+      max_output_tokens: 128000
+      supports_function_calling: true
+      supports_vision: true
+    litellm_params:
+      model: auto_router/switchyard
+      switchyard_router_config:
+        models:
+          efficient: cloud/codex-astra-low
+          capable: cloud/codex-astra-high
+          judge: ollama/clef:27b
+        options:
+          picker: efficient_first
+          recent_window: 3
+          confidence_threshold: 0.7
+        classifier:
+          kind: decision
+          cutoff: 0.6
