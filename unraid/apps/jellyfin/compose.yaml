@@ -26,7 +26,7 @@ services:
       - /mnt/apps/appdata/jellyfin:/config
       - /mnt/user/media:/data
     tmpfs:
-      - /transcode:size=1g,uid=99,gid=100
+      - /transcode:size=8g,uid=99,gid=100
     labels:
       net.unraid.docker.managed: composeman
       net.unraid.docker.icon: https://raw.githubusercontent.com/linuxserver/docker-templates/master/linuxserver.io/img/jellyfin-logo.png

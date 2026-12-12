@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/v1.32.0-standalone-strict/cronjob-batch-v1.json
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -165,6 +166,31 @@ spec:
                   server_configuration.update(cache_settings)
                   request("POST", "/System/Configuration", server_configuration)
                   print(f"Configured Jellyfin image cache limit: {cache_settings['CacheSize']} MiB.")
+
+                  encoding_settings = json.load(open("/config/encoding.json"))
+                  encoding = request("GET", "/System/Configuration/encoding")
+                  if any(encoding.get(key) != value for key, value in encoding_settings.items()):
+                      request("POST", "/System/Configuration/encoding", encoding | encoding_settings)
+                      print("Updated Jellyfin transcoding settings.")
+
+                  daily_tasks = json.load(open("/config/daily-tasks.json"))
+                  tasks = {task["Key"]: task for task in request("GET", "/ScheduledTasks")}
+                  for key, start in daily_tasks.items():
+                      if key == "IntroSkipperDetectSegmentsTask" and key not in tasks:
+                          print("Intro Skipper is not loaded; deferring its schedule.")
+                          continue
+                      task = tasks[key]
+                      hour, minute = map(int, start.split(":"))
+                      trigger = {
+                          "Type": "DailyTrigger",
+                          "TimeOfDayTicks": (hour * 60 + minute) * 60 * 10_000_000,
+                      }
+                      current = task["Triggers"]
+                      if len(current) == 1 and "MaxRuntimeTicks" in current[0]:
+                          trigger["MaxRuntimeTicks"] = current[0]["MaxRuntimeTicks"]
+                      if current != [trigger]:
+                          request("POST", f"/ScheduledTasks/{task['Id']}/Triggers", [trigger])
+                          print(f"Scheduled {task['Name']} daily at {start}.")
 
                   ldap_settings = json.load(open("/config/ldap.json"))
                   ldap_plugin = installed_plugins.get(ldap_settings.pop("pluginId"))

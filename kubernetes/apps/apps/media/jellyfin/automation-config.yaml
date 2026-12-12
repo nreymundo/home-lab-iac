@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/v1.32.0-standalone-strict/configmap-v1.json
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -9,6 +10,21 @@ data:
   cache.json: |
     {
       "CacheSize": 10240
+    }
+  encoding.json: |
+    {
+      "EnableThrottling": true,
+      "ThrottleDelaySeconds": 180,
+      "EnableSegmentDeletion": true,
+      "SegmentKeepSeconds": 300
+    }
+  daily-tasks.json: |
+    {
+      "RefreshLibrary": "09:05",
+      "TaskExtractMediaSegments": "09:15",
+      "RefreshChapterImages": "09:25",
+      "RefreshTrickplayImages": "09:35",
+      "IntroSkipperDetectSegmentsTask": "09:45"
     }
   plugins.json: |
     [
