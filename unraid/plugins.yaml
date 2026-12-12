@@ -7,6 +7,10 @@ plugins:
     name: apprise
     source: https://github.com/unraid/apprise-plugin/releases/latest/download/apprise.plg
     state: present
+  - filename: ca.mover.tuning.plg
+    name: ca.mover.tuning
+    source: https://raw.githubusercontent.com/masterwishx/ca.mover.tuning/master/plugins/ca.mover.tuning.plg
+    state: present
   - filename: ca.turbo.plg
     name: ca.turbo
     source: https://raw.githubusercontent.com/Squidly271/ca.turbo/master/plugins/ca.turbo.plg
