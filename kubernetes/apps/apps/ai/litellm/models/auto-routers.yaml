@@ -94,13 +94,13 @@ model_list:
       supports_response_schema: false
     litellm_params:
       model: auto_router/complexity_router
-      complexity_router_default_model: ollama/deepseek-v4.1-flash
+      complexity_router_default_model: ollama_chat/deepseek-v4.1-flash
       complexity_router_config:
         tiers:
-          SIMPLE: ollama/glm-5.3-flash
-          MEDIUM: ollama/deepseek-v4.1-flash
-          COMPLEX: ollama/glm-5.4
-          REASONING: ollama/kimi-k3.1-pro
+          SIMPLE: ollama_chat/glm-5.3-flash
+          MEDIUM: ollama_chat/deepseek-v4.1-flash
+          COMPLEX: ollama_chat/glm-5.4
+          REASONING: ollama_chat/kimi-k3.1-pro
         classifier_type: oss_classifier
         opensource_classifier_config:
           deployment_name: ollama/clef:27b
@@ -151,8 +151,8 @@ model_list:
       model: auto_router/switchyard
       switchyard_router_config:
         models:
-          efficient: ollama/deepseek-v4.1-flash
-          capable: ollama/kimi-k3.1-pro
+          efficient: ollama_chat/deepseek-v4.1-flash
+          capable: ollama_chat/kimi-k3.1-pro
           judge: ollama/clef:27b
         options:
           picker: efficient_first

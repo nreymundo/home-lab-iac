@@ -53,10 +53,10 @@ data:
 
       - credential_name: ollama-cloud
         credential_values:
-          api_base: https://ollama.com/v1
+          api_base: https://ollama.com
           api_key: os.environ/LITELLM_CREDENTIAL_OLLAMA_CLOUD_API_KEY
         credential_info:
-          custom_llm_provider: openai
+          custom_llm_provider: ollama_chat
 
     search_tools:
       - search_tool_name: searxng-search
