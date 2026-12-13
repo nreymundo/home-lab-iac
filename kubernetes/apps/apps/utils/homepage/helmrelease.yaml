@@ -422,6 +422,31 @@ spec:
                 icon: https://assets.web.${CLUSTER_DOMAIN}/icons/watchstate.png
                 description: "Media watch state sync"
                 href: https://watchstate.lan.${CLUSTER_DOMAIN}
+        - Desktop:
+            - Audio.cpp:
+                icon: "https://api.iconify.design/mdi/waveform.svg?color=%23ffffff"
+                description: "Speech and audio generation"
+                href: https://audio.desktop.ai.${CLUSTER_DOMAIN}
+            - Basalt:
+                icon: https://raw.githubusercontent.com/jesdga95/basalt/v0.7.3/serve/web/favicon.svg
+                description: "LLM console and chat when a model is loaded"
+                href: https://basalt.desktop.ai.${CLUSTER_DOMAIN}
+            - ComfyUI:
+                icon: comfyui.png
+                description: "Image and video workflows"
+                href: https://comfy.desktop.ai.${CLUSTER_DOMAIN}
+            - HEISS UI:
+                icon: https://raw.githubusercontent.com/tristmeister/HEISS-UI/v0.18.2/public/favicon.svg
+                description: "Image and video generation"
+                href: https://heiss.desktop.ai.${CLUSTER_DOMAIN}
+            - Inference API:
+                icon: mdi-api
+                description: "OpenAI-compatible model list"
+                href: https://api.desktop.ai.${CLUSTER_DOMAIN}/v1/models
+            - Llama Swap:
+                icon: https://raw.githubusercontent.com/mostlygeek/llama-swap/v269/ui/public/favicon.svg
+                description: "Desktop model router and playground"
+                href: https://swap.desktop.ai.${CLUSTER_DOMAIN}/ui/
       widgets:
         - search:
             provider: custom
@@ -483,6 +508,9 @@ spec:
             style: row
             columns: 5
           Kubernetes:
+            style: row
+            columns: 5
+          Desktop:
             style: row
             columns: 5
 
