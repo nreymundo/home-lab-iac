@@ -447,6 +447,10 @@ spec:
                 icon: https://raw.githubusercontent.com/mostlygeek/llama-swap/v269/ui/public/favicon.svg
                 description: "Desktop model router and playground"
                 href: https://swap.desktop.ai.${CLUSTER_DOMAIN}/ui/
+            - Open WebUI:
+                icon: open-webui.png
+                description: "Local chat and web search"
+                href: https://chat.desktop.ai.${CLUSTER_DOMAIN}
       widgets:
         - search:
             provider: custom
