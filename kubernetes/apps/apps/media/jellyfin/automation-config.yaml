@@ -13,6 +13,7 @@ data:
     }
   encoding.json: |
     {
+       "HardwareDecodingCodecs": ["h264", "hevc", "mpeg2video", "vc1", "vp8", "vp9"],
       "EnableThrottling": true,
       "ThrottleDelaySeconds": 180,
       "EnableSegmentDeletion": true,
