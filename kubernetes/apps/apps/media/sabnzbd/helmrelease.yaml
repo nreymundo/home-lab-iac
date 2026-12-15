@@ -20,6 +20,29 @@ spec:
           reloader.stakater.com/auto: "true"
         strategy: Recreate
         initContainers:
+          configure-xff:
+            image:
+              repository: docker.io/library/busybox
+              tag: 1.36.1
+            securityContext:
+              runAsUser: 99
+              runAsGroup: 100
+            command:
+              - sh
+              - -ec
+              - |
+                cd /config
+                umask 077
+                if [ ! -s sabnzbd.ini ]; then
+                  echo '[misc]' > sabnzbd.ini
+                fi
+                sed -i '
+                  /^verify_xff_header *=/d
+                  /^xff_trusted_hosts *=/d
+                  /^\[misc\]$/a\
+                verify_xff_header = 1\
+                xff_trusted_hosts = 10.42.0.0/16,
+                ' sabnzbd.ini
           gluetun:
             restartPolicy: Always
             image:
@@ -139,6 +162,8 @@ spec:
             claimName: sabnzbd
         advancedMounts:
           main:
+            configure-xff:
+              - path: /config
             main:
               - path: /config
       media:
