@@ -179,7 +179,7 @@ _BINARY_OBJECT_TYPES = {
     "input_image",
     "video",
 }
-_LOCAL_MODEL_PREFIXES = ("local/", "hosted_vllm/")
+_LOCAL_MODEL_PREFIXES = ("local/", "hosted_vllm/", "idleforge/")
 
 
 def _request_call_state(data: Any = None) -> dict[str, Any] | None:
@@ -669,6 +669,7 @@ def _is_local_destination(data: dict[str, Any]) -> bool:
 
         configured_bases = (
             os.getenv("LITELLM_CREDENTIAL_LLAMA_SWAP_API_BASE"),
+            os.getenv("LITELLM_CREDENTIAL_IDLEFORGE_API_BASE"),
             os.getenv("VLLM_API_BASE"),
         )
         return any(

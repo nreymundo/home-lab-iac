@@ -11,6 +11,7 @@ data:
       - comfyimage.yaml
       - venice.yaml
       - llama-swap.yaml
+      - idleforge.yaml
       - openai.yaml
       - openrouter.yaml
       - zai-coding.yaml
@@ -18,6 +19,12 @@ data:
       - ollama-cloud.yaml
 
     credential_list:
+      - credential_name: idleforge
+        credential_values:
+          api_base: os.environ/LITELLM_CREDENTIAL_IDLEFORGE_API_BASE
+          api_key: os.environ/LITELLM_CREDENTIAL_IDLEFORGE_API_KEY
+        credential_info:
+          custom_llm_provider: openai
       - credential_name: llama-swap
         credential_values:
           api_base: os.environ/LITELLM_CREDENTIAL_LLAMA_SWAP_API_BASE

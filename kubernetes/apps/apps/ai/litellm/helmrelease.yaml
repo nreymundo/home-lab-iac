@@ -377,6 +377,9 @@ spec:
               - path: /etc/litellm/venice.yaml
                 subPath: venice.yaml
                 readOnly: true
+              - path: /etc/litellm/idleforge.yaml
+                subPath: idleforge.yaml
+                readOnly: true
               - path: /etc/litellm/llama-swap.yaml
                 subPath: llama-swap.yaml
                 readOnly: true

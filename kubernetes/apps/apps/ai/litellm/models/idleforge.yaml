@@ -1,0 +1,11 @@
+model_list:
+  - model_name: idleforge/*
+    litellm_params:
+      model: openai/*
+      custom_llm_provider: openai
+      litellm_credential_name: idleforge
+      input_cost_per_token: 0.0
+      output_cost_per_token: 0.0
+      timeout: 900
+      tags:
+        - idleforge

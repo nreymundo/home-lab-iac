@@ -90,7 +90,7 @@ class CacheBypassHandler(CustomLogger):
         if not isinstance(metadata, dict):
             metadata = {}
 
-        if metadata.get("bypass_redis_cache") is True:
+        if metadata.get("bypass_redis_cache") is True or (isinstance(model, str) and model.startswith("idleforge/")):
             cache_controls = data.setdefault("cache", {})
             cache_controls["no-cache"] = True
             cache_controls["no-store"] = True
