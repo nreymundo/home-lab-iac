@@ -241,7 +241,6 @@
   "packer/scripts/setup-ubuntu-base.sh:d5e876f8fa6bbe95d5e165b35cfd251df4a905f16d01d45c3195fac5c30a2309": 1,
   "packer/scripts/setup-ubuntu-base.sh:f397d902f816e7e9fc1fa437a62c1bb843eaf60de765e9e96bb9cbf90fc5271a": 1,
   "scripts/bootstrap-host-tools.sh:850d5a2e946cebf008cf443e7d3daa49bb03243942f4eeba5d996d10982f0cf0": 1,
-  "scripts/bootstrap-host-tools.sh:8cfa68860191602565eac58855e5566c91345325b3188a049af4af04053c8434": 1,
   "scripts/forbid-commit-attribution-trailers.sh:014bec1d6b00b8216527669c5f71d749691daf61931f4a8b9614a7cd2863a1fb": 1,
   "scripts/k3s/k3s-health-check.sh:09fa45c5e31eda3130cd83d159ebd5b0f7c2d8c63fbf27f70043fc914bef1b4d": 1,
   "scripts/k3s/k3s-health-check.sh:0b5bd365613b800edf8648913008313919baf3e6ae2352df8985b5906118967c": 1,

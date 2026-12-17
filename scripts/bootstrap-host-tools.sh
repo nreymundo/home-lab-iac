@@ -45,14 +45,12 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 readonly REPO_ROOT
 
 MODE="check"
-AUR_HELPER=""
 DETECTED_DISTRO_ID=""
 DETECTED_DISTRO_LIKE=""
 DISTRO_FAMILY=""
 PRESENT_TOOLS=()
 MISSING_TOOLS=()
 PACMAN_PACKAGES_TO_INSTALL=()
-AUR_PACKAGES_TO_INSTALL=()
 APT_PACKAGES_TO_INSTALL=()
 BREW_PACKAGES_TO_INSTALL=()
 SNAP_CLASSIC_PACKAGES_TO_INSTALL=()
@@ -152,20 +150,6 @@ ensure_supported_distro() {
   die "Unsupported distro '$DETECTED_DISTRO_ID'. Supported distros are Arch-based and Ubuntu."
 }
 
-detect_aur_helper() {
-  if command_exists paru; then
-    AUR_HELPER="paru"
-    return
-  fi
-
-  if command_exists yay; then
-    AUR_HELPER="yay"
-    return
-  fi
-
-  die "Neither paru nor yay is installed. Install one AUR helper before continuing."
-}
-
 check_required_tools() {
   local tool
 
@@ -181,86 +165,20 @@ check_required_tools() {
   done
 }
 
-append_unique() {
-  local array_name="$1"
-  local value="$2"
-  local existing
-  local -n target_array="$array_name"
-
-  for existing in "${target_array[@]}"; do
-    if [[ "$existing" == "$value" ]]; then
-      return
-    fi
-  done
-
-  target_array+=("$value")
-}
-
 prepare_arch_package_plan() {
   local tool="$1"
 
   case "$tool" in
-    pre-commit)
-      append_unique PACMAN_PACKAGES_TO_INSTALL pre-commit
+    pre-commit | sops | terraform | packer | ansible-lint | kubectl | helm | jq | yq | kubeconform | trivy | shellcheck | shfmt)
+      PACMAN_PACKAGES_TO_INSTALL+=("$tool")
       ;;
-    python3)
-      append_unique PACMAN_PACKAGES_TO_INSTALL python
-      append_unique PACMAN_PACKAGES_TO_INSTALL python-pip
-      ;;
-    rg)
-      append_unique PACMAN_PACKAGES_TO_INSTALL ripgrep
-      ;;
-    sops)
-      append_unique PACMAN_PACKAGES_TO_INSTALL sops
-      ;;
-    terraform)
-      append_unique PACMAN_PACKAGES_TO_INSTALL terraform
-      ;;
-    packer)
-      append_unique PACMAN_PACKAGES_TO_INSTALL packer
-      ;;
-    ansible-playbook)
-      append_unique PACMAN_PACKAGES_TO_INSTALL ansible
-      ;;
-    ansible-lint)
-      append_unique PACMAN_PACKAGES_TO_INSTALL ansible-lint
-      ;;
-    kubectl)
-      append_unique PACMAN_PACKAGES_TO_INSTALL kubectl
-      ;;
-    helm)
-      append_unique PACMAN_PACKAGES_TO_INSTALL helm
-      ;;
-    flux)
-      append_unique PACMAN_PACKAGES_TO_INSTALL fluxcd
-      ;;
-    op)
-      append_unique PACMAN_PACKAGES_TO_INSTALL 1password-cli
-      ;;
-    jq)
-      append_unique PACMAN_PACKAGES_TO_INSTALL jq
-      ;;
-    yq)
-      append_unique PACMAN_PACKAGES_TO_INSTALL yq
-      ;;
-    kubeconform)
-      append_unique PACMAN_PACKAGES_TO_INSTALL kubeconform
-      ;;
-    trivy)
-      append_unique PACMAN_PACKAGES_TO_INSTALL trivy
-      ;;
-    checkov)
-      append_unique PACMAN_PACKAGES_TO_INSTALL python-pipx
-      ;;
-    shellcheck)
-      append_unique PACMAN_PACKAGES_TO_INSTALL shellcheck
-      ;;
-    shfmt)
-      append_unique PACMAN_PACKAGES_TO_INSTALL shfmt
-      ;;
-    *)
-      die "No package mapping defined for tool: $tool"
-      ;;
+    python3) PACMAN_PACKAGES_TO_INSTALL+=(python python-pip) ;;
+    rg) PACMAN_PACKAGES_TO_INSTALL+=(ripgrep) ;;
+    ansible-playbook) PACMAN_PACKAGES_TO_INSTALL+=(ansible) ;;
+    flux) PACMAN_PACKAGES_TO_INSTALL+=(fluxcd) ;;
+    op) PACMAN_PACKAGES_TO_INSTALL+=(1password-cli) ;;
+    checkov) PACMAN_PACKAGES_TO_INSTALL+=(python-pipx) ;;
+    *) die "No package mapping defined for tool: $tool" ;;
   esac
 }
 
@@ -268,79 +186,19 @@ prepare_ubuntu_package_plan() {
   local tool="$1"
 
   case "$tool" in
-    pre-commit)
-      append_unique APT_PACKAGES_TO_INSTALL pre-commit
+    pre-commit | python3 | ansible-lint | jq | yq | shellcheck)
+      APT_PACKAGES_TO_INSTALL+=("$tool")
       ;;
-    python3)
-      append_unique APT_PACKAGES_TO_INSTALL python3
+    rg) APT_PACKAGES_TO_INSTALL+=(ripgrep) ;;
+    ansible-playbook) APT_PACKAGES_TO_INSTALL+=(ansible) ;;
+    kubeconform | trivy | checkov | shfmt | sops | helm)
+      BREW_PACKAGES_TO_INSTALL+=("$tool")
       ;;
-    rg)
-      append_unique APT_PACKAGES_TO_INSTALL ripgrep
-      ;;
-    ansible-playbook)
-      append_unique APT_PACKAGES_TO_INSTALL ansible
-      ;;
-    ansible-lint)
-      append_unique APT_PACKAGES_TO_INSTALL ansible-lint
-      ;;
-    jq)
-      append_unique APT_PACKAGES_TO_INSTALL jq
-      ;;
-    yq)
-      append_unique APT_PACKAGES_TO_INSTALL yq
-      ;;
-    kubeconform)
-      append_unique BREW_PACKAGES_TO_INSTALL kubeconform
-      ;;
-    trivy)
-      append_unique BREW_PACKAGES_TO_INSTALL trivy
-      ;;
-    checkov)
-      append_unique BREW_PACKAGES_TO_INSTALL checkov
-      ;;
-    shellcheck)
-      append_unique APT_PACKAGES_TO_INSTALL shellcheck
-      ;;
-    shfmt)
-      append_unique BREW_PACKAGES_TO_INSTALL shfmt
-      ;;
-    sops)
-      append_unique BREW_PACKAGES_TO_INSTALL sops
-      ;;
-    kubectl)
-      append_unique BREW_PACKAGES_TO_INSTALL kubernetes-cli
-      ;;
-    helm)
-      append_unique BREW_PACKAGES_TO_INSTALL helm
-      ;;
-    flux)
-      append_unique BREW_PACKAGES_TO_INSTALL fluxcd/tap/flux
-      ;;
-    terraform)
-      append_unique SNAP_CLASSIC_PACKAGES_TO_INSTALL terraform
-      ;;
-    packer | op)
-      append_unique MANUAL_TOOLS_TO_INSTALL "$tool"
-      ;;
-    *)
-      die "No Ubuntu package mapping defined for tool: $tool"
-      ;;
-  esac
-}
-
-prepare_package_plan() {
-  local tool="$1"
-
-  case "$DISTRO_FAMILY" in
-    arch)
-      prepare_arch_package_plan "$tool"
-      ;;
-    ubuntu)
-      prepare_ubuntu_package_plan "$tool"
-      ;;
-    *)
-      die "Unsupported distro family '$DISTRO_FAMILY'"
-      ;;
+    kubectl) BREW_PACKAGES_TO_INSTALL+=(kubernetes-cli) ;;
+    flux) BREW_PACKAGES_TO_INSTALL+=(fluxcd/tap/flux) ;;
+    terraform) SNAP_CLASSIC_PACKAGES_TO_INSTALL+=(terraform) ;;
+    packer | op) MANUAL_TOOLS_TO_INSTALL+=("$tool") ;;
+    *) die "No Ubuntu package mapping defined for tool: $tool" ;;
   esac
 }
 
@@ -348,14 +206,17 @@ build_install_plan() {
   local tool
 
   PACMAN_PACKAGES_TO_INSTALL=()
-  AUR_PACKAGES_TO_INSTALL=()
   APT_PACKAGES_TO_INSTALL=()
   BREW_PACKAGES_TO_INSTALL=()
   SNAP_CLASSIC_PACKAGES_TO_INSTALL=()
   MANUAL_TOOLS_TO_INSTALL=()
 
   for tool in "${MISSING_TOOLS[@]}"; do
-    prepare_package_plan "$tool"
+    case "$DISTRO_FAMILY" in
+      arch) prepare_arch_package_plan "$tool" ;;
+      ubuntu) prepare_ubuntu_package_plan "$tool" ;;
+      *) die "Unsupported distro family '$DISTRO_FAMILY'" ;;
+    esac
   done
 }
 
@@ -368,16 +229,6 @@ print_manual_install_hint() {
       ;;
     op)
       printf '    - op: install the 1Password CLI from https://www.1password.dev/cli/get-started/ and place it on PATH.\n' >&2
-      ;;
-    checkov)
-      # shellcheck disable=SC2016 # Backticks are intentional Markdown in the install hint.
-      printf '    - checkov: install with `pipx install checkov`, or another isolated Python package method that puts `checkov` on PATH.\n' >&2
-      ;;
-    shfmt)
-      printf '    - shfmt: install a release binary from https://github.com/mvdan/sh/releases and place it on PATH.\n' >&2
-      ;;
-    *)
-      printf '    - %s: install manually.\n' "$tool" >&2
       ;;
   esac
 }
@@ -400,6 +251,20 @@ print_tool_report() {
   done
 }
 
+print_package_command() {
+  local manager="$1" command="$2"
+  shift 2
+
+  if (($# == 0)); then
+    printf '  No %s packages need installation.\n' "$manager" >&2
+    return
+  fi
+
+  printf '  %s' "$command" >&2
+  printf ' %q' "$@" >&2
+  printf '\n' >&2
+}
+
 print_install_plan() {
   local tool
 
@@ -410,59 +275,14 @@ EOF
 
   case "$DISTRO_FAMILY" in
     arch)
-      if [[ ${#PACMAN_PACKAGES_TO_INSTALL[@]} -gt 0 ]]; then
-        printf '  sudo pacman -S --needed' >&2
-        printf ' %q' "${PACMAN_PACKAGES_TO_INSTALL[@]}" >&2
-        printf '\n' >&2
-      else
-        printf '  No pacman packages need installation.\n' >&2
-      fi
-
-      if [[ ${#AUR_PACKAGES_TO_INSTALL[@]} -gt 0 ]]; then
-        if [[ -n "$AUR_HELPER" ]]; then
-          printf '  %s -S --needed' "$AUR_HELPER" >&2
-        else
-          printf '  <paru-or-yay> -S --needed' >&2
-        fi
-        printf ' %q' "${AUR_PACKAGES_TO_INSTALL[@]}" >&2
-        printf '\n' >&2
-      else
-        printf '  No AUR packages need installation.\n' >&2
-      fi
-
-      if [[ ${#MANUAL_TOOLS_TO_INSTALL[@]} -gt 0 ]]; then
-        printf '  Manual installation still required for:\n' >&2
-        for tool in "${MANUAL_TOOLS_TO_INSTALL[@]}"; do
-          print_manual_install_hint "$tool"
-        done
-      else
-        printf '  No manual installs are required.\n' >&2
-      fi
+      print_package_command pacman 'sudo pacman -S --needed' "${PACMAN_PACKAGES_TO_INSTALL[@]}"
+      printf '  No AUR packages need installation.\n' >&2
+      printf '  No manual installs are required.\n' >&2
       ;;
     ubuntu)
-      if [[ ${#APT_PACKAGES_TO_INSTALL[@]} -gt 0 ]]; then
-        printf '  sudo apt-get update && sudo apt-get install -y' >&2
-        printf ' %q' "${APT_PACKAGES_TO_INSTALL[@]}" >&2
-        printf '\n' >&2
-      else
-        printf '  No apt packages need installation.\n' >&2
-      fi
-
-      if [[ ${#BREW_PACKAGES_TO_INSTALL[@]} -gt 0 ]]; then
-        printf '  brew install' >&2
-        printf ' %q' "${BREW_PACKAGES_TO_INSTALL[@]}" >&2
-        printf '\n' >&2
-      else
-        printf '  No Homebrew packages need installation.\n' >&2
-      fi
-
-      if [[ ${#SNAP_CLASSIC_PACKAGES_TO_INSTALL[@]} -gt 0 ]]; then
-        printf '  sudo snap install --classic' >&2
-        printf ' %q' "${SNAP_CLASSIC_PACKAGES_TO_INSTALL[@]}" >&2
-        printf '\n' >&2
-      else
-        printf '  No snap packages need installation.\n' >&2
-      fi
+      print_package_command apt 'sudo apt-get update && sudo apt-get install -y' "${APT_PACKAGES_TO_INSTALL[@]}"
+      print_package_command Homebrew 'brew install' "${BREW_PACKAGES_TO_INSTALL[@]}"
+      print_package_command snap 'sudo snap install --classic' "${SNAP_CLASSIC_PACKAGES_TO_INSTALL[@]}"
 
       if [[ ${#MANUAL_TOOLS_TO_INSTALL[@]} -gt 0 ]]; then
         printf '  Manual installation still required for:\n' >&2
@@ -482,10 +302,6 @@ EOF
 install_missing_tools() {
   case "$DISTRO_FAMILY" in
     arch)
-      if [[ ${#AUR_PACKAGES_TO_INSTALL[@]} -gt 0 ]]; then
-        detect_aur_helper
-      fi
-
       if [[ ${#PACMAN_PACKAGES_TO_INSTALL[@]} -gt 0 ]]; then
         log_info "Installing missing pacman packages"
         sudo pacman -S --needed "${PACMAN_PACKAGES_TO_INSTALL[@]}"
@@ -497,16 +313,6 @@ install_missing_tools() {
           log_info "Installing Checkov with pipx"
           pipx install checkov
         fi
-      fi
-
-      if [[ ${#AUR_PACKAGES_TO_INSTALL[@]} -gt 0 ]]; then
-        log_info "Installing missing AUR packages with $AUR_HELPER"
-        "$AUR_HELPER" -S --needed "${AUR_PACKAGES_TO_INSTALL[@]}"
-      fi
-
-      if [[ ${#MANUAL_TOOLS_TO_INSTALL[@]} -gt 0 ]]; then
-        print_install_plan
-        die "Some required tools still need manual installation on Arch. Install them and rerun the script."
       fi
       ;;
     ubuntu)
@@ -588,10 +394,6 @@ main() {
     fi
 
     die "Some required tools are still missing after installation."
-  fi
-
-  if [[ "$DISTRO_FAMILY" == "arch" ]] && [[ ${#AUR_PACKAGES_TO_INSTALL[@]} -gt 0 ]] && { command_exists paru || command_exists yay; }; then
-    detect_aur_helper
   fi
 
   print_install_plan
