@@ -21,7 +21,7 @@ spec:
               tag: sha-42a1fef576a8a16c5beca9bbd6097ebd6e62ba1e
             args:
               - api
-            envFrom:
+            envFrom: &apolloEnvFrom
               - configMapRef:
                   name: apollo-backend-config
               - secretRef:
@@ -81,13 +81,7 @@ spec:
               tag: sha-42a1fef576a8a16c5beca9bbd6097ebd6e62ba1e
             args:
               - scheduler
-            envFrom:
-              - configMapRef:
-                  name: apollo-backend-config
-              - secretRef:
-                  name: apollo-backend-secrets
-              - secretRef:
-                  name: apollo-backend-db-secrets
+            envFrom: *apolloEnvFrom
             resources:
               requests:
                 cpu: 25m
@@ -110,13 +104,7 @@ spec:
               - notifications
               - --consumers
               - "64"
-            envFrom:
-              - configMapRef:
-                  name: apollo-backend-config
-              - secretRef:
-                  name: apollo-backend-secrets
-              - secretRef:
-                  name: apollo-backend-db-secrets
+            envFrom: *apolloEnvFrom
             resources:
               requests:
                 cpu: 25m
@@ -139,13 +127,7 @@ spec:
               - stuck-notifications
               - --consumers
               - "16"
-            envFrom:
-              - configMapRef:
-                  name: apollo-backend-config
-              - secretRef:
-                  name: apollo-backend-secrets
-              - secretRef:
-                  name: apollo-backend-db-secrets
+            envFrom: *apolloEnvFrom
             resources:
               requests:
                 cpu: 25m
@@ -168,13 +150,7 @@ spec:
               - subreddits
               - --consumers
               - "32"
-            envFrom:
-              - configMapRef:
-                  name: apollo-backend-config
-              - secretRef:
-                  name: apollo-backend-secrets
-              - secretRef:
-                  name: apollo-backend-db-secrets
+            envFrom: *apolloEnvFrom
             resources:
               requests:
                 cpu: 25m
@@ -197,13 +173,7 @@ spec:
               - trending
               - --consumers
               - "16"
-            envFrom:
-              - configMapRef:
-                  name: apollo-backend-config
-              - secretRef:
-                  name: apollo-backend-secrets
-              - secretRef:
-                  name: apollo-backend-db-secrets
+            envFrom: *apolloEnvFrom
             resources:
               requests:
                 cpu: 25m
@@ -226,13 +196,7 @@ spec:
               - users
               - --consumers
               - "16"
-            envFrom:
-              - configMapRef:
-                  name: apollo-backend-config
-              - secretRef:
-                  name: apollo-backend-secrets
-              - secretRef:
-                  name: apollo-backend-db-secrets
+            envFrom: *apolloEnvFrom
             resources:
               requests:
                 cpu: 25m
@@ -251,7 +215,7 @@ spec:
               - valkey-server
               - --maxmemory-policy
               - noeviction
-            probes:
+            probes: &valkeyProbes
               liveness:
                 enabled: true
                 custom: true
@@ -294,31 +258,7 @@ spec:
               - valkey-server
               - --maxmemory-policy
               - noeviction
-            probes:
-              liveness:
-                enabled: true
-                custom: true
-                spec:
-                  exec:
-                    command:
-                      - redis-cli
-                      - ping
-                  initialDelaySeconds: 10
-                  periodSeconds: 10
-                  timeoutSeconds: 5
-                  failureThreshold: 3
-              readiness:
-                enabled: true
-                custom: true
-                spec:
-                  exec:
-                    command:
-                      - redis-cli
-                      - ping
-                  initialDelaySeconds: 5
-                  periodSeconds: 10
-                  timeoutSeconds: 5
-                  failureThreshold: 3
+            probes: *valkeyProbes
             resources:
               requests:
                 cpu: 25m
