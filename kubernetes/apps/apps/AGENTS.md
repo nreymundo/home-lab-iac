@@ -7,7 +7,6 @@ Read the repo root `AGENTS.md`, `kubernetes/AGENTS.md`, and `kubernetes/apps/AGE
 - The common workload shape is `helmrelease.yaml` + `kustomization.yaml` plus optional secrets and extra resources such as DB clusters, backup jobs, or sidecar HelmReleases.
 
 ## Source Of Truth Boundaries
-- Workload-local resources that directly travel with an app stay here.
 - Manually declared PVC catalogs stay in `kubernetes/apps/storage/`, while controller-managed storage such as `CNPG Cluster.spec.storage` remains workload-local unless a nearer child file documents an exception.
 - Shared defaults and shared ingress behavior often come from `kubernetes/components/`, so local app edits may have shared-component dependencies.
 - For database-backed apps, trace the cluster and backup schedule from the app root and verify the `cnpg-backup-s3` replica in the workload namespace; `apps-manifests` does not depend directly on `cnpg-install`.
@@ -22,9 +21,8 @@ Read the repo root `AGENTS.md`, `kubernetes/AGENTS.md`, and `kubernetes/apps/AGE
 - Decide native OIDC versus Traefik forward-auth from the app's actual capability. A proxy-only app uses the established Gatekeeper middleware chain and does not automatically need an Authentik native provider, `<app>-sso-secret`, or client credentials; add those only when the app also performs its own OIDC flow.
 - Do not escalate a local, rebuildable component failure into a PVC deletion, migration, or multi-phase recovery plan when an existing Git-managed app pattern already handles it.
 - For a scoped repair, make the smallest source-of-truth change, run the direct validation, and deliver; avoid speculative hardening or unrelated redesign.
-- Do not put manually declared PVC definitions here when the persistence belongs in `kubernetes/apps/storage/`.
 - Do not overlook sibling resources or Kustomize behavior such as `cnpg-cluster.yaml`, backup jobs, extra HelmReleases, app variants, components, patches, generators, and namespace transforms.
-- Do not assume `external-proxy/` follows the normal HelmRelease-heavy pattern; it is intentionally higher-variance and more direct-YAML-oriented.
+- Check `external-proxy/` for direct YAML resources as well as HelmReleases.
 - For either authentication mode, verify the owning app Kustomization and the production aggregator; file presence alone does not activate a workload or ingress.
 
 ## Validation

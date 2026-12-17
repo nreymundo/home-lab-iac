@@ -2,9 +2,9 @@
 
 Jellyfin runs on Unraid and authenticates against the in-cluster Authentik LDAP outpost via its LAN endpoint.
 
-These settings are managed by the `jellyfin-automation` CronJob (`17 */6 * * *`)
-using [automation-config.yaml](automation-config.yaml). Both are included by the
-[Jellyfin app root](kustomization.yaml) under `apps-manifests`. The job installs
+The `jellyfin-automation` CronJob (`17 */6 * * *`) manages LDAP settings using
+[automation-config.yaml](automation-config.yaml). The [Jellyfin app root](kustomization.yaml)
+includes both under `apps-manifests`. The job installs
 the LDAP plugin if missing; Jellyfin must load it after restart before the job
 can configure it. The job preserves existing LDAP account links and validates
 the bind and search filters. Change managed settings in Git, not only in the UI.

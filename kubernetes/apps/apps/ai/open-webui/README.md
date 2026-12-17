@@ -3,10 +3,10 @@
 [Open WebUI](https://github.com/open-webui/open-webui) chat interface for AI models, served at
 `https://chat.${CLUSTER_DOMAIN}` in the `ai` namespace.
 
-The [app Kustomization](kustomization.yaml) is included by `apps/production`
-and reconciled by `apps-manifests`. Its file PVC is reconciled separately by
-`apps-storage` from `apps/storage/pvcs/ai/open-webui-pvc.yaml`; CNPG manages its
-own database claims. Restoring just the file PVC does not restore chats or functions.
+`apps/production` includes the [app Kustomization](kustomization.yaml), which
+`apps-manifests` reconciles. `apps-storage` reconciles the file PVC from
+`apps/storage/pvcs/ai/open-webui-pvc.yaml`. CNPG manages the database claims.
+Restoring the file PVC alone does not restore chats or functions.
 
 - Image: `ghcr.io/open-webui/open-webui` (Renovate-tracked)
 - Auth: native Authentik OIDC only. The Authentik install owns
