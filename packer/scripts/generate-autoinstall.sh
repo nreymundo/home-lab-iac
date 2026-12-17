@@ -1,8 +1,6 @@
 #!/bin/bash
 set -euo pipefail
 
-# Generate autoinstall config (user-data or ks.cfg) with injected SSH keys
-
 TEMPLATE_FILE="$1"
 OUTPUT_FILE="$2"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
