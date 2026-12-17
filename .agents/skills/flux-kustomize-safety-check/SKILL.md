@@ -14,10 +14,9 @@ description: >-
 
 # Flux & Kustomize Safety Check
 
-This skill checks the complete GitOps path from a hand-authored manifest to the
-Flux `Kustomization` that reconciles it. File presence is not desired state in
-this repository: a resource must be rendered by its local Kustomization parents
-and reached by a Flux `spec.path` target.
+Trace each hand-authored manifest to the Flux `Kustomization` that reconciles
+it. Committing the file alone is insufficient. Its local Kustomization parents
+must render the resource, and a Flux `spec.path` target must reach it.
 
 ## When to use
 
