@@ -22,7 +22,6 @@ Read the repo root `AGENTS.md`, `kubernetes/AGENTS.md`, and `kubernetes/apps/AGE
 - Do not escalate a local, rebuildable component failure into a PVC deletion, migration, or multi-phase recovery plan when an existing Git-managed app pattern already handles it.
 - For a scoped repair, make the smallest source-of-truth change, run the direct validation, and deliver; avoid speculative hardening or unrelated redesign.
 - Do not overlook sibling resources or Kustomize behavior such as `cnpg-cluster.yaml`, backup jobs, extra HelmReleases, app variants, components, patches, generators, and namespace transforms.
-- Check `external-proxy/` for direct YAML resources as well as HelmReleases.
 - For either authentication mode, verify the owning app Kustomization and the production aggregator; file presence alone does not activate a workload or ingress.
 
 ## Validation
