@@ -24,5 +24,5 @@ kubectl kustomize kubernetes/clusters/production/ks >/dev/null
 flux get kustomizations
 ```
 
-- Most routine edits here should answer one of three questions: are you changing ordering, changing inclusion, or intentionally re-bootstrapping Flux?
+- Identify whether the change affects ordering, inclusion, or Flux bootstrap.
 - Treat `flux reconcile kustomization flux-system --with-source` as an intentional live reconciliation of committed state, not local validation.

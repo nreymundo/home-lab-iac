@@ -8,12 +8,10 @@ Read the repo root `AGENTS.md` and `kubernetes/AGENTS.md` first. This file only 
 
 ## Source Of Truth Boundaries
 - A component should own only the reusable fragment it was created for: defaults, shared ingress, shared storage policy, or shared scripts/config.
-- Relative component paths are part of the contract because many consumers reference them directly.
 
 ## Local Anti-Patterns
 - Do not add app-specific business logic to a shared component.
-- Do not rename or restructure component paths casually; many downstream kustomizations depend on those relative references.
-- Do not assume a component change is local just because only one file changed; inspect downstream consumers first.
+- Preserve relative component paths. Downstream kustomizations reference them directly.
 - Do not hide breaking changes inside a shared default layer without calling out the blast radius explicitly.
 
 ## Validation
