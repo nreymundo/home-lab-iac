@@ -122,15 +122,8 @@ applicable changes and pins the controller and collection versions.
 
 ## Anti-patterns
 
-- Hand-editing Terraform-generated inventory — check the header and change
-  its upstream Terraform source. Hand-maintained group/host policy remains
-  editable in Ansible.
-- Bypassing an existing role with ad hoc playbook logic.
-- Running commands outside the `ansible/` root without preserving `ansible.cfg`
-  via `ANSIBLE_CONFIG`.
-- Encoding a topology fix in Ansible when the real source of truth is
-  upstream in Terraform.
-- Inventing a new role when a sibling already covers the concern.
+- Hand-editing generated inventory or compensating in Ansible for a
+  topology error in Terraform. Fix the owning Terraform root.
 - Validating with a live `ansible-playbook` run when `--syntax-check` or
   `ansible-lint` answers the question.
 
