@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
@@ -91,39 +92,25 @@ spec:
         debug: null
         otlphttp/prometheus:
           endpoint: http://observability-kube-prometh-prometheus.observability.svc.cluster.local:9090/api/v1/otlp
-          sending_queue:
+          sending_queue: &persistent_queue
             enabled: true
             storage: file_storage
             queue_size: 1000
-          retry_on_failure:
+          retry_on_failure: &exporter_retry
             enabled: true
             initial_interval: 1s
             max_interval: 30s
             max_elapsed_time: 5m
         otlphttp/loki:
           endpoint: http://observability-loki-gateway.observability.svc.cluster.local:80/otlp
-          sending_queue:
-            enabled: true
-            storage: file_storage
-            queue_size: 1000
-          retry_on_failure:
-            enabled: true
-            initial_interval: 1s
-            max_interval: 30s
-            max_elapsed_time: 5m
+          sending_queue: *persistent_queue
+          retry_on_failure: *exporter_retry
         otlp/tempo:
           endpoint: tempo.observability.svc.cluster.local:4317
           tls:
             insecure: true
-          sending_queue:
-            enabled: true
-            storage: file_storage
-            queue_size: 1000
-          retry_on_failure:
-            enabled: true
-            initial_interval: 1s
-            max_interval: 30s
-            max_elapsed_time: 5m
+          sending_queue: *persistent_queue
+          retry_on_failure: *exporter_retry
 
       extensions:
         basicauth/server:
