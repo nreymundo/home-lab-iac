@@ -26,10 +26,7 @@ GRAMMARS = {
     ".js": "javascript", ".json": "json", ".jsonc": "json", ".html": "html",
     ".toml": "toml",
 }
-HASH_CONFIGS = {
-    ".cfg", ".conf", ".env", ".service", ".timer", ".nmconnection", ".repo",
-    ".d", ".src", ".gufo",
-}
+HASH_CONFIGS = {".conf", ".env", ".d", ".src", ".gufo"}
 INI_CONFIGS = {".cfg", ".service", ".timer", ".nmconnection", ".repo"}
 DIRECTIVE = re.compile(
     rb"(?:# yaml-language-server: \$schema=https?://\S+|"
@@ -45,10 +42,12 @@ DIRECTIVE = re.compile(
     rb"# (?:syntax=\S+|-\*- coding: [-\w]+ -\*-))"
 )
 JINJA = re.compile(rb"\{\{.*?\}\}|\{%.*?%\}|\{#.*?#\}", re.S)
-LINE_COMMENT = re.compile(rb"^[ \t]*(#[^\n]*)", re.M)
-INI_COMMENT = re.compile(rb"^[ \t]*([#;][^\n]*)", re.M)
-ALLOY_COMMENT = re.compile(rb"^[ \t]*(//[^\n]*)", re.M)
-SQL_COMMENT = re.compile(rb"^[ \t]*(--[^\n]*)", re.M)
+COMMENT_PATTERNS = {
+    "hash": re.compile(rb"^[ \t]*(#[^\n]*)", re.M),
+    "ini": re.compile(rb"^[ \t]*([#;][^\n]*)", re.M),
+    "alloy": re.compile(rb"^[ \t]*(//[^\n]*)", re.M),
+    "sql": re.compile(rb"^[ \t]*(--[^\n]*)", re.M),
+}
 SHEBANG = re.compile(rb"#![ \t]*/\S+(?:[ \t]+[^\n]+)?")
 SCRIPT_COMMAND = re.compile(rb"(?:exec\s+)?(?:python[\d.]*|(?:ba)?sh)\b|ssh\s+[^\n]+\b(?:ba)?sh -s\b")
 
@@ -111,8 +110,7 @@ def embedded_yaml_language(path, node, body):
 
 
 def scan(path, language, data, offset=0):
-    if language in {"hash", "ini", "alloy", "sql"}:
-        pattern = {"hash": LINE_COMMENT, "ini": INI_COMMENT, "alloy": ALLOY_COMMENT, "sql": SQL_COMMENT}[language]
+    if pattern := COMMENT_PATTERNS.get(language):
         for match in pattern.finditer(data):
             yield offset + match.start(1), offset + match.end(1)
         return
@@ -162,8 +160,7 @@ def comments(path, data, *, directives=False, protected=False):
         lang = "json" if name.name.startswith("50unattended-upgrades") else language_for(name) or "hash"
 
         def mask(match):
-            is_comment = match[0].startswith(b"{#")
-            if is_comment:
+            if match[0].startswith(b"{#"):
                 spans.append(match.span())
             return re.sub(rb"[^\r\n]", b"x" if match[0].startswith(b"{{") else b" ", match[0])
 

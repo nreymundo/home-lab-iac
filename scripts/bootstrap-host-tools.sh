@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Host tools currently expected by this repository.
 # git and bash are intentionally omitted because this script assumes they exist.
 readonly REQUIRED_TOOLS=(
   pre-commit
@@ -25,7 +24,6 @@ readonly REQUIRED_TOOLS=(
   shfmt
 )
 
-# External Ansible collections used by tracked Ansible YAML in this repository.
 readonly REQUIRED_COLLECTIONS=(
   ansible.posix
   community.general
@@ -138,24 +136,14 @@ ensure_supported_distro() {
   detect_distro
 
   for token in "${ARCH_DISTRO_TOKENS[@]}"; do
-    if [[ "$DETECTED_DISTRO_ID" == "$token" ]]; then
-      DISTRO_FAMILY="arch"
-      return
-    fi
-
-    if [[ " $DETECTED_DISTRO_LIKE " == *" $token "* ]]; then
+    if [[ "$DETECTED_DISTRO_ID" == "$token" || " $DETECTED_DISTRO_LIKE " == *" $token "* ]]; then
       DISTRO_FAMILY="arch"
       return
     fi
   done
 
   for token in "${UBUNTU_DISTRO_TOKENS[@]}"; do
-    if [[ "$DETECTED_DISTRO_ID" == "$token" ]]; then
-      DISTRO_FAMILY="ubuntu"
-      return
-    fi
-
-    if [[ " $DETECTED_DISTRO_LIKE " == *" $token "* ]]; then
+    if [[ "$DETECTED_DISTRO_ID" == "$token" || " $DETECTED_DISTRO_LIKE " == *" $token "* ]]; then
       DISTRO_FAMILY="ubuntu"
       return
     fi
