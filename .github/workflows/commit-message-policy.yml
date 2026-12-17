@@ -26,25 +26,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Validate pushed commit messages
-        if: github.event_name == 'push'
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          mapfile -t commits < <(jq -r '.commits[].id' "$GITHUB_EVENT_PATH")
-
-          for sha in "${commits[@]}"; do
-            tmpfile="$(mktemp)"
-            trap 'rm -f "$tmpfile"' EXIT
-            git show -s --format=%B "$sha" > "$tmpfile"
-            scripts/forbid-commit-attribution-trailers.sh "$tmpfile"
-            rm -f "$tmpfile"
-            trap - EXIT
-          done
-
-      - name: Validate pull request commit messages
-        if: github.event_name == 'pull_request' || inputs.base_sha != ''
+      - name: Validate commit messages
+        if: github.event_name != 'workflow_dispatch' || inputs.base_sha != ''
         shell: bash
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || inputs.base_sha }}
@@ -52,16 +35,18 @@ jobs:
         run: |
           set -euo pipefail
 
-          [[ "$BASE_SHA" =~ ^[a-f0-9]{40}$ && "$HEAD_SHA" =~ ^[a-f0-9]{40}$ ]]
-          commits=$(git rev-list "$BASE_SHA..$HEAD_SHA")
-          mapfile -t commits <<< "$commits"
-          [[ -n "$commits" ]] || exit 0
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            mapfile -t commits < <(jq -r '.commits[].id' "$GITHUB_EVENT_PATH")
+          else
+            [[ "$BASE_SHA" =~ ^[a-f0-9]{40}$ && "$HEAD_SHA" =~ ^[a-f0-9]{40}$ ]]
+            revisions=$(git rev-list "$BASE_SHA..$HEAD_SHA")
+            [[ -n "$revisions" ]] || exit 0
+            mapfile -t commits <<< "$revisions"
+          fi
 
+          tmpfile="$(mktemp)"
+          trap 'rm -f "$tmpfile"' EXIT
           for sha in "${commits[@]}"; do
-            tmpfile="$(mktemp)"
-            trap 'rm -f "$tmpfile"' EXIT
             git show -s --format=%B "$sha" > "$tmpfile"
             scripts/forbid-commit-attribution-trailers.sh "$tmpfile"
-            rm -f "$tmpfile"
-            trap - EXIT
           done
