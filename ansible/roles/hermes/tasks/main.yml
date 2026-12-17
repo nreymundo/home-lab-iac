@@ -1,5 +1,4 @@
 ---
-# Hermes VM provisioning: native installer, operator user, and sudoers.
 
 - name: Prepare Hermes installation
   ansible.builtin.import_tasks: install-prerequisites.yml

@@ -1,5 +1,4 @@
 ---
-# Hermes application and VM operator user.
 hermes_user_name: hermes
 hermes_user_state: present
 hermes_user_home: "/home/{{ hermes_user_name }}"
@@ -19,7 +18,6 @@ hermes_xdg_directories:
 hermes_sudoers_file: /etc/sudoers.d/hermes
 hermes_sudoers_file_mode: "0440"
 
-# Minimal prerequisites for the official native installer.
 hermes_prerequisite_packages:
   - git
   - curl
