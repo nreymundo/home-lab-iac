@@ -1,27 +1,11 @@
 locals {
-  zigbee2mqtt = {
-    name           = "ct-zigbee2mqtt"
-    hostname       = "ct-zigbee2mqtt"
-    target_node    = var.zigbee2mqtt_target_node
-    vmid           = 404
-    ansible_user   = "root"
-    cpu_cores      = 2
-    memory_mb      = 1024
-    swap_mb        = 1024
-    rootfs_size_gb = 4
-    proxmox_tags = [
-      "automation",
-      "zigbee2mqtt",
-    ]
-  }
-
   lxc_definitions = [
     {
-      name         = local.zigbee2mqtt.name
-      hostname     = local.zigbee2mqtt.hostname
-      target_node  = local.zigbee2mqtt.target_node
-      vmid         = local.zigbee2mqtt.vmid
-      ansible_user = local.zigbee2mqtt.ansible_user
+      name         = "ct-zigbee2mqtt"
+      hostname     = "ct-zigbee2mqtt"
+      target_node  = var.zigbee2mqtt_target_node
+      vmid         = 404
+      ansible_user = "root"
 
       template_file_id = var.zigbee2mqtt_template_file_id
       os_type          = "debian"
@@ -29,7 +13,10 @@ locals {
       unprivileged  = true
       start_on_boot = true
       started       = true
-      tags          = local.zigbee2mqtt.proxmox_tags
+      tags = [
+        "automation",
+        "zigbee2mqtt",
+      ]
 
       ssh_bootstrap = {
         enabled         = true
@@ -39,10 +26,10 @@ locals {
         wait_for_ssh    = true
       }
 
-      cpu_cores      = local.zigbee2mqtt.cpu_cores
-      memory_mb      = local.zigbee2mqtt.memory_mb
-      swap_mb        = local.zigbee2mqtt.swap_mb
-      rootfs_size_gb = local.zigbee2mqtt.rootfs_size_gb
+      cpu_cores      = 2
+      memory_mb      = 1024
+      swap_mb        = 1024
+      rootfs_size_gb = 4
 
       ip_address    = "192.168.20.4"
       ip_prefix_len = 24

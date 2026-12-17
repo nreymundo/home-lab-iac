@@ -63,18 +63,15 @@ if [[ -z "${KEYS_RAW//[[:space:]]/}" ]]; then
 fi
 
 if [[ "$FORMAT" == "cloudinit" ]]; then
-  while IFS= read -r key; do
-    [[ -z "$key" ]] && continue
-    echo "      - \"$key\""
-  done <<< "$KEYS_RAW"
-
+  prefix='      -'
 elif [[ "$FORMAT" == "kickstart" ]]; then
-  while IFS= read -r key; do
-    [[ -z "$key" ]] && continue
-    echo "sshkey --username=fedora \"$key\""
-  done <<< "$KEYS_RAW"
-
+  prefix='sshkey --username=fedora'
 else
   echo "ERROR: Unknown format '$FORMAT'. Use 'cloudinit' or 'kickstart'" >&2
   exit 1
 fi
+
+while IFS= read -r key; do
+  [[ -z "$key" ]] && continue
+  echo "$prefix \"$key\""
+done <<< "$KEYS_RAW"
