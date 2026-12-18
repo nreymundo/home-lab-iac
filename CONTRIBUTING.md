@@ -1,13 +1,10 @@
 # Contributing
 
-Guidelines for contributing to the home-lab-iac repository.
-
 ## Development Workflow
 
 ### 1. Set Up Environment
 
 ```bash
-# Clone the repository
 git clone https://github.com/nreymundo/home-lab-iac.git
 cd home-lab-iac
 ```

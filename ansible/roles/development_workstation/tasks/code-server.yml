@@ -1,5 +1,4 @@
 ---
-# syncthing.yml, which runs before this file.
 
 - name: Ensure code-server configuration directory exists
   ansible.builtin.file:

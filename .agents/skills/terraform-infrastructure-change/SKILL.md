@@ -127,22 +127,13 @@ Trivy for `terraform/` changes. Terraform `validate` and `plan` remain local.
 
 ## Anti-patterns
 
-- Hand-editing Terraform-generated inventory instead of fixing its owning
-  root. Use the file header and `ansible/README.md` to distinguish generated
-  output from Ansible-owned inventory.
+- Hand-editing generated inventory. Fix the owning Terraform root.
 - Inlining credentials in `tfvars` or root configuration.
-- Putting per-instance overrides inside `terraform/modules/`.
-- Reintroducing count-based K3s topology instead of `local.k3s.nodes`.
-- Treating `providers.tf` backend settings as cosmetic; they identify remote state.
-- Changing root outputs or inventory shape without inspecting downstream
-  Ansible grouping, host labels, and users.
-- Treating a root-owned generated inventory as a hand-maintained file; fix the
-  Terraform root and inspect the resulting generated diff instead.
-- Treating a Proxmox/Packer base-template dependency as Terraform-local;
-  downstream clone compatibility and bootstrap assumptions must be checked.
-- Repeating the full cross-layer blast-radius workflow here; use
-  `layered-impact-check` for that assessment and keep this skill focused on the
-  Terraform source change.
+- Reintroducing count-based K3s topology.
+- Changing root outputs or inventory without checking downstream Ansible
+  groups, labels, and users.
+- Changing a Proxmox/Packer base template without checking downstream
+  clone compatibility and bootstrap assumptions.
 
 ## References
 

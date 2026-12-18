@@ -1,6 +1,4 @@
 ---
-# service) running without an active login session. The dev account is
-# created by Terraform cloud-init and is never created here.
 
 - name: Enable lingering for the development user
   ansible.builtin.command:

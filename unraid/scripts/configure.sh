@@ -65,8 +65,6 @@ def authorized_keys_from_1password(tag):
     return ('\n'.join(keys) + '\n').encode('utf-8')
 
 
-
-
 def validate_keys(files):
     authorized = files.get('/boot/config/ssh/root/authorized_keys')
     lines = [] if authorized is None else [
@@ -209,18 +207,19 @@ write_file() {
 ''']
     if TERMINFO_SOURCE in files:
         script.append('command -v tic >/dev/null && command -v infocmp >/dev/null || exit 1\n')
+    checks = {
+        target: f'check_file {shlex.quote(target)} {hashlib.sha256(content).hexdigest()} 600\n'
+        for target, content in files.items()
+    }
     if apply:
-        for target, content in files.items():
-            digest = hashlib.sha256(content).hexdigest()
-            script.append(f'check_file {shlex.quote(target)} {digest} 600\n')
-    for target, content in files.items():
-        digest = hashlib.sha256(content).hexdigest()
-        script.append(f'check_file {shlex.quote(target)} {digest} 600\n')
+        script.extend(checks.values())
+    for target, check in checks.items():
+        script.append(check)
         if target == TERMINFO_SOURCE:
             script.append('terminfo_source_changed=$drift\n')
         script.append('if [ "$drift" -eq 1 ]; then\n  changed=$((changed + 1))\n')
         if apply:
-            encoded = base64.b64encode(content).decode('ascii')
+            encoded = base64.b64encode(files[target]).decode('ascii')
             script.append(f'  write_file {shlex.quote(target)} {encoded} 600\n')
         script.append(f'  printf "%s\\n" {shlex.quote(("changed " if apply else "drift ") + target)}\nfi\n')
     if TERMINFO_SOURCE in files:

@@ -1,7 +1,5 @@
 # Security
 
-Security practices and policies for the home-lab-iac repository.
-
 ## Secrets Management
 
 Sensitive data is managed per component through dedicated secret stores:

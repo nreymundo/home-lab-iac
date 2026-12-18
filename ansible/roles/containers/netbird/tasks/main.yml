@@ -7,6 +7,9 @@
 
 - name: Deploy and bootstrap NetBird
   ansible.builtin.import_tasks: deployment.yml
+  vars:
+    netbird_compose_argv: [docker, compose, -p, netbird, -f, "{{ netbird_compose_file }}"]
+    netbird_cscli_argv: "{{ netbird_compose_argv + ['exec', '-T', 'crowdsec', 'cscli'] }}"
 
 - name: Verify NetBird services and identity configuration
   ansible.builtin.import_tasks: verification.yml

@@ -17,12 +17,10 @@ common_packages:
   - htop
   - wireless-tools
 
-# SSH daemon hardening applied to all Pi hosts.
 ssh_hardening_sshd_settings:
   PermitRootLogin: "no"
   PasswordAuthentication: "no"
   ChallengeResponseAuthentication: "no"
   UsePAM: "yes"
 
-# Ensure Ansible uses the desired interpreter on Raspberry Pi hosts.
 ansible_python_interpreter: /usr/bin/python3

@@ -86,18 +86,7 @@
 
 - name: Start NetBird core services for proxy bootstrap
   ansible.builtin.command:
-    argv:
-      - docker
-      - compose
-      - -p
-      - netbird
-      - -f
-      - "{{ netbird_compose_file }}"
-      - up
-      - -d
-      - dashboard
-      - netbird-server
-      - crowdsec
+    argv: "{{ netbird_compose_argv + ['up', '-d', 'dashboard', 'netbird-server', 'crowdsec'] }}"
   changed_when: true
   when:
     - not netbird_proxy_env_stat.stat.exists
@@ -105,19 +94,7 @@
 
 - name: Wait for CrowdSec before bouncer bootstrap
   ansible.builtin.command:
-    argv:
-      - docker
-      - compose
-      - -p
-      - netbird
-      - -f
-      - "{{ netbird_compose_file }}"
-      - exec
-      - -T
-      - crowdsec
-      - cscli
-      - lapi
-      - status
+    argv: "{{ netbird_cscli_argv + ['lapi', 'status'] }}"
   register: netbird_crowdsec_bouncer_ready
   changed_when: false
   until: netbird_crowdsec_bouncer_ready.rc == 0
@@ -130,22 +107,7 @@
 
 - name: Create CrowdSec Traefik bouncer credentials
   ansible.builtin.command:
-    argv:
-      - docker
-      - compose
-      - -p
-      - netbird
-      - -f
-      - "{{ netbird_compose_file }}"
-      - exec
-      - -T
-      - crowdsec
-      - cscli
-      - bouncers
-      - add
-      - netbird-traefik
-      - -o
-      - raw
+    argv: "{{ netbird_cscli_argv + ['bouncers', 'add', 'netbird-traefik', '-o', 'raw'] }}"
   register: netbird_traefik_bouncer_command
   changed_when: true
   no_log: true
@@ -184,16 +146,7 @@
 
 - name: Start Traefik after bouncer bootstrap
   ansible.builtin.command:
-    argv:
-      - docker
-      - compose
-      - -p
-      - netbird
-      - -f
-      - "{{ netbird_compose_file }}"
-      - up
-      - -d
-      - traefik
+    argv: "{{ netbird_compose_argv + ['up', '-d', 'traefik'] }}"
   changed_when: true
   when:
     - not netbird_proxy_env_stat.stat.exists
@@ -201,42 +154,14 @@
 
 - name: List installed CrowdSec collections
   ansible.builtin.command:
-    argv:
-      - docker
-      - compose
-      - -p
-      - netbird
-      - -f
-      - "{{ netbird_compose_file }}"
-      - exec
-      - -T
-      - crowdsec
-      - cscli
-      - collections
-      - list
-      - -o
-      - json
+    argv: "{{ netbird_cscli_argv + ['collections', 'list', '-o', 'json'] }}"
   register: netbird_crowdsec_installed_collections
   changed_when: false
   when: not ansible_check_mode
 
 - name: Remove persisted CrowdSec SSH collection
   ansible.builtin.command:
-    argv:
-      - docker
-      - compose
-      - -p
-      - netbird
-      - -f
-      - "{{ netbird_compose_file }}"
-      - exec
-      - -T
-      - crowdsec
-      - cscli
-      - collections
-      - remove
-      - crowdsecurity/linux
-      - --purge
+    argv: "{{ netbird_cscli_argv + ['collections', 'remove', 'crowdsecurity/linux', '--purge'] }}"
   changed_when: true
   when:
     - not ansible_check_mode
@@ -247,41 +172,14 @@
 
 - name: List installed CrowdSec parsers
   ansible.builtin.command:
-    argv:
-      - docker
-      - compose
-      - -p
-      - netbird
-      - -f
-      - "{{ netbird_compose_file }}"
-      - exec
-      - -T
-      - crowdsec
-      - cscli
-      - parsers
-      - list
-      - -o
-      - json
+    argv: "{{ netbird_cscli_argv + ['parsers', 'list', '-o', 'json'] }}"
   register: netbird_crowdsec_installed_parsers
   changed_when: false
   when: not ansible_check_mode
 
 - name: Install non-syslog parser for Traefik Docker logs
   ansible.builtin.command:
-    argv:
-      - docker
-      - compose
-      - -p
-      - netbird
-      - -f
-      - "{{ netbird_compose_file }}"
-      - exec
-      - -T
-      - crowdsec
-      - cscli
-      - parsers
-      - install
-      - crowdsecurity/syslog-logs
+    argv: "{{ netbird_cscli_argv + ['parsers', 'install', 'crowdsecurity/syslog-logs'] }}"
   changed_when: true
   when:
     - not ansible_check_mode
@@ -305,23 +203,9 @@
 
 - name: Create NetBird proxy access token
   ansible.builtin.command:
-    argv:
-      - docker
-      - compose
-      - -p
-      - netbird
-      - -f
-      - "{{ netbird_compose_file }}"
-      - exec
-      - -T
-      - netbird-server
-      - /go/bin/netbird-server
-      - token
-      - create
-      - --name
-      - default-proxy
-      - --config
-      - /etc/netbird/config.yaml
+    argv: >-
+      {{ netbird_compose_argv + ['exec', '-T', 'netbird-server', '/go/bin/netbird-server',
+         'token', 'create', '--name', 'default-proxy', '--config', '/etc/netbird/config.yaml'] }}
   register: netbird_proxy_token_command
   changed_when: true
   no_log: true
@@ -331,19 +215,7 @@
 
 - name: Wait for CrowdSec before proxy bootstrap
   ansible.builtin.command:
-    argv:
-      - docker
-      - compose
-      - -p
-      - netbird
-      - -f
-      - "{{ netbird_compose_file }}"
-      - exec
-      - -T
-      - crowdsec
-      - cscli
-      - lapi
-      - status
+    argv: "{{ netbird_cscli_argv + ['lapi', 'status'] }}"
   register: netbird_crowdsec_ready
   changed_when: false
   until: netbird_crowdsec_ready.rc == 0
@@ -355,22 +227,7 @@
 
 - name: Create CrowdSec proxy bouncer credentials
   ansible.builtin.command:
-    argv:
-      - docker
-      - compose
-      - -p
-      - netbird
-      - -f
-      - "{{ netbird_compose_file }}"
-      - exec
-      - -T
-      - crowdsec
-      - cscli
-      - bouncers
-      - add
-      - netbird-proxy
-      - -o
-      - raw
+    argv: "{{ netbird_cscli_argv + ['bouncers', 'add', 'netbird-proxy', '-o', 'raw'] }}"
   register: netbird_crowdsec_bouncer_command
   changed_when: true
   no_log: true
@@ -396,15 +253,7 @@
 
 - name: Validate NetBird Docker Compose configuration
   ansible.builtin.command:
-    argv:
-      - docker
-      - compose
-      - -p
-      - netbird
-      - -f
-      - "{{ netbird_compose_file }}"
-      - config
-      - --quiet
+    argv: "{{ netbird_compose_argv + ['config', '--quiet'] }}"
   changed_when: false
   when: not ansible_check_mode
 

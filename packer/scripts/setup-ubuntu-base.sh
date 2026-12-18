@@ -1,7 +1,6 @@
 #!/bin/bash
 set -euo pipefail
 
-# Non-interactive mode
 export DEBIAN_FRONTEND=noninteractive
 
 ubuntu_release="${UBUNTU_RELEASE:-Ubuntu}"
@@ -14,14 +13,13 @@ apt-get upgrade -y
 
 # GPU support tools (other packages already installed via cloud-init)
 apt-get install -y \
-    libdrm-dev \
-    libelf-dev
+  libdrm-dev \
+  libelf-dev
 
 timedatectl set-ntp true
 
 echo "==> 2. K3s Prerequisites: Kernel Modules"
-# These are required by K3s and should be in the base image
-cat <<EOF | tee /etc/modules-load.d/k3s.conf
+cat << EOF | tee /etc/modules-load.d/k3s.conf
 overlay
 br_netfilter
 EOF
@@ -31,8 +29,7 @@ modprobe overlay
 modprobe br_netfilter
 
 echo "==> 3. K3s Prerequisites: Sysctl Configuration"
-# Kernel parameters for Kubernetes networking
-cat <<EOF | tee /etc/sysctl.d/k3s.conf
+cat << EOF | tee /etc/sysctl.d/k3s.conf
 net.bridge.bridge-nf-call-iptables  = 1
 net.bridge.bridge-nf-call-ip6tables = 1
 net.ipv4.ip_forward                 = 1
@@ -40,7 +37,6 @@ EOF
 sysctl --system
 
 echo "==> 4. K3s Prerequisites: Disable Swap"
-# K3s requires swap to be disabled
 swapoff -a
 sed -i '/ swap / s/^\(.*\)$/#\1/g' /etc/fstab
 
@@ -51,7 +47,7 @@ passwd -l root
 # generate host keys once, then preserve them across later cloud-init reruns.
 rm -f /etc/ssh/ssh_host_*
 install -d -m 0755 /etc/cloud/cloud.cfg.d
-cat >/etc/cloud/cloud.cfg.d/99-preserve-ssh-host-keys.cfg <<'EOF'
+cat > /etc/cloud/cloud.cfg.d/99-preserve-ssh-host-keys.cfg << 'EOF'
 ssh_deletekeys: false
 ssh_genkeytypes:
   - rsa
@@ -76,7 +72,6 @@ rm -f /var/lib/apt/periodic/update-success-stamp
 rm -rf /tmp/*
 rm -rf /var/tmp/*
 
-# Clear bash history
 rm -f /root/.bash_history
 rm -f /home/ubuntu/.bash_history
 history -c

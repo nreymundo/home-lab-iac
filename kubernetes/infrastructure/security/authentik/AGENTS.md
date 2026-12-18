@@ -13,13 +13,12 @@ provider or secret:
   token validation, session handling, or app-specific role mapping. It uses the
   replicated `<app>-sso-secret` contract below.
 - Traefik forward-auth is for an app protected at the ingress boundary by the
-  shared Gatekeeper proxy/outpost. A proxy-only app does **not** need native
-  provider credentials or an app-specific SSO Secret. Use the existing
+  shared Gatekeeper proxy/outpost. For a proxy-only route, do not create an
+  app-specific provider, source credential, or SSO Secret. Use the existing
   `traefik-gatekeeper-auth-chain@kubernetescrd` unless an exact sibling proves
   that a special middleware chain is required.
-- Configure both only when two independent flows are explicitly required and
-  test them separately; do not create native credentials to make a proxy route
-  look complete.
+- Configure both only when two independent flows are explicitly required.
+  Test them separately.
 
 ## Native OIDC Client Contract
 
@@ -79,8 +78,7 @@ session-signing secret.
   callback loop.
 - Include new Authentik middleware/callback resources in
   `config/kustomization.yaml` and new Traefik chains in the Traefik config
-  Kustomization. Do not make a new app-specific provider or source credential
-  for a proxy-only route.
+  Kustomization.
 
 ## Reconciliation ordering
 

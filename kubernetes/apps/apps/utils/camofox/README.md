@@ -46,15 +46,14 @@ copy of this key in Authentik. Camofox uses `ACCESS_KEY` for both
 Hermes sends a single Bearer credential. `ADMIN_KEY` is a separate credential
 for `/stop`; Hermes does not need it.
 
-The human and machine routes are two authentication methods for the same
-trusted browser service. Session `userId` values separate browser state but
-are not user authorization boundaries. API-key holders and admitted human
-operators must be trusted with all sessions on this instance.
+The human and machine routes authenticate differently but share one browser
+service. Session `userId` values separate browser state but do not enforce
+authorization. Grant access only to operators and API-key holders you trust
+with every session on this instance.
 
 ## Custom icon
 
-Authentik and Homepage reference the Camofox SVG hosted on the assets service.
-The object is `assets/icons/camofox.svg` on Garage, served as
+Authentik and Homepage use `assets/icons/camofox.svg` on Garage, served as
 `image/svg+xml` at `https://assets.web.<cluster-domain>/icons/camofox.svg`.
 
 ## Hermes activation

@@ -1,7 +1,6 @@
 # Kubernetes Bootstrap Runbook
 
-This runbook covers rebuilding the Kubernetes and Flux-managed cluster state from
-this repository. It intentionally focuses on `kubernetes/` desired state. VM/node
+This runbook covers restoring Kubernetes and Flux state from `kubernetes/`. VM/node
 creation, Terraform, and general host provisioning are out of scope except where
 K3s registry mirror settings affect Kubernetes bootstrap.
 
@@ -266,9 +265,7 @@ CNPG restore is not an in-place operation. Prefer creating a new restored
 Cluster, validating it, then cutting the application over or replacing the old
 cluster intentionally through GitOps.
 
-Example recovery shape matching this repository:
-
-Use this as a fragment, not a complete manifest. Copy required storage,
+Use this recovery example as a fragment, not a complete manifest. Copy required storage,
 PostgreSQL image/version, extensions, resources, and database credentials from
 the owning Cluster. Before cutover verify recovery and application queries,
 then update consumers and the backup schedule to target the restored cluster.

@@ -16,7 +16,7 @@ if [ ! -f "$message_file" ]; then
   exit 2
 fi
 
-python3 - "$message_file" <<'PY'
+python3 - "$message_file" << 'PY'
 import subprocess
 import pathlib
 import re
@@ -57,8 +57,7 @@ comment_prefix = get_comment_prefix()
 subject_line = None
 
 violations = []
-for line_number, raw_line in enumerate(message_path.read_text().splitlines(), start=1):
-    line = raw_line.rstrip("\r")
+for line_number, line in enumerate(message_path.read_text().splitlines(), start=1):
     if line.startswith(comment_prefix):
         continue
     if subject_line is None and line.strip():

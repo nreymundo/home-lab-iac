@@ -6,7 +6,7 @@ cluster.
 
 Playbooks select hosts and compose the reusable roles under `roles/`.
 Inventory variables select fleet policy; role defaults describe the available
-options. Start with the playbook for the operation you intend to perform.
+options.
 
 ## Choose a playbook
 
@@ -84,7 +84,7 @@ ANSIBLE_CONFIG=ansible/ansible.cfg ansible-playbook ansible/playbooks/ubuntu.yml
 ANSIBLE_CONFIG=ansible/ansible.cfg ansible-playbook ansible/playbooks/ubuntu.yml --syntax-check
 ```
 
-For an intended live run, use the selected playbook's guide and limit the hosts.
+For live runs, follow the playbook's guide and limit the hosts.
 `--check` connects to targets and may execute read-only probes; tasks explicitly
 skipped in check mode are not validated by it. Narrow tags can depend on an
 earlier full run.
@@ -99,9 +99,8 @@ See [AGENTS.md](AGENTS.md) for editing rules.
 
 ## Reruns and feature switches
 
-An unchanged checkout does not guarantee a change-free run: enabled package
-upgrades, image pulls, and upstream release discovery can pick up new versions.
-Keep the operation's update policy in mind when rerunning a playbook.
+Even with an unchanged checkout, enabled package upgrades, image pulls, and
+upstream release discovery can pick up new versions on reruns.
 
 | Concern | Current ownership and rerun behavior |
 |---------|---------------------------------------|
@@ -111,8 +110,7 @@ Keep the operation's update policy in mind when rerunning a playbook.
 | Cockpit | Disabling it removes previously role-managed access/packages; an installation never managed by the role is left alone. See the [role guide](roles/cockpit/README.md). |
 | Host power | Backend `none` relinquishes managed policy; kernel values may persist until reboot. See the [role guide](roles/host_power/README.md). |
 
-Other feature switches retain their role-specific semantics. Inspect the role's
-defaults and tasks rather than assuming `false` means uninstall or cleanup.
+Check each role's defaults and tasks before assuming `false` means uninstall or cleanup.
 
 ## Role task organization
 
@@ -124,10 +122,14 @@ The larger roles use role-local task files, imported in execution order from
 | `hermes` | `install-prerequisites`, `identity`, `install`, `default-gateway` |
 | `netbird` | `secrets`, `networking`, `deployment`, `verification` |
 | `comfyui` | `preflight`, `deployment`, `openai-api`, `idle-restart`, `models`, `services` |
-These use static `ansible.builtin.import_tasks` so existing tasks remain
-visible to `--list-tasks` and selectable through `--start-at-task`, with
-their original ordering, conditions, tags, and handler notifications.
-Templates and handlers remain owned by their existing roles.
+
+Static `ansible.builtin.import_tasks` keeps tasks visible to `--list-tasks`
+and selectable through `--start-at-task`. It preserves task order, conditions,
+tags, and handler notifications.
+
+The `development_workstation` role expects Terraform cloud-init to create the
+development account. `syncthing.yml` enables lingering before `code-server.yml`
+runs so both user services can run without an active login session.
 
 Homebrew keeps OS-specific prerequisites in `os-debian.yml` and `os-fedora.yml`;
 both import the shared `bootstrap.yml` before formula installation. Its outer
@@ -147,11 +149,10 @@ quiet fan policy service unit, and NetBird's CrowdSec acquisition config.
 
 ## Development workstation repository keys
 
-The development playbook refreshes the HashiCorp signing key before the
-`common` role's APT operations when its repository source is already
-configured. This lets existing hosts recover from upstream signing-key
-rotations without failing before the development role runs. Fresh hosts
-still configure the repository through the development role.
+If the HashiCorp repository is already configured, the development playbook
+refreshes its signing key before `common` runs APT. This prevents a key
+rotation from blocking the playbook. On fresh hosts, the development role
+configures the repository.
 
 `roles/development_workstation/tasks/hashicorp-key.yml` downloads the official
 key into the existing root-owned staging directory, converts it there, and
