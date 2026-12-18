@@ -31,30 +31,6 @@ model_list:
       supports_vision: true
       supports_reasoning: false
 
-  - model_name: ollama_chat/deepseek-v4-pro:0813
-    litellm_params:
-      model: ollama_chat/deepseek-v4-pro:0813
-      litellm_credential_name: ollama-cloud
-      input_cost_per_token: 0.00000132
-      cache_read_input_token_cost: 0.000000044
-      output_cost_per_token: 0.00000396
-    model_info:
-      mode: chat
-      max_input_tokens: 1048576
-      supports_function_calling: true
-      supports_vision: false
-      supports_reasoning: true
-      supports_response_schema: false
-      off_peak_pricing:
-        windows:
-          - weekdays: [mon, tue, wed, thu, fri]
-            hours_utc: ["00:00-12:00", "18:00-00:00"]
-          - weekdays: [sat, sun]
-            hours_utc: "00:00-00:00"
-        input_cost_per_token: 0.00000066
-        cache_read_input_token_cost: 0.000000022
-        output_cost_per_token: 0.00000198
-
   - model_name: ollama_chat/deepseek-v4.1-flash
     litellm_params:
       model: ollama_chat/deepseek-v4.1-flash
@@ -154,21 +130,6 @@ model_list:
       max_input_tokens: 262144
       supports_function_calling: true
       supports_vision: true
-      supports_reasoning: true
-      supports_response_schema: false
-
-  - model_name: ollama_chat/glm-5.2
-    litellm_params:
-      model: ollama_chat/glm-5.2
-      litellm_credential_name: ollama-cloud
-      input_cost_per_token: 0.0000014
-      cache_read_input_token_cost: 0.00000026
-      output_cost_per_token: 0.0000044
-    model_info:
-      mode: chat
-      max_input_tokens: 1048576
-      supports_function_calling: true
-      supports_vision: false
       supports_reasoning: true
       supports_response_schema: false
 
@@ -277,36 +238,6 @@ model_list:
       supports_reasoning: true
       supports_response_schema: false
 
-  - model_name: ollama_chat/kimi-k2.6
-    litellm_params:
-      model: ollama_chat/kimi-k2.6
-      litellm_credential_name: ollama-cloud
-      input_cost_per_token: 0.00000095
-      cache_read_input_token_cost: 0.00000016
-      output_cost_per_token: 0.000004
-    model_info:
-      mode: chat
-      max_input_tokens: 262144
-      supports_function_calling: true
-      supports_vision: true
-      supports_reasoning: true
-      supports_response_schema: false
-
-  - model_name: ollama_chat/kimi-k2.7-code
-    litellm_params:
-      model: ollama_chat/kimi-k2.7-code
-      litellm_credential_name: ollama-cloud
-      input_cost_per_token: 0.00000095
-      cache_read_input_token_cost: 0.00000019
-      output_cost_per_token: 0.000004
-    model_info:
-      mode: chat
-      max_input_tokens: 262144
-      supports_function_calling: true
-      supports_vision: true
-      supports_reasoning: true
-      supports_response_schema: false
-
   - model_name: ollama_chat/kimi-k3
     litellm_params:
       model: ollama_chat/kimi-k3
@@ -404,21 +335,6 @@ model_list:
       input_cost_per_token: 0.0000007
       cache_read_input_token_cost: 0.00000007
       output_cost_per_token: 0.0000021
-    model_info:
-      mode: chat
-      max_input_tokens: 1048576
-      supports_function_calling: true
-      supports_vision: true
-      supports_reasoning: true
-      supports_response_schema: false
-
-  - model_name: ollama_chat/muse-spark-open
-    litellm_params:
-      model: ollama_chat/muse-spark-open
-      litellm_credential_name: ollama-cloud
-      input_cost_per_token: 0.00000125
-      cache_read_input_token_cost: 0.00000015
-      output_cost_per_token: 0.00000425
     model_info:
       mode: chat
       max_input_tokens: 1048576
