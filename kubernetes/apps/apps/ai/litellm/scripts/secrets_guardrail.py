@@ -179,7 +179,7 @@ _BINARY_OBJECT_TYPES = {
     "input_image",
     "video",
 }
-_LOCAL_MODEL_PREFIXES = ("local/", "hosted_vllm/", "idleforge/")
+_LOCAL_MODEL_PREFIXES = ("local/", "hosted_vllm/")
 
 
 def _request_call_state(data: Any = None) -> dict[str, Any] | None:
