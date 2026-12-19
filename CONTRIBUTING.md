@@ -353,10 +353,8 @@ chore(deps): update helm chart versions
 
 ## Renovate
 
-The repository uses Renovate for dependency updates:
+`renovate.json` defines the dependency update policy:
 
-- Package rules define automerge eligibility and minimum release age; see `renovate.json` for the current policy
-- Major updates require manual review
+- Package rules define automerge eligibility and minimum release age.
+- Major updates require manual review.
 - Package rules group related updates, including observability, networking, and selected application stacks.
-
-See `renovate.json` for configuration details.

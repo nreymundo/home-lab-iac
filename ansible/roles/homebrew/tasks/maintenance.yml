@@ -7,7 +7,7 @@
   loop: "{{ homebrew_taps }}"
   become: true
   become_user: "{{ homebrew_user }}"
-  environment:
+  environment: &brew_noninteractive
     HOME: "{{ getent_passwd[homebrew_user][4] }}"
     NONINTERACTIVE: "1"
   when: not ansible_check_mode or homebrew_brew_binary.stat.exists
@@ -31,9 +31,7 @@
   loop: "{{ homebrew_casks }}"
   become: true
   become_user: "{{ homebrew_user }}"
-  environment:
-    HOME: "{{ getent_passwd[homebrew_user][4] }}"
-    NONINTERACTIVE: "1"
+  environment: *brew_noninteractive
   changed_when: true
   when:
     - not ansible_check_mode
@@ -58,9 +56,7 @@
   loop: "{{ homebrew_casks }}"
   become: true
   become_user: "{{ homebrew_user }}"
-  environment:
-    HOME: "{{ getent_passwd[homebrew_user][4] }}"
-    NONINTERACTIVE: "1"
+  environment: *brew_noninteractive
   changed_when: true
   when:
     - not ansible_check_mode

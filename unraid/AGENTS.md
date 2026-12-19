@@ -11,10 +11,9 @@ Read [the repository-wide rules](../AGENTS.md) first. These rules apply througho
 
 ## Image Updates
 
-- Image updates belong to Unraid and Compose Manager, not Renovate or repository version bumps.
+- Preserve the Unraid and Compose Manager image update workflow during deployment. Do not use Renovate or repository version bumps.
 - Use publisher-supported moving image tags. Do not pin release versions or image digests unless the user explicitly requests it.
 - Do not invent a moving tag or silently switch image publishers. If the chosen publisher has no suitable moving tag, explain that constraint before proceeding.
-- Do not change the existing Unraid update workflow as part of deploying a container.
 - Garage uses `junkerderprovinz/garage:latest`, the Unraid Community Applications image.
 
 ## Scope
@@ -27,9 +26,8 @@ Read [the repository-wide rules](../AGENTS.md) first. These rules apply througho
 - Check the Unraid Community Applications template before choosing an upstream image or declaring that no rolling image exists.
 - Prepare and validate the Compose definition first. Let Compose Manager pull the image during deployment; do not pull it manually during preparation.
 - Reuse managed-file deployment and Compose Manager. Do not add a separate deployment framework for a container.
-- Every Unraid application needs a working icon from Community Applications or the publisher.
+- For every application, use an icon from Community Applications or the publisher and verify both icons before completing deployment.
 - Set the container's `net.unraid.docker.icon` label in its Compose file and the project's `icon_url` file in `config.yaml`. Compose Manager does not fall back to the container label for the stack icon.
-- Verify both icons before considering deployment complete.
 
 ## Verification
 

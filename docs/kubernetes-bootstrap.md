@@ -7,37 +7,32 @@ K3s registry mirror settings affect Kubernetes bootstrap.
 ## Source Of Truth
 
 - Flux root: `kubernetes/clusters/production`
-- Flux bootstrap manifests: `kubernetes/clusters/production/flux-system`
-- Ordered reconciliation layer: `kubernetes/clusters/production/ks`
+- Generated Flux bootstrap manifests: `kubernetes/clusters/production/flux-system`.
+  Do not hand-edit these files during a normal rebuild.
+- Hand-maintained reconciliation order: `kubernetes/clusters/production/ks`
 - Shared infrastructure manifests: `kubernetes/infrastructure`
 - Workload manifests: `kubernetes/apps/apps`
 - PVC catalog: `kubernetes/apps/storage`
 - Shared components: `kubernetes/components`
 
-Do not hand-edit generated Flux files under
-`kubernetes/clusters/production/flux-system` during a normal rebuild. The
-hand-maintained ordering layer is `kubernetes/clusters/production/ks`.
-
 ## Registry: Embedded Peer Sharing And Direct Upstream
 
 Image pulls resolve in two layers:
 
-1. **Embedded registry peer sharing** — every node runs the K3s embedded
-   registry (`--embedded-registry`, from `k3s_embedded_registry_enabled` in
-   `ansible/roles/k3s/defaults/main.yml`), which serves that node's locally
-   cached images to peer nodes. Peer pulls run over inter-node TCP `5001`; see
-   the firewall requirements in [SECURITY.md](../SECURITY.md).
-2. **Direct upstream fallback** — when no peer has the image, K3s pulls directly
-   from the upstream registry (for example `registry-1.docker.io`). The K3s role
-   does not pass `--disable-default-registry-endpoint`, so this fallback is on by
-   default with no extra configuration.
+1. Each node runs the K3s embedded registry (`--embedded-registry`) and serves
+   cached images to peers over TCP `5001`. See the firewall requirements in
+   [SECURITY.md](../SECURITY.md).
+2. If no peer has the image, K3s pulls directly from the upstream registry
+   (for example `registry-1.docker.io`). The role omits
+   `--disable-default-registry-endpoint` to keep this fallback enabled.
 
 ### Bring-Up
 
-The K3s role enables the embedded
-registry by default (`k3s_embedded_registry_enabled: true`) and renders
-`/etc/rancher/k3s/registries.yaml` on each node. Direct upstream fallback is also
-on by default, so no extra vars are required:
+The defaults in `ansible/roles/k3s/defaults/main.yml` enable peer sharing
+(`k3s_embedded_registry_enabled: true`) and mirror all pulls
+(`k3s_registry_mirrors: { "*": {} }`) without forcing endpoints or rewrites.
+No extra variables are required for peer sharing or upstream fallback.
+For a fresh cluster, run:
 
 ```bash
 cd ansible
@@ -49,12 +44,9 @@ join. Fresh bootstrap is explicit and rejects existing datastores. See
 [K3s provisioning](k3s-provisioning.md) for host/storage preparation,
 administrative access and rolling upgrades.
 
-Mirror configuration is the wildcard `k3s_registry_mirrors: { "*": {} }` in
-`ansible/roles/k3s/defaults/main.yml`, which lets the embedded registry intercept
-all pulls without forcing specific endpoints or rewrites, and lets any miss fall
-through to upstream. The K3s role no longer requires `CLUSTER_DOMAIN` for mirror
-rendering. After the run, confirm the rendered `/etc/rancher/k3s/registries.yaml`
-on a node shows only the wildcard mirror.
+The role renders `/etc/rancher/k3s/registries.yaml` on each node without
+requiring `CLUSTER_DOMAIN`. After the run, check that the only mirror is the
+wildcard.
 
 ### Docker Hub Node Authentication Is Manual
 

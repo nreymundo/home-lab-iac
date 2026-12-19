@@ -36,7 +36,7 @@
   changed_when: false
   check_mode: false
   no_log: true
-  when:
+  when: &load_keys_from_1password
     - ssh_hardening_authorized_keys is none
     - lookup('ansible.builtin.env', 'IAC_1PASSWORD_VAULT_ID') | length > 0
     - ssh_hardening_authorized_keys_1password_tag is not none
@@ -60,10 +60,7 @@
   changed_when: false
   check_mode: false
   no_log: true
-  when:
-    - ssh_hardening_authorized_keys is none
-    - lookup('ansible.builtin.env', 'IAC_1PASSWORD_VAULT_ID') | length > 0
-    - ssh_hardening_authorized_keys_1password_tag is not none
+  when: *load_keys_from_1password
 
 - name: Require authorized SSH keys from 1Password
   ansible.builtin.assert:
@@ -77,10 +74,7 @@
   run_once: true
   changed_when: false
   check_mode: false
-  when:
-    - ssh_hardening_authorized_keys is none
-    - lookup('ansible.builtin.env', 'IAC_1PASSWORD_VAULT_ID') | length > 0
-    - ssh_hardening_authorized_keys_1password_tag is not none
+  when: *load_keys_from_1password
 
 - name: Resolve effective SSH hardening inputs
   ansible.builtin.set_fact:

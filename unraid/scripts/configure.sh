@@ -16,6 +16,7 @@ import sys
 
 
 ROOT = Path(os.environ['UNRAID_ROOT'])
+AUTHORIZED_KEYS = '/boot/config/ssh/root/authorized_keys'
 TERMINFO_SOURCE = '/boot/config/terminfo.src'
 TERMINALS = ('xterm-kitty', 'xterm-ghostty', 'tmux-256color')
 
@@ -32,13 +33,13 @@ def run(command, data=None):
 
 
 def valid_target(target):
-    if not isinstance(target, str) or str(Path(target)) != target:
+    if not isinstance(target, str):
         return False
     path = Path(target)
-    if not path.is_absolute() or '..' in path.parts:
+    if str(path) != target or not path.is_absolute() or '..' in path.parts:
         return False
     return (
-        target in ('/boot/config/go', '/boot/config/stop', '/boot/config/ssh/root/authorized_keys', TERMINFO_SOURCE)
+        target in ('/boot/config/go', '/boot/config/stop', AUTHORIZED_KEYS, TERMINFO_SOURCE)
         or target.startswith('/boot/config/plugins/')
     )
 
@@ -66,11 +67,13 @@ def authorized_keys_from_1password(tag):
 
 
 def validate_keys(files):
-    authorized = files.get('/boot/config/ssh/root/authorized_keys')
-    lines = [] if authorized is None else [
+    authorized = files.get(AUTHORIZED_KEYS)
+    if authorized is None:
+        return
+    lines = [
         line for line in authorized.splitlines() if line.strip() and not line.lstrip().startswith(b'#')
     ]
-    if authorized is not None and not lines:
+    if not lines:
         fail('authorized_keys must contain at least one key')
     for line in lines:
         run(['ssh-keygen', '-l', '-f', '/dev/stdin'], line + b'\n')
@@ -150,7 +153,7 @@ def load_configuration(manifest):
         elif kind == 'content':
             value = entry[kind].encode('utf-8')
         elif kind == 'onepassword_tag':
-            if target != '/boot/config/ssh/root/authorized_keys':
+            if target != AUTHORIZED_KEYS:
                 fail('1Password public keys must target root authorized_keys')
             value = authorized_keys_from_1password(entry[kind])
         elif kind == 'sops_env':
@@ -173,6 +176,7 @@ def load_configuration(manifest):
 
 
 def reconcile(files, host, apply):
+    status = 'changed' if apply else 'drift'
     script = [r'''set -eu
 umask 077
 if [ "$(id -u)" != 0 ]; then echo 'SSH user must be root' >&2; exit 1; fi
@@ -221,7 +225,7 @@ write_file() {
         if apply:
             encoded = base64.b64encode(files[target]).decode('ascii')
             script.append(f'  write_file {shlex.quote(target)} {encoded} 600\n')
-        script.append(f'  printf "%s\\n" {shlex.quote(("changed " if apply else "drift ") + target)}\nfi\n')
+        script.append(f'  printf "%s\\n" {shlex.quote(status + " " + target)}\nfi\n')
     if TERMINFO_SOURCE in files:
         terminals = ' '.join(shlex.quote(name) for name in TERMINALS)
         script.append('terminfo_missing=0\n')
@@ -232,7 +236,7 @@ write_file() {
         if apply:
             script.append(f'  (umask 022; tic -x -o /usr/share/terminfo {shlex.quote(TERMINFO_SOURCE)})\n')
             script.append(f'  for terminal in {terminals}; do infocmp -x "$terminal" >/dev/null; done\n')
-        script.append(f'  echo {shlex.quote(("changed" if apply else "drift") + " system terminfo")}\nfi\n')
+        script.append(f'  echo {shlex.quote(status + " system terminfo")}\nfi\n')
     script.append('printf "changed=%s\\n" "$changed"\n')
     if not apply:
         script.append('[ "$changed" -eq 0 ] || exit 2\n')

@@ -15,33 +15,23 @@ args[listen] = f"127.0.0.1:{backend_port}"
 
 
 def translate(path, body):
-    if path not in {
-        "/v1/responses", "/v/responses", "/v1/responses/input_tokens",
-        "/v1/completions", "/v/completions", "/completion",
-        "/v1/messages", "/v1/messages/count_tokens",
-    }:
+    responses = path in {"/v1/responses", "/v/responses", "/v1/responses/input_tokens"}
+    messages = path in {"/v1/messages", "/v1/messages/count_tokens"}
+    if not responses and not messages and path not in {"/v1/completions", "/v/completions", "/completion"}:
         return body
     data = json.loads(body)
     effort = data.pop("reasoning_effort", None)
-    if path in {"/v1/responses", "/v/responses", "/v1/responses/input_tokens"}:
-        if effort is not None:
-            reasoning = data.get("reasoning") or {}
-            reasoning["effort"] = effort
-            data["reasoning"] = reasoning
+    if messages and effort == "none":
+        data["thinking"] = {"type": "disabled"}
+    elif (responses or messages) and effort is not None:
+        key = "reasoning" if responses else "output_config"
+        config = data.get(key) or {}
+        config["effort"] = effort
+        data[key] = config
+    if responses or path == "/completion":
         default_limit = data.pop("max_tokens", None)
         if default_limit is not None:
-            data.setdefault("max_output_tokens", default_limit)
-    elif path in {"/v1/messages", "/v1/messages/count_tokens"}:
-        if effort == "none":
-            data["thinking"] = {"type": "disabled"}
-        elif effort is not None:
-            output_config = data.get("output_config") or {}
-            output_config["effort"] = effort
-            data["output_config"] = output_config
-    elif path == "/completion":
-        default_limit = data.pop("max_tokens", None)
-        if default_limit is not None:
-            data.setdefault("n_predict", default_limit)
+            data.setdefault("max_output_tokens" if responses else "n_predict", default_limit)
     return json.dumps(data, separators=(",", ":")).encode()
 
 

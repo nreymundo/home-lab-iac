@@ -91,7 +91,7 @@
   ansible.builtin.dnf:
     name: dnf-automatic
     state: present
-  when:
+  when: &redhat_unattended_upgrades
     - ansible_os_family == 'RedHat'
     - lxc_bootstrap_enable_unattended_upgrades | bool
 
@@ -102,9 +102,7 @@
     owner: root
     group: root
     mode: "0644"
-  when:
-    - ansible_os_family == 'RedHat'
-    - lxc_bootstrap_enable_unattended_upgrades | bool
+  when: *redhat_unattended_upgrades
 
 - name: Ensure Fedora/RedHat dnf-automatic timer override directory exists
   ansible.builtin.file:
@@ -113,9 +111,7 @@
     owner: root
     group: root
     mode: "0755"
-  when:
-    - ansible_os_family == 'RedHat'
-    - lxc_bootstrap_enable_unattended_upgrades | bool
+  when: *redhat_unattended_upgrades
 
 - name: Configure Fedora/RedHat dnf-automatic timer schedule
   ansible.builtin.template:
@@ -124,9 +120,7 @@
     owner: root
     group: root
     mode: "0644"
-  when:
-    - ansible_os_family == 'RedHat'
-    - lxc_bootstrap_enable_unattended_upgrades | bool
+  when: *redhat_unattended_upgrades
 
 - name: Enable Fedora/RedHat dnf-automatic timer
   ansible.builtin.systemd:

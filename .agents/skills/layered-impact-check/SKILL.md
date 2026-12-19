@@ -60,18 +60,13 @@ read the relevant subtree `AGENTS.md` before claiming an impact assessment.
 5. When a Packer template is involved, enumerate every Terraform root that
    clones its template name and check image, cloud-init, disk, user, and
    bootstrap compatibility before treating the change as local.
-6. Return the impact and validation chain, but hand implementation to the
-   layer-specific skill (`terraform-infrastructure-change`,
-   `ansible-role-playbook-change`, or the applicable Packer/Kubernetes skill).
+6. Report the impact and validation chain. Hand implementation to the owning
+   skills listed under Validation handoff.
 
 ## Impact matrix
 
-Map each changed path to its source-of-truth owner, then walk downstream. For a
-Terraform root, follow `ansible_inventory.tf` and its `local_file` output to the
-exact generated inventory before assessing Ansible impact. Inspect the generated
-diff, then validate the playbooks, group variables, host variables, and group
-assumptions that consume it. A generated file is evidence of the root output,
-not an edit target.
+Walk downstream from each changed path's owner. Treat generated files as
+evidence of the root output only.
 
 | Changed in | Likely downstream impact | Verify |
 |---|---|---|

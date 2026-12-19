@@ -3,20 +3,17 @@
 Read [the repository-wide rules](../AGENTS.md) first. This file covers Packer-specific editing rules.
 
 ## What This Subtree Owns
-- Each template directory is a build root with its own Packer configuration, variables, and entry point. Discover roots by locating `*.pkr.hcl` files.
+- Each template directory is a build root with its own Packer configuration, variables, and entry point. Discover roots by `*.pkr.hcl`. Never document or depend on a fixed list of template names.
 - [`scripts/`](scripts/) contains shared build, answer-file generation, and provisioning helpers. Check which roots call a helper before changing it.
-- The build roots produce reusable Proxmox VM templates. Check Terraform clone consumers before changing template names, disk layouts, guest users, or cloud-init behavior.
+- Build roots produce reusable Proxmox VM templates. Before editing, check Terraform clone consumers for assumptions about template names, disk layouts, guest users, and cloud-init.
 
 ## Source Of Truth Boundaries
 - Edit the source answer files (`http/user-data.template` or `http/ks.cfg.template`), not the generated `http/user-data` or `http/ks.cfg` files.
-- Use the template's `build.sh` for an approved build: it generates the answer file before running `packer build`.
+- For approved builds, use the template's `build.sh`. Never bypass local wrappers that prepare answer files or other inputs before `packer build`.
 - Answer-file generation reads public keys from 1Password `SSH Key` items tagged `packer`. It requires `op`, `jq`, `OP_SERVICE_ACCOUNT_TOKEN`, and `IAC_1PASSWORD_VAULT_ID`. Configure Proxmox credentials through the variables documented in the template's `variables.pkr.hcl`.
 
 ## Local Anti-Patterns
 - Do not hardcode secrets, tokens, or private keys into template files.
-- Do not skip template-local wrapper scripts when they prepare generated inputs required for a correct build.
-- Do not document or depend on a brittle list of current template names when the subtree is meant to support additional template roots over time.
-- Do not change a base template casually without checking the downstream Terraform consumers that clone it.
 
 ## Validation
 ```bash

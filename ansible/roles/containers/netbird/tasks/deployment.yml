@@ -88,7 +88,7 @@
   ansible.builtin.command:
     argv: "{{ netbird_compose_argv + ['up', '-d', 'dashboard', 'netbird-server', 'crowdsec'] }}"
   changed_when: true
-  when:
+  when: &bootstrap_proxy
     - not netbird_proxy_env_stat.stat.exists
     - not ansible_check_mode
 
@@ -100,7 +100,7 @@
   until: netbird_crowdsec_bouncer_ready.rc == 0
   retries: "{{ netbird_health_retries }}"
   delay: "{{ netbird_health_delay }}"
-  when:
+  when: &bootstrap_traefik_bouncer
     - netbird_traefik_bouncer_requested | bool
     - not netbird_traefik_bouncer_key_stat.stat.exists
     - not ansible_check_mode
@@ -111,10 +111,7 @@
   register: netbird_traefik_bouncer_command
   changed_when: true
   no_log: true
-  when:
-    - netbird_traefik_bouncer_requested | bool
-    - not netbird_traefik_bouncer_key_stat.stat.exists
-    - not ansible_check_mode
+  when: *bootstrap_traefik_bouncer
 
 - name: Store CrowdSec Traefik bouncer credentials
   ansible.builtin.copy:
@@ -124,10 +121,7 @@
     group: "{{ netbird_container_group }}"
     mode: "0600"
   no_log: true
-  when:
-    - netbird_traefik_bouncer_requested | bool
-    - not netbird_traefik_bouncer_key_stat.stat.exists
-    - not ansible_check_mode
+  when: *bootstrap_traefik_bouncer
 
 - name: Render Traefik configuration with CrowdSec bouncer
   ansible.builtin.template:
@@ -139,18 +133,13 @@
   vars:
     netbird_traefik_bouncer_enabled: "{{ netbird_traefik_bouncer_requested | bool }}"
   notify: Restart NetBird containers
-  when:
-    - netbird_traefik_bouncer_requested | bool
-    - not netbird_traefik_bouncer_key_stat.stat.exists
-    - not ansible_check_mode
+  when: *bootstrap_traefik_bouncer
 
 - name: Start Traefik after bouncer bootstrap
   ansible.builtin.command:
     argv: "{{ netbird_compose_argv + ['up', '-d', 'traefik'] }}"
   changed_when: true
-  when:
-    - not netbird_proxy_env_stat.stat.exists
-    - not ansible_check_mode
+  when: *bootstrap_proxy
 
 - name: List installed CrowdSec collections
   ansible.builtin.command:
@@ -197,9 +186,7 @@
   until: netbird_oidc_ready.status == 200
   retries: "{{ netbird_health_retries }}"
   delay: "{{ netbird_health_delay }}"
-  when:
-    - not netbird_proxy_env_stat.stat.exists
-    - not ansible_check_mode
+  when: *bootstrap_proxy
 
 - name: Create NetBird proxy access token
   ansible.builtin.command:
@@ -209,9 +196,7 @@
   register: netbird_proxy_token_command
   changed_when: true
   no_log: true
-  when:
-    - not netbird_proxy_env_stat.stat.exists
-    - not ansible_check_mode
+  when: *bootstrap_proxy
 
 - name: Wait for CrowdSec before proxy bootstrap
   ansible.builtin.command:
@@ -221,9 +206,7 @@
   until: netbird_crowdsec_ready.rc == 0
   retries: "{{ netbird_health_retries }}"
   delay: "{{ netbird_health_delay }}"
-  when:
-    - not netbird_proxy_env_stat.stat.exists
-    - not ansible_check_mode
+  when: *bootstrap_proxy
 
 - name: Create CrowdSec proxy bouncer credentials
   ansible.builtin.command:
@@ -231,9 +214,7 @@
   register: netbird_crowdsec_bouncer_command
   changed_when: true
   no_log: true
-  when:
-    - not netbird_proxy_env_stat.stat.exists
-    - not ansible_check_mode
+  when: *bootstrap_proxy
 
 - name: Render NetBird proxy environment
   ansible.builtin.template:
@@ -246,9 +227,7 @@
     netbird_proxy_token: "{{ netbird_proxy_token_command.stdout | regex_search('(?m)^Token:\\s*(\\S+)$', '\\1') | first }}"
     netbird_crowdsec_bouncer_key: "{{ netbird_crowdsec_bouncer_command.stdout | trim }}"
   no_log: true
-  when:
-    - not netbird_proxy_env_stat.stat.exists
-    - not ansible_check_mode
+  when: *bootstrap_proxy
   notify: Restart NetBird containers
 
 - name: Validate NetBird Docker Compose configuration

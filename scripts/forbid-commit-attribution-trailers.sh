@@ -26,16 +26,11 @@ message_path = pathlib.Path(sys.argv[1])
 allowed_subject = re.compile(
     r"^(feat|fix|docs|refactor|chore)(\([a-z0-9][a-z0-9+._/-]*\))?: \S.*$"
 )
-git_generated_subjects = [
-    re.compile(r"^Merge\b"),
-    re.compile(r'^Revert ".+"$'),
-    re.compile(r"^(fixup|squash|amend)! "),
-]
-forbidden = [
-    re.compile(r"^Co-authored-by:\s*Sisyphus\b", re.IGNORECASE),
-    re.compile(r"^Ultraworked with\b", re.IGNORECASE),
-    re.compile(r"^Co-authored-by:.*clio-agent@sisyphuslabs\.ai\b", re.IGNORECASE),
-]
+git_generated = re.compile(r'Merge\b|Revert ".+"$|(?:fixup|squash|amend)! ')
+forbidden = re.compile(
+    r"Co-authored-by:(?:\s*Sisyphus|.*clio-agent@sisyphuslabs\.ai)\b|Ultraworked with\b",
+    re.IGNORECASE,
+)
 
 
 def get_comment_prefix() -> str:
@@ -62,10 +57,10 @@ for line_number, line in enumerate(message_path.read_text().splitlines(), start=
         continue
     if subject_line is None and line.strip():
         subject_line = line
-    if any(pattern.search(line) for pattern in forbidden):
+    if forbidden.match(line):
         violations.append((line_number, line))
 
-if subject_line and not any(pattern.search(subject_line) for pattern in git_generated_subjects):
+if subject_line and not git_generated.match(subject_line):
     if not allowed_subject.fullmatch(subject_line):
         print("ERROR: commit message subject must match '<type>(<scope>): <description>' or '<type>: <description>'.", file=sys.stderr)
         print("Allowed types: feat, fix, docs, refactor, chore.", file=sys.stderr)

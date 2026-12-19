@@ -80,18 +80,14 @@ runs to the intended host or subgroup.
 2. For a new concern, decide: new role vs. extending a close sibling. Match the
    existing role shape (`defaults/main.yml`, `tasks/main.yml`, etc.).
 3. Keep playbooks thin: compose roles, set vars, target hosts from inventory.
-4. Use FQCNs (`ansible.builtin.*`), name every task descriptively, and use
-   `become: true` only when needed.
-5. Put role defaults in `defaults/main.yml`; reserve `vars/` for higher-
-   precedence inputs.
-6. Run the validation chain below.
+4. Apply the style rules and run the validation chain below.
 
 ## Style (matches `CONTRIBUTING.md`)
 
-- FQCNs everywhere (e.g. `ansible.builtin.apt`).
+- FQCNs everywhere (`ansible.builtin.*`, e.g. `ansible.builtin.apt`).
 - Descriptive task `name:` on every task.
 - `become: true` only when needed.
-- Defaults in `defaults/main.yml`.
+- Put role defaults in `defaults/main.yml`; reserve `vars/` for higher-precedence inputs.
 - 2-space YAML, explicit `true`/`false`, lines under 120 chars.
 
 ## Validation

@@ -143,7 +143,7 @@
     name: host-power-policy.service
     enabled: true
     state: started
-  when:
+  when: &apply_power_policy
     - host_power_backend != 'none'
     - not ansible_check_mode
 
@@ -161,16 +161,12 @@
     argv: [/usr/local/libexec/host-power, --config, /etc/host-power.json]
   register: host_power_result
   changed_when: host_power_result.stdout | from_json | selectattr('changed') | list | length > 0
-  when:
-    - host_power_backend != 'none'
-    - not ansible_check_mode
+  when: *apply_power_policy
 
 - name: Report effective power policy
   ansible.builtin.debug:
     var: host_power_result.stdout
-  when:
-    - host_power_backend != 'none'
-    - not ansible_check_mode
+  when: *apply_power_policy
 
 - name: Report relinquished kernel policy
   ansible.builtin.debug:

@@ -15,8 +15,5 @@ Read the repo root `AGENTS.md` and `kubernetes/AGENTS.md` first. This file only 
 - Do not hide breaking changes inside a shared default layer without calling out the blast radius explicitly.
 
 ## Validation
-- Before editing a shared component, inspect its downstream references in workload and infrastructure manifests.
+- Before editing, search workload and infrastructure manifests for downstream references. All current active consumers live under `kubernetes/apps/apps/`.
 - Render representative consumers and their production aggregator using `kubectl kustomize --load-restrictor=LoadRestrictionsNone <consumer-path>`; relative component paths can reach outside the consumer root.
-
-## Notes
-- All current active consumers live under `kubernetes/apps/apps/`; search workload and infrastructure manifests before assuming a component has no wider impact.
