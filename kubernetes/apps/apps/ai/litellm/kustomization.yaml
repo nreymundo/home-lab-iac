@@ -15,7 +15,6 @@ configMapGenerator:
       - models/comfyimage.yaml
       - models/venice.yaml
       - models/llama-swap.yaml
-      - models/idleforge.yaml
       - models/openai.yaml
       - models/openrouter.yaml
       - models/zai-coding.yaml
