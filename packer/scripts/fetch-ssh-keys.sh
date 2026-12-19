@@ -12,63 +12,44 @@ FORMAT="${1:-cloudinit}"
 readonly OP_ITEM_CATEGORY="SSH Key"
 readonly OP_ITEM_TAG="packer"
 
-if ! command -v op &> /dev/null; then
-  echo "ERROR: 1Password CLI (op) not found" >&2
-  echo "Install: sudo pacman -S 1password-cli (Arch) or use the vendor install method" >&2
+die() {
+  echo "ERROR: $1" >&2
+  if [[ $# -gt 1 ]]; then echo "$2" >&2; fi
   exit 1
-fi
+}
 
-if ! command -v jq &> /dev/null; then
-  echo "ERROR: jq not found" >&2
-  echo "Install: sudo pacman -S jq (Arch) or sudo apt-get install jq (Ubuntu)" >&2
-  exit 1
-fi
+command -v op &> /dev/null ||
+  die "1Password CLI (op) not found" "Install: sudo pacman -S 1password-cli (Arch) or use the vendor install method"
+command -v jq &> /dev/null ||
+  die "jq not found" "Install: sudo pacman -S jq (Arch) or sudo apt-get install jq (Ubuntu)"
 
-if [[ -z "${OP_SERVICE_ACCOUNT_TOKEN:-}" ]]; then
-  echo "ERROR: OP_SERVICE_ACCOUNT_TOKEN is not set" >&2
-  echo "Provide a 1Password service account token in the environment" >&2
-  exit 1
-fi
-
-if [[ -z "${IAC_1PASSWORD_VAULT_ID:-}" ]]; then
-  echo "ERROR: IAC_1PASSWORD_VAULT_ID is not set" >&2
-  echo "Provide the 1Password vault ID in the environment" >&2
-  exit 1
-fi
+[[ -n "${OP_SERVICE_ACCOUNT_TOKEN:-}" ]] ||
+  die "OP_SERVICE_ACCOUNT_TOKEN is not set" "Provide a 1Password service account token in the environment"
+[[ -n "${IAC_1PASSWORD_VAULT_ID:-}" ]] ||
+  die "IAC_1PASSWORD_VAULT_ID is not set" "Provide the 1Password vault ID in the environment"
 
 # List SSH key items tagged for Packer, sorted by item ID for a stable key order
-if ! ITEM_IDS=$(op item list --vault "$IAC_1PASSWORD_VAULT_ID" --categories "$OP_ITEM_CATEGORY" --tags "$OP_ITEM_TAG" --format json |
-  jq -r 'sort_by(.id) | .[].id'); then
-  echo "ERROR: Failed to list 1Password SSH key items (check 'op' authentication)" >&2
-  exit 1
-fi
+ITEM_IDS=$(op item list --vault "$IAC_1PASSWORD_VAULT_ID" --categories "$OP_ITEM_CATEGORY" --tags "$OP_ITEM_TAG" --format json |
+  jq -r 'sort_by(.id) | .[].id') ||
+  die "Failed to list 1Password SSH key items (check 'op' authentication)"
 
-if [[ -z "$ITEM_IDS" ]]; then
-  echo "ERROR: No 1Password SSH key items tagged '$OP_ITEM_TAG' found in vault $IAC_1PASSWORD_VAULT_ID" >&2
-  exit 1
-fi
+[[ -n "$ITEM_IDS" ]] || die "No 1Password SSH key items tagged '$OP_ITEM_TAG' found in vault $IAC_1PASSWORD_VAULT_ID"
 
 KEYS_RAW=""
 while IFS= read -r item_id; do
-  if ! key=$(op read "op://$IAC_1PASSWORD_VAULT_ID/$item_id/public key"); then
-    echo "ERROR: Failed to read public key for 1Password item $item_id" >&2
-    exit 1
-  fi
+  key=$(op read "op://$IAC_1PASSWORD_VAULT_ID/$item_id/public key") ||
+    die "Failed to read public key for 1Password item $item_id"
   KEYS_RAW+="$key"$'\n'
 done <<< "$ITEM_IDS"
 
-if [[ -z "${KEYS_RAW//[[:space:]]/}" ]]; then
-  echo "ERROR: Failed to fetch SSH public keys from 1Password" >&2
-  exit 1
-fi
+[[ -n "${KEYS_RAW//[[:space:]]/}" ]] || die "Failed to fetch SSH public keys from 1Password"
 
 if [[ "$FORMAT" == "cloudinit" ]]; then
   prefix='      -'
 elif [[ "$FORMAT" == "kickstart" ]]; then
   prefix='sshkey --username=fedora'
 else
-  echo "ERROR: Unknown format '$FORMAT'. Use 'cloudinit' or 'kickstart'" >&2
-  exit 1
+  die "Unknown format '$FORMAT'. Use 'cloudinit' or 'kickstart'"
 fi
 
 while IFS= read -r key; do

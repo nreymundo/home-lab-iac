@@ -3,9 +3,9 @@
 Read [the repository-wide rules](../AGENTS.md) first. This file covers Terraform-specific editing rules.
 
 ## What This Subtree Owns
-- `terraform/modules/` holds reusable infrastructure building blocks.
-- Concrete deployment roots live under `terraform/instances/` and `terraform/cloud/`.
-- Keep backend and provider credentials outside the repository. Preserve existing SSH public-key lookups through `hashicorp/external` and the 1Password helper in `terraform/scripts/`.
+- Keep `terraform/modules/` reusable. Deployment roots under `terraform/instances/` and `terraform/cloud/` own per-instance overrides.
+- Keep backend and provider credentials outside the repository. Never put credentials in `tfvars` or plaintext files.
+- Roots and modules must preserve existing SSH public-key lookups through `hashicorp/external` and the 1Password helper in `terraform/scripts/`.
 
 ## Source Of Truth Boundaries
 - Terraform roots, including cloud roots, own the Ansible inventory files they generate. Find the output path in the root's `ansible_inventory.tf`.
@@ -14,8 +14,6 @@ Read [the repository-wide rules](../AGENTS.md) first. This file covers Terraform
 
 ## Local Anti-Patterns
 - Do not hand-edit Terraform-generated Ansible inventory.
-- Do not move credentials into `tfvars` or plaintext files, or bypass the public-key helper in a root or module that uses it.
-- Do not put per-instance overrides in reusable modules; the deployment root owns them.
 - Do not change root-module outputs or inventory shape without checking downstream Ansible impact.
 
 ## Validation

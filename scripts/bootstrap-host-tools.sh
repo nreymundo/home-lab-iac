@@ -29,15 +29,6 @@ readonly REQUIRED_COLLECTIONS=(
   community.general
 )
 
-readonly ARCH_DISTRO_TOKENS=(
-  arch
-  archlinux
-)
-
-readonly UBUNTU_DISTRO_TOKENS=(
-  ubuntu
-)
-
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly SCRIPT_DIR
 
@@ -94,23 +85,18 @@ command_exists() {
 }
 
 parse_args() {
-  while [[ $# -gt 0 ]]; do
-    case "$1" in
-      --check)
-        MODE="check"
-        ;;
-      --install)
-        MODE="install"
-        ;;
+  local arg
+  for arg in "$@"; do
+    case "$arg" in
+      --check | --install) MODE="${arg#--}" ;;
       -h | --help)
         usage
         exit 0
         ;;
       *)
-        die "Unknown argument: $1"
+        die "Unknown argument: $arg"
         ;;
     esac
-    shift
   done
 }
 
@@ -133,16 +119,9 @@ ensure_supported_distro() {
 
   detect_distro
 
-  for token in "${ARCH_DISTRO_TOKENS[@]}"; do
+  for token in arch archlinux ubuntu; do
     if [[ "$DETECTED_DISTRO_ID" == "$token" || " $DETECTED_DISTRO_LIKE " == *" $token "* ]]; then
-      DISTRO_FAMILY="arch"
-      return
-    fi
-  done
-
-  for token in "${UBUNTU_DISTRO_TOKENS[@]}"; do
-    if [[ "$DETECTED_DISTRO_ID" == "$token" || " $DETECTED_DISTRO_LIKE " == *" $token "* ]]; then
-      DISTRO_FAMILY="ubuntu"
+      DISTRO_FAMILY="${token%linux}"
       return
     fi
   done
@@ -364,40 +343,31 @@ initialize_pre_commit_hooks() {
 }
 
 main() {
+  local status=already
   parse_args "$@"
   ensure_supported_distro
   check_required_tools
   print_tool_report
 
-  if [[ ${#MISSING_TOOLS[@]} -eq 0 ]]; then
-    if [[ "$MODE" == "install" ]]; then
-      install_ansible_collections
-      initialize_pre_commit_hooks
+  if ((${#MISSING_TOOLS[@]})); then
+    build_install_plan
+    if [[ "$MODE" != "install" ]]; then
+      print_install_plan
+      exit 1
     fi
-
-    log_info "All required host tools are already installed."
-    exit 0
-  fi
-
-  build_install_plan
-
-  if [[ "$MODE" == "install" ]]; then
     install_missing_tools
     check_required_tools
     print_tool_report
-
-    if [[ ${#MISSING_TOOLS[@]} -eq 0 ]]; then
-      install_ansible_collections
-      initialize_pre_commit_hooks
-      log_info "All required host tools are now installed."
-      exit 0
-    fi
-
-    die "Some required tools are still missing after installation."
+    ((${#MISSING_TOOLS[@]} == 0)) || die "Some required tools are still missing after installation."
+    status=now
   fi
 
-  print_install_plan
-  exit 1
+  if [[ "$MODE" == "install" ]]; then
+    install_ansible_collections
+    initialize_pre_commit_hooks
+  fi
+  log_info "All required host tools are $status installed."
+  exit 0
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then

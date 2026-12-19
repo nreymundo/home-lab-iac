@@ -70,7 +70,7 @@ jobs:
 
       - name: Detect relevant changed paths
         id: filter
-        env:
+        env: &diff_env
           EVENT_NAME: ${{ github.event_name }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha || inputs.base_sha }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -107,20 +107,20 @@ jobs:
 
           check_paths() {
             local check="$1" pattern="$2"
-            if printf '%s\n' "$changed_files" | grep -Eq "$pattern"; then
+            if printf '%s\n' "$changed_files" | grep -Eq -e "$pattern" -e '^\.github/workflows/ci\.yml$'; then
               echo "$check=true" >>"$GITHUB_OUTPUT"
             else
               echo "$check=false" >>"$GITHUB_OUTPUT"
             fi
           }
 
-          check_paths kubeconform '^(kubernetes/|scripts/kubeconform\.sh$|\.github/workflows/ci\.yml$)'
-          check_paths checkov '^(kubernetes/|terraform/|\.checkov\.ya?ml$|\.github/workflows/ci\.yml$)'
-          check_paths trivy '^(ansible/|kubernetes/|packer/|scripts/|terraform/|unraid/|\.github/workflows/ci\.yml$|\.pre-commit-config\.yaml$|\.sops\.yaml$|renovate\.json$)'
-          check_paths ansible_lint '^(ansible/|\.github/workflows/ci\.yml$)'
-          check_paths terraform_fmt '^(terraform/|\.github/workflows/ci\.yml$)'
-          check_paths packer_fmt '^(packer/|\.github/workflows/ci\.yml$)'
-          check_paths shell '^((scripts|packer|terraform|unraid)/.*\.sh$|\.github/workflows/ci\.yml$)'
+          check_paths kubeconform '^(kubernetes/|scripts/kubeconform\.sh$)'
+          check_paths checkov '^(kubernetes/|terraform/|\.checkov\.ya?ml$)'
+          check_paths trivy '^(ansible/|kubernetes/|packer/|scripts/|terraform/|unraid/|\.pre-commit-config\.yaml$|\.sops\.yaml$|renovate\.json$)'
+          check_paths ansible_lint '^ansible/'
+          check_paths terraform_fmt '^terraform/'
+          check_paths packer_fmt '^packer/'
+          check_paths shell '^(scripts|packer|terraform|unraid)/.*\.sh$'
 
   kubeconform:
     name: Kubeconform
@@ -297,12 +297,7 @@ jobs:
           shellcheck -x "${shell_scripts[@]}"
 
       - name: Check shfmt formatting for changed standalone scripts
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          PR_BASE_SHA: ${{ github.event.pull_request.base.sha || inputs.base_sha }}
-          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-          PUSH_BEFORE_SHA: ${{ github.event.before }}
-          GITHUB_SHA: ${{ github.sha }}
+        env: *diff_env
         run: |
           if [[ "$EVENT_NAME" == "workflow_dispatch" && -z "$PR_BASE_SHA" ]]; then
             echo "workflow_dispatch has no event diff; skipping shfmt diff check"

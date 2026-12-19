@@ -58,7 +58,7 @@
     state: started
     enabled: true
     daemon_reload: true
-  when:
+  when: &install_docker_live
     - docker_install_enabled | bool
     - not ansible_check_mode
 
@@ -86,17 +86,13 @@
   register: docker_test
   changed_when: false
   failed_when: docker_test.rc != 0 and "'Unable to find image' not in docker_test.stderr"
-  when:
-    - docker_install_enabled | bool
-    - not ansible_check_mode
+  when: *install_docker_live
 
 - name: Verify Docker Compose plugin
   ansible.builtin.command: docker compose version
   register: docker_compose_test
   changed_when: false
-  when:
-    - docker_install_enabled | bool
-    - not ansible_check_mode
+  when: *install_docker_live
 
 - name: Display Docker installation summary
   ansible.builtin.debug:

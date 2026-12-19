@@ -20,14 +20,14 @@ GENERATED = {
     "kubernetes/clusters/production/flux-system/gotk-components.yaml",
     "kubernetes/clusters/production/flux-system/gotk-sync.yaml",
 }
-GRAMMARS = {
+LANGUAGES = {
     ".yaml": "yaml", ".yml": "yaml", ".py": "python", ".sh": "bash",
     ".tf": "hcl", ".hcl": "hcl", ".tfvars": "hcl", ".mjs": "javascript",
     ".js": "javascript", ".json": "json", ".jsonc": "json", ".html": "html",
-    ".toml": "toml",
+    ".toml": "toml", ".patch": "patch",
+    ".conf": "hash", ".env": "hash", ".d": "hash", ".src": "hash", ".gufo": "hash",
+    ".cfg": "ini", ".service": "ini", ".timer": "ini", ".nmconnection": "ini", ".repo": "ini",
 }
-HASH_CONFIGS = {".conf", ".env", ".d", ".src", ".gufo"}
-INI_CONFIGS = {".cfg", ".service", ".timer", ".nmconnection", ".repo"}
 DIRECTIVE = re.compile(
     rb"(?:# yaml-language-server: \$schema=https?://\S+|"
     rb"# renovate: datasource=\S+ depName=\S+(?: registryUrl=\S+)?(?: digest=true)?|"
@@ -67,13 +67,7 @@ def language_for(path):
         return "hash"
     if path.name in {"CODEOWNERS", ".gitignore", ".ignore"} or path.name.startswith("Dockerfile"):
         return "hash"
-    if path.suffix == ".patch":
-        return "patch"
-    if path.suffix in INI_CONFIGS:
-        return "ini"
-    if path.suffix in HASH_CONFIGS:
-        return "hash"
-    return GRAMMARS.get(path.suffix)
+    return LANGUAGES.get(path.suffix)
 
 
 def walk(node):
@@ -101,7 +95,8 @@ def embedded_yaml_language(path, node, body):
     if key == "expression" and "/authentik/" in path:
         return "python"
     if "." in key:
-        return language_for(Path(key)) or {".sql": "sql"}.get(Path(key).suffix)
+        name = Path(key)
+        return language_for(name) or ("sql" if name.suffix == ".sql" else None)
     if ancestor and ancestor.type == "block_sequence_item" and re.match(
         rb"(?:#!|set -[a-z]+\b|exec (?:python[\d.]*|bash|sh)\b)", body.lstrip()
     ):
@@ -182,8 +177,9 @@ def comments(path, data, *, directives=False, protected=False):
 def tracked_sources():
     paths = subprocess.check_output(["git", "ls-files", "--cached", "--deduplicate", "-z"])
     for path in paths.decode().split("\0"):
-        if path and path != str(BASELINE) and Path(path).is_file() and not Path(path).is_symlink():
-            yield path, Path(path).read_bytes()
+        file = Path(path)
+        if path and path != str(BASELINE) and file.is_file() and not file.is_symlink():
+            yield path, file.read_bytes()
 
 
 def entries():

@@ -29,28 +29,24 @@ command -v jq &> /dev/null || die "jq not found"
 
 QUERY=$(cat)
 
-if ! jq -e '.' > /dev/null 2>&1 <<< "$QUERY"; then
+jq -e '.' > /dev/null 2>&1 <<< "$QUERY" ||
   die "malformed JSON query on stdin"
-fi
 
 TAG=$(jq -er '.tag // empty | select(type == "string" and length > 0)' 2> /dev/null <<< "$QUERY") ||
   die "query must include a non-empty string field 'tag'"
 
-if ! ITEMS_JSON=$(op item list --vault "$IAC_1PASSWORD_VAULT_ID" --categories "SSH Key" --tags "$TAG" --format json); then
+ITEMS_JSON=$(op item list --vault "$IAC_1PASSWORD_VAULT_ID" --categories "SSH Key" --tags "$TAG" --format json) ||
   die "failed to list 1Password SSH Key items tagged '$TAG' in vault $IAC_1PASSWORD_VAULT_ID (check OP_SERVICE_ACCOUNT_TOKEN access to the vault)"
-fi
 
-if ! ITEM_IDS=$(jq -r 'sort_by(.vault.id, .id) | .[].id' 2> /dev/null <<< "$ITEMS_JSON"); then
+ITEM_IDS=$(jq -r 'sort_by(.vault.id, .id) | .[].id' 2> /dev/null <<< "$ITEMS_JSON") ||
   die "failed to parse 1Password item list"
-fi
 
 [[ -n "$ITEM_IDS" ]] || die "no 1Password SSH Key items tagged '$TAG' found"
 
 KEYS=""
 while IFS= read -r item_id; do
-  if ! PUBLIC_KEY=$(op read "op://$IAC_1PASSWORD_VAULT_ID/$item_id/public key"); then
+  PUBLIC_KEY=$(op read "op://$IAC_1PASSWORD_VAULT_ID/$item_id/public key") ||
     die "missing public key field on 1Password item $item_id in vault $IAC_1PASSWORD_VAULT_ID"
-  fi
 
   [[ -n "$PUBLIC_KEY" ]] || die "empty public key field on 1Password item $item_id in vault $IAC_1PASSWORD_VAULT_ID"
 

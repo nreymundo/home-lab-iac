@@ -49,6 +49,13 @@ def day_path(directory, day):
     return directory / f"{PREFIX}{day.isoformat()}.jsonl"
 
 
+def _usd_cost(result):
+    amount = result["amount"]
+    if amount["currency"].lower() != "usd":
+        raise ValueError("OpenAI returned a non-USD cost bucket")
+    return amount["value"]
+
+
 def collect(key, directory, today):
     directory.mkdir(parents=True, exist_ok=True)
     missing = {
@@ -78,10 +85,7 @@ def collect(key, directory, today):
         if day not in missing:
             continue
         for result in bucket["results"]:
-            amount = result["amount"]
-            if amount["currency"].lower() != "usd":
-                raise ValueError("OpenAI returned a non-USD cost bucket")
-            costs[day] += amount["value"]
+            costs[day] += _usd_cost(result)
 
     imported = 0
     for day, path in missing.items():
@@ -121,10 +125,7 @@ def read_openai_credit_usage(key, now, renewal_day):
     if end_ts > start_ts:
         for bucket in pages("costs", key, start_ts, end_ts):
             for result in bucket["results"]:
-                amount = result["amount"]
-                if amount["currency"].lower() != "usd":
-                    raise ValueError("OpenAI returned a non-USD cost bucket")
-                spend += amount["value"]
+                spend += _usd_cost(result)
     return float(spend / OPENAI_GRANT_USD * 100), reset
 
 
