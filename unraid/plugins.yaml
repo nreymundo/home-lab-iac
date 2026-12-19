@@ -3,10 +3,6 @@ plugins:
     name: appdata.backup
     source: https://raw.githubusercontent.com/Commifreak/unraid-appdata.backup/master/appdata.backup.plg
     state: present
-  - filename: apprise.plg
-    name: apprise
-    source: https://github.com/unraid/apprise-plugin/releases/latest/download/apprise.plg
-    state: present
   - filename: ca.mover.tuning.plg
     name: ca.mover.tuning
     source: https://raw.githubusercontent.com/masterwishx/ca.mover.tuning/master/plugins/ca.mover.tuning.plg
