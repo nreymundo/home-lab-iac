@@ -87,6 +87,7 @@ def collect(key, directory, today):
         for result in bucket["results"]:
             costs[day] += _usd_cost(result)
 
+    imported = 0
     for day, path in missing.items():
         if costs[day] < 0:
             print(f"OpenAI {path.stem}: negative net spend cannot be imported by OnWatch")
@@ -101,7 +102,8 @@ def collect(key, directory, today):
                 event = dict(base, model="Organization spend (all models)", cost_usd=float(costs[day]))
                 output.write(json.dumps(event) + "\n")
         tmp.replace(path)
-    print(f"OpenAI organization: published {len(missing)} daily buckets")
+        imported += 1
+    print(f"OpenAI organization: published {imported} daily buckets")
 
 
 def billing_cycle(today, renewal_day):
