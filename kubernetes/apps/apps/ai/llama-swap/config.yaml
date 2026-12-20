@@ -132,7 +132,7 @@ models:
     cmd: >-
       kubeswap serve --namespace ai-backends --model audiocpp_auto
       --listen 127.0.0.1:${PORT} --port 8080 --startup-timeout 480s --grace 30s --strict
-      --image ghcr.io/mostlygeek/llama-swap:unified-vulkan-284@sha256:2711d2076d10ec98ec5dc5dcec808d9105858f54b15f6e3909de3bd598a43272
+      --image ghcr.io/mostlygeek/llama-swap:unified-vulkan@sha256:38646adff0d035ac44a0198e2b842d8d372d461874336cace796eca63c95871b
       --command /bin/sh --command -c
       --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast
       --request cpu=100m --request memory=6Gi
@@ -155,7 +155,7 @@ models:
     cmd: >-
       kubeswap serve --namespace ai-backends --model chatterbox-turbo
       --listen 127.0.0.1:${PORT} --port 8080 --startup-timeout 480s --grace 30s --strict
-      --image ghcr.io/mostlygeek/llama-swap:unified-vulkan-284@sha256:2711d2076d10ec98ec5dc5dcec808d9105858f54b15f6e3909de3bd598a43272
+      --image ghcr.io/mostlygeek/llama-swap:unified-vulkan@sha256:38646adff0d035ac44a0198e2b842d8d372d461874336cace796eca63c95871b
       --command /bin/sh --command -c
       --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast
       --request cpu=100m --request memory=3Gi
@@ -281,7 +281,7 @@ models:
       context: 448
     cmd: >-
       kubeswap serve --namespace ai-backends --model whisper/large-v3-turbo-q5_0 --listen '127.0.0.1:${PORT}' --port
-      8080 --startup-timeout 480s --grace 30s --strict --image ghcr.io/mostlygeek/llama-swap:unified-vulkan-284@sha256:2711d2076d10ec98ec5dc5dcec808d9105858f54b15f6e3909de3bd598a43272
+      8080 --startup-timeout 480s --grace 30s --strict --image ghcr.io/mostlygeek/llama-swap:unified-vulkan@sha256:38646adff0d035ac44a0198e2b842d8d372d461874336cace796eca63c95871b
       --command whisper-server --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast --request
       cpu=100m --request memory=2Gi --volume hostpath:/srv/ai/models:/opt/ai/models:ro -- --host 0.0.0.0 --port
       8080 -m /opt/ai/models/whisper/ggml-large-v3-turbo-q5_0.bin --inference-path /v1/audio/transcriptions --convert
@@ -298,7 +298,7 @@ models:
       context: 448
     cmd: >-
       kubeswap serve --namespace ai-backends --model whisper/large-v3-q5_0 --listen '127.0.0.1:${PORT}' --port 8080
-      --startup-timeout 480s --grace 30s --strict --image ghcr.io/mostlygeek/llama-swap:unified-vulkan-284@sha256:2711d2076d10ec98ec5dc5dcec808d9105858f54b15f6e3909de3bd598a43272
+      --startup-timeout 480s --grace 30s --strict --image ghcr.io/mostlygeek/llama-swap:unified-vulkan@sha256:38646adff0d035ac44a0198e2b842d8d372d461874336cace796eca63c95871b
       --command whisper-server --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast --request
       cpu=100m --request memory=3Gi --volume hostpath:/srv/ai/models:/opt/ai/models:ro -- --host 0.0.0.0 --port
       8080 -m /opt/ai/models/whisper/ggml-large-v3-q5_0.bin --inference-path /v1/audio/transcriptions --convert
