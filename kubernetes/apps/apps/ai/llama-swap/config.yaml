@@ -28,7 +28,6 @@ groups:
       - d3-mini
       - liquidai/lfm3-1.7b
       - slomin/lfm3-1.7b-home-assistant
-      - unsloth/gemma-4-e4b-it-qat
   media-on-demand:
     swap: false
     exclusive: false
@@ -370,27 +369,6 @@ models:
       --temp 0.1 --top-p 0.8 --top-k 50 --min-p 0 --repeat-penalty 1.0
       --metrics --cache-ram 0 --device Vulkan0
     cmdStop: kubeswap delete --namespace ai-backends --model slomin/lfm3-1.7b-home-assistant --wait 60s
-    proxy: http://127.0.0.1:${PORT}
-  unsloth/gemma-4-e4b-it-qat:
-    name: Gemma 4 E4B QAT UD Q4_K_XL
-    description: Gemma 4 E4B QAT for Home Assistant and n8n automation; reasoning disabled
-    capabilities:
-      in:
-        - text
-      out:
-        - text
-      tools: true
-      context: 65536
-    cmd: >-
-      kubeswap serve --namespace ai-backends --model unsloth/gemma-4-e4b-it-qat --listen '127.0.0.1:${PORT}' --port
-      8080 --startup-timeout 480s --grace 30s --strict --image ghcr.io/ggml-org/llama.cpp:server-vulkan-v1.2.0@sha256:91c21710911528d1996ba220be936a54cd3713f7b188f47a754e506396489b23
-      --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast
-      --request cpu=100m --request memory=5Gi --volume hostpath:/srv/ai/models:/opt/ai/models:ro -- --alias unsloth/gemma-4-e4b-it-qat
-      --host 0.0.0.0 --port 8080 -m /opt/ai/models/unsloth/gemma4/e4b/gemma-4-E4B-it-qat-UD-Q4_K_XL.gguf --jinja
-      --reasoning off -ngl 999 -fa on --ctx-size 65536 --n-predict 2048 --parallel 2 --batch-size 2048 --ubatch-size
-      512 --cache-type-k q8_0 --cache-type-v q8_0 --temp 0.2 --top-p 0.8 --top-k 20 --min-p 0 --presence-penalty
-      0.0 --repeat-penalty 1.0 --metrics --cache-ram 0 --device Vulkan0
-    cmdStop: kubeswap delete --namespace ai-backends --model unsloth/gemma-4-e4b-it-qat --wait 60s
     proxy: http://127.0.0.1:${PORT}
   openuncensored/qwen4-35b-a3b:
     useModelName: qwen4-35b-a3b-uncensored

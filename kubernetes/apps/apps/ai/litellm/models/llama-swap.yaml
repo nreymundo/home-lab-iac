@@ -141,23 +141,6 @@ model_list:
         - llama-swap
       guardrails: []
 
-  - model_name: hosted_vllm/unsloth/gemma-4-e4b-it-qat
-    model_info:
-      mode: chat
-      max_input_tokens: 63488
-      max_output_tokens: 2048
-      supports_function_calling: true
-      supports_tool_choice: true
-    litellm_params:
-      model: hosted_vllm/unsloth/gemma-4-e4b-it-qat
-      custom_llm_provider: hosted_vllm
-      litellm_credential_name: llama-swap
-      input_cost_per_token: 0.0
-      output_cost_per_token: 0.0
-      tags:
-        - llama-swap
-      guardrails: []
-
   - model_name: hosted_vllm/openuncensored/qwen4-35b-a3b-camera
     model_info:
       mode: chat
