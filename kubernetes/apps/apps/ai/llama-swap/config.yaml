@@ -61,8 +61,6 @@ groups:
     members:
       - thedrummer/cydonia-24b-v4zg
       - thedrummer/skyfall-31b-v4y
-      - qwen/qwen3.8-27b-uncensored
-      - unsloth/qwen3.8-27b
       - openuncensored/qwen4-35b-a3b
   zeta-2.1-on-demand:
     swap: false
@@ -76,7 +74,7 @@ hooks:
       - majentik/qwen3-embedding-4b
       - d3-mini
       - unsloth/gemma-4-e4b-it-qat
-      - qwen/qwen3.8-27b-uncensored
+      - openuncensored/qwen4-35b-a3b
 models:
   comfyui_auto:
     name: ComfyUI Qwen Image
@@ -308,72 +306,6 @@ models:
       8080 -m /opt/ai/models/whisper/ggml-large-v3-q5_0.bin --inference-path /v1/audio/transcriptions --convert
     cmdStop: kubeswap delete --namespace ai-backends --model whisper/large-v3-q5_0 --wait 60s
     proxy: http://127.0.0.1:${PORT}
-  qwen/qwen3.8-27b-uncensored:
-    name: Huihui Qwen3.8 27B Abliterated UD Q4_K_XL - Gufo 2-Session Workhorse
-    description: Preloaded Gufo multimodal model for chat, coding, documents and analysis; 2 concurrent
-      262144-token sessions with DFlash2; swaps with other heavy on-demand models
-    useModelName: qwen3.8-27b-uncensored
-    checkEndpoint: /ready
-    filters:
-      setParams:
-        reasoning_effort?: low
-        max_tokens?: 8192
-      setParamsByID:
-        qwen/qwen3.8-27b-uncensored-documents:
-          reasoning_effort: none
-          temperature: 0.7
-          top_p: 0.8
-          top_k: 20
-          min_p: 0.0
-          presence_penalty: 1.5
-          repeat_penalty: 1.0
-          max_tokens?: 4096
-        qwen/qwen3.8-27b-uncensored-coding:
-          reasoning_effort: medium
-          temperature: 1.0
-          top_p: 0.95
-          top_k: 20
-          min_p: 0.0
-          presence_penalty: 0.0
-          repeat_penalty: 1.0
-          max_tokens?: 8192
-        qwen/qwen3.8-27b-uncensored-analysis:
-          reasoning_effort: xhigh
-          temperature: 1.0
-          top_p: 0.95
-          top_k: 20
-          min_p: 0.0
-          presence_penalty: 0.0
-          repeat_penalty: 1.0
-          max_tokens?: 8192
-    capabilities:
-      in:
-        - text
-        - image
-      out:
-        - text
-      tools: true
-      context: 262144
-    # Huihui target: 6ec97e507adc6ebc705081539b0dea348e10949c.
-    # SHA-256: ebbc66b45cf36bf47dc052d560337ff047a8b4eef851c8919d83d623703b6aa4.
-    cmd: >-
-      python3 /etc/llama-swap/gufo.py ${PORT} --namespace ai-backends --model qwen/qwen3.8-27b-uncensored
-      --listen 127.0.0.1:${PORT} --port 8080 --startup-timeout 480s --grace 30s --strict
-      --check-path /ready --health-path /ready --liveness-path /health
-      --image docker.io/library/gufo-qwen:0.43.0-render@sha256:1cc0372fb424d20ac129f58476c456c406646146981693efb78dc6e094943a81
-      --command gufo --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast
-      --request cpu=100m --request memory=64Gi --limit memory=70Gi
-      --volume hostpath:/srv/ai/models:/opt/ai/models:ro
-      -- serve llm --host 0.0.0.0 --port 8080 --served-model-name qwen3.8-27b-uncensored
-      --model /opt/ai/models/qwen/Huihui-Qwen3.8-27B-abliterated-UD-Q4_K_XL.gguf
-      --mmproj /opt/ai/models/unsloth/Qwen3.8/27b/gufo-0.34.0/mmproj-BF16.gguf
-      --speculative dflash2
-      --dflash-model /opt/ai/models/unsloth/Qwen3.8/27b/gufo-0.34.0/Qwen3.8-27B-DFlash2-Q4_K_M.gguf
-      --context 262144 --sessions 2 --max-tokens 8192 --cache-ram-bytes 1073741824
-      --think auto --reasoning-effort medium --preserve-thinking on
-      --temperature 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0
-    cmdStop: kubeswap delete --namespace ai-backends --model qwen/qwen3.8-27b-uncensored --wait 60s
-    proxy: http://127.0.0.1:${PORT}
   adilkairolla/zeta-2.1:
     name: Zeta 2.1 Q4_K_M
     description: adilkairolla Zeta 2.1 GGUF; on-demand Vulkan backend with idle sleep
@@ -440,54 +372,43 @@ models:
       1.0 --metrics --cache-ram 0 --no-mmproj-offload --device Vulkan0
     cmdStop: kubeswap delete --namespace ai-backends --model unsloth/gemma-4-12b-it-qat-camera --wait 60s
     proxy: http://127.0.0.1:${PORT}
-  unsloth/qwen3.8-27b:
-    useModelName: qwen3.8-27b-unsloth
-    checkEndpoint: /ready
-    ttl: 1800
-    filters:
-      setParams:
-        reasoning_effort?: low
-        max_tokens?: 8192
-    name: Unsloth Qwen3.8 27B Q4_K_XL - Gufo 2-Session
-    description: On-demand standard Qwen; 2 concurrent 262144-token sessions with DFlash2
-    capabilities:
-      in:
-        - text
-        - image
-      out:
-        - text
-      tools: true
-      context: 262144
-    # Gufo v0.34.0 target/projector: ce331efc48d5722b4b8041f72793e530eae18d9b.
-    # DFlash2 draft: 2d9571f8ce46e151f61c6499c99dee6079e1d610.
-    cmd: >-
-      python3 /etc/llama-swap/gufo.py ${PORT} --namespace ai-backends --model unsloth/qwen3.8-27b
-      --listen 127.0.0.1:${PORT} --port 8080 --startup-timeout 480s --grace 30s --strict
-      --check-path /ready --health-path /ready --liveness-path /health
-      --image docker.io/library/gufo-qwen:0.43.0-render@sha256:1cc0372fb424d20ac129f58476c456c406646146981693efb78dc6e094943a81
-      --command gufo --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast
-      --request cpu=100m --request memory=64Gi --limit memory=70Gi
-      --volume hostpath:/srv/ai/models:/opt/ai/models:ro
-      -- serve llm --host 0.0.0.0 --port 8080 --served-model-name qwen3.8-27b-unsloth
-      --model /opt/ai/models/unsloth/Qwen3.8/27b/gufo-0.34.0/Qwen3.8-27B-UD-Q4_K_XL.gguf
-      --mmproj /opt/ai/models/unsloth/Qwen3.8/27b/gufo-0.34.0/mmproj-BF16.gguf
-      --speculative dflash2
-      --dflash-model /opt/ai/models/unsloth/Qwen3.8/27b/gufo-0.34.0/Qwen3.8-27B-DFlash2-Q4_K_M.gguf
-      --context 262144 --sessions 2 --max-tokens 8192 --cache-ram-bytes 1073741824
-      --think auto --reasoning-effort medium --preserve-thinking on
-      --temperature 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0
-    cmdStop: kubeswap delete --namespace ai-backends --model unsloth/qwen3.8-27b --wait 60s
-    proxy: http://127.0.0.1:${PORT}
   openuncensored/qwen4-35b-a3b:
     useModelName: qwen4-35b-a3b-uncensored
     checkEndpoint: /ready
-    ttl: 1800
     filters:
       setParams:
         reasoning_effort?: low
         max_tokens?: 8192
+      setParamsByID:
+        openuncensored/qwen4-35b-a3b-documents:
+          reasoning_effort: none
+          temperature: 0.7
+          top_p: 0.8
+          top_k: 20
+          min_p: 0.0
+          presence_penalty: 1.5
+          repeat_penalty: 1.0
+          max_tokens?: 4096
+        openuncensored/qwen4-35b-a3b-coding:
+          reasoning_effort: medium
+          temperature: 1.0
+          top_p: 0.95
+          top_k: 20
+          min_p: 0.0
+          presence_penalty: 0.0
+          repeat_penalty: 1.0
+          max_tokens?: 8192
+        openuncensored/qwen4-35b-a3b-analysis:
+          reasoning_effort: xhigh
+          temperature: 1.0
+          top_p: 0.95
+          top_k: 20
+          min_p: 0.0
+          presence_penalty: 0.0
+          repeat_penalty: 1.0
+          max_tokens?: 8192
     name: OpenUncensored Qwen4 35B A3B Q8_0 - Gufo
-    description: One 262144-token session with DFlash2
+    description: Preloaded for chat, coding, documents and analysis; one 262144-token session with DFlash2
     capabilities:
       in:
         - text

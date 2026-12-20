@@ -142,7 +142,7 @@ model_list:
         - llama-swap
       guardrails: []
 
-  - model_name: hosted_vllm/qwen/qwen3.8-27b-uncensored
+  - model_name: hosted_vllm/openuncensored/qwen4-35b-a3b
     model_info:
       mode: chat
       max_input_tokens: 253952
@@ -152,7 +152,7 @@ model_list:
       supports_reasoning: true
       supports_tool_choice: true
     litellm_params:
-      model: hosted_vllm/qwen/qwen3.8-27b-uncensored
+      model: hosted_vllm/openuncensored/qwen4-35b-a3b
       custom_llm_provider: hosted_vllm
       litellm_credential_name: llama-swap
       input_cost_per_token: 0.0
@@ -161,7 +161,7 @@ model_list:
         - llama-swap
       guardrails: []
 
-  - model_name: hosted_vllm/unsloth/qwen3.8-27b
+  - model_name: hosted_vllm/openuncensored/qwen4-35b-a3b-analysis
     model_info:
       mode: chat
       max_input_tokens: 253952
@@ -171,7 +171,7 @@ model_list:
       supports_reasoning: true
       supports_tool_choice: true
     litellm_params:
-      model: hosted_vllm/unsloth/qwen3.8-27b
+      model: hosted_vllm/openuncensored/qwen4-35b-a3b-analysis
       custom_llm_provider: hosted_vllm
       litellm_credential_name: llama-swap
       input_cost_per_token: 0.0
@@ -180,26 +180,7 @@ model_list:
         - llama-swap
       guardrails: []
 
-  - model_name: hosted_vllm/qwen/qwen3.8-27b-uncensored-analysis
-    model_info:
-      mode: chat
-      max_input_tokens: 253952
-      max_output_tokens: 8192
-      supports_vision: true
-      supports_function_calling: true
-      supports_reasoning: true
-      supports_tool_choice: true
-    litellm_params:
-      model: hosted_vllm/qwen/qwen3.8-27b-uncensored-analysis
-      custom_llm_provider: hosted_vllm
-      litellm_credential_name: llama-swap
-      input_cost_per_token: 0.0
-      output_cost_per_token: 0.0
-      tags:
-        - llama-swap
-      guardrails: []
-
-  - model_name: hosted_vllm/qwen/qwen3.8-27b-uncensored-documents
+  - model_name: hosted_vllm/openuncensored/qwen4-35b-a3b-documents
     model_info:
       mode: chat
       max_input_tokens: 258048
@@ -208,7 +189,7 @@ model_list:
       supports_function_calling: true
       supports_tool_choice: true
     litellm_params:
-      model: hosted_vllm/qwen/qwen3.8-27b-uncensored-documents
+      model: hosted_vllm/openuncensored/qwen4-35b-a3b-documents
       custom_llm_provider: hosted_vllm
       litellm_credential_name: llama-swap
       input_cost_per_token: 0.0
@@ -217,7 +198,7 @@ model_list:
         - llama-swap
       guardrails: []
 
-  - model_name: hosted_vllm/qwen/qwen3.8-27b-uncensored-coding
+  - model_name: hosted_vllm/openuncensored/qwen4-35b-a3b-coding
     model_info:
       mode: chat
       max_input_tokens: 253952
@@ -227,7 +208,7 @@ model_list:
       supports_reasoning: true
       supports_tool_choice: true
     litellm_params:
-      model: hosted_vllm/qwen/qwen3.8-27b-uncensored-coding
+      model: hosted_vllm/openuncensored/qwen4-35b-a3b-coding
       custom_llm_provider: hosted_vllm
       litellm_credential_name: llama-swap
       input_cost_per_token: 0.0
