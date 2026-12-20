@@ -34,6 +34,7 @@ groups:
     members:
       - audiocpp_auto
       - whisper/large-v3-turbo-q5_0
+      - whisper/large-v3-q5_0
       - unsloth/gemma-4-12b-it-qat-camera
   reranker-on-demand:
     swap: false
@@ -67,7 +68,6 @@ groups:
       - unsloth/gemma-4-26b-a4b-it-qat-doc
       - unsloth/gemma-4-26b-a4b-it-qat-reasoning-max-context
       - unsloth/gemma-4-31b-it-qat-doc-best
-      - whisper/large-v3-q5_0
       - qwen/qwen3.8-27b-uncensored
       - unsloth/qwen3.8-27b
   zeta-2.1-on-demand:
