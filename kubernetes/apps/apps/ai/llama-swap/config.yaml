@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mostlygeek/llama-swap/v269/config-schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mostlygeek/llama-swap/v284/config-schema.json
 apiKeys:
   - "${env.LLAMA_SWAP_API_KEY}"
 healthCheckTimeout: 500
@@ -132,7 +132,7 @@ models:
     cmd: >-
       kubeswap serve --namespace ai-backends --model audiocpp_auto
       --listen 127.0.0.1:${PORT} --port 8080 --startup-timeout 480s --grace 30s --strict
-      --image ghcr.io/mostlygeek/llama-swap:unified-vulkan-269@sha256:bcb532139b072e4c34ba1dece004db1c5c25cbffd8d099fa26d92caa29edc2a3
+      --image ghcr.io/mostlygeek/llama-swap:unified-vulkan-284@sha256:2711d2076d10ec98ec5dc5dcec808d9105858f54b15f6e3909de3bd598a43272
       --command /bin/sh --command -c
       --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast
       --request cpu=100m --request memory=6Gi
@@ -155,7 +155,7 @@ models:
     cmd: >-
       kubeswap serve --namespace ai-backends --model chatterbox-turbo
       --listen 127.0.0.1:${PORT} --port 8080 --startup-timeout 480s --grace 30s --strict
-      --image ghcr.io/mostlygeek/llama-swap:unified-vulkan-269@sha256:bcb532139b072e4c34ba1dece004db1c5c25cbffd8d099fa26d92caa29edc2a3
+      --image ghcr.io/mostlygeek/llama-swap:unified-vulkan-284@sha256:2711d2076d10ec98ec5dc5dcec808d9105858f54b15f6e3909de3bd598a43272
       --command /bin/sh --command -c
       --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast
       --request cpu=100m --request memory=3Gi
@@ -179,8 +179,7 @@ models:
     cmd: >-
       kubeswap serve --namespace ai-backends --model d3-mini
       --listen 127.0.0.1:${PORT} --port 8080 --startup-timeout 480s --grace 30s --strict
-      --image docker.io/kyuz0/amd-strix-halo-toolboxes:vulkan-radv@sha256:132730e57ecd96d33411f9b625565350ca2f68f0363ae0c7f4926ccd43d4a2fc
-      --command /usr/bin/llama-server
+      --image ghcr.io/ggml-org/llama.cpp:server-vulkan-v1.2.0@sha256:91c21710911528d1996ba220be936a54cd3713f7b188f47a754e506396489b23
       --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast
       --request cpu=100m --request memory=6Gi
       --volume hostpath:/srv/ai/models:/opt/ai/models:ro
@@ -199,7 +198,7 @@ models:
     cmd: >-
       kubeswap serve --namespace ai-backends --model majentik/qwen3-embedding-4b
       --listen 127.0.0.1:${PORT} --port 8080 --startup-timeout 480s --grace 30s --strict
-      --image ghcr.io/ggml-org/llama.cpp:server-vulkan@sha256:421137599beb2135a9e1d664fa8991a3f4f5f953440a9d7622c7a61b63185fe8
+      --image ghcr.io/ggml-org/llama.cpp:server-vulkan-v1.2.0@sha256:91c21710911528d1996ba220be936a54cd3713f7b188f47a754e506396489b23
       --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast
       --request cpu=100m --request memory=3Gi
       --volume hostpath:/srv/ai/models:/opt/ai/models:ro
@@ -221,7 +220,7 @@ models:
     cmd: >-
       kubeswap serve --namespace ai-backends --model qwen/qwen3-reranker-0.6b
       --listen 127.0.0.1:${PORT} --port 8080 --startup-timeout 480s --grace 30s --strict
-      --image ghcr.io/ggml-org/llama.cpp:server-vulkan@sha256:421137599beb2135a9e1d664fa8991a3f4f5f953440a9d7622c7a61b63185fe8
+      --image ghcr.io/ggml-org/llama.cpp:server-vulkan-v1.2.0@sha256:91c21710911528d1996ba220be936a54cd3713f7b188f47a754e506396489b23
       --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast
       --request cpu=100m --request memory=1Gi
       --volume hostpath:/srv/ai/models:/opt/ai/models:ro
@@ -243,8 +242,8 @@ models:
       context: 32768
     cmd: >-
       kubeswap serve --namespace ai-backends --model thedrummer/cydonia-24b-v4zg --listen '127.0.0.1:${PORT}' --port
-      8080 --startup-timeout 480s --grace 30s --strict --image docker.io/kyuz0/amd-strix-halo-toolboxes:vulkan-radv@sha256:132730e57ecd96d33411f9b625565350ca2f68f0363ae0c7f4926ccd43d4a2fc
-      --command /usr/bin/llama-server --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast
+      8080 --startup-timeout 480s --grace 30s --strict --image ghcr.io/ggml-org/llama.cpp:server-vulkan-v1.2.0@sha256:91c21710911528d1996ba220be936a54cd3713f7b188f47a754e506396489b23
+      --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast
       --request cpu=100m --request memory=15Gi --volume hostpath:/srv/ai/models:/opt/ai/models:ro -- --alias thedrummer/cydonia-24b-v4zg
       --host 0.0.0.0 --port 8080 -m /opt/ai/models/TheDrummer/Cydonia-24B-v4zg-Q4_K_M.gguf --ctx-size 32768 --n-predict
       4096 --parallel 1 --batch-size 1024 --ubatch-size 512 -ngl 999 -fa on --temp 0.85 --top-p 0.95 --top-k 40
@@ -263,8 +262,8 @@ models:
       context: 32768
     cmd: >-
       kubeswap serve --namespace ai-backends --model thedrummer/skyfall-31b-v4y --listen '127.0.0.1:${PORT}' --port
-      8080 --startup-timeout 480s --grace 30s --strict --image docker.io/kyuz0/amd-strix-halo-toolboxes:vulkan-radv@sha256:132730e57ecd96d33411f9b625565350ca2f68f0363ae0c7f4926ccd43d4a2fc
-      --command /usr/bin/llama-server --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast
+      8080 --startup-timeout 480s --grace 30s --strict --image ghcr.io/ggml-org/llama.cpp:server-vulkan-v1.2.0@sha256:91c21710911528d1996ba220be936a54cd3713f7b188f47a754e506396489b23
+      --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast
       --request cpu=100m --request memory=19Gi --volume hostpath:/srv/ai/models:/opt/ai/models:ro -- --alias thedrummer/skyfall-31b-v4y
       --host 0.0.0.0 --port 8080 -m /opt/ai/models/TheDrummer/Skyfall-31B-v4y-Q4_K_M.gguf --ctx-size 32768 --n-predict
       4096 --parallel 1 --batch-size 1024 --ubatch-size 512 -ngl 999 -fa on --temp 0.8 --top-p 0.95 --top-k 40 --min-p
@@ -282,7 +281,7 @@ models:
       context: 448
     cmd: >-
       kubeswap serve --namespace ai-backends --model whisper/large-v3-turbo-q5_0 --listen '127.0.0.1:${PORT}' --port
-      8080 --startup-timeout 480s --grace 30s --strict --image ghcr.io/mostlygeek/llama-swap:unified-vulkan-269@sha256:bcb532139b072e4c34ba1dece004db1c5c25cbffd8d099fa26d92caa29edc2a3
+      8080 --startup-timeout 480s --grace 30s --strict --image ghcr.io/mostlygeek/llama-swap:unified-vulkan-284@sha256:2711d2076d10ec98ec5dc5dcec808d9105858f54b15f6e3909de3bd598a43272
       --command whisper-server --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast --request
       cpu=100m --request memory=2Gi --volume hostpath:/srv/ai/models:/opt/ai/models:ro -- --host 0.0.0.0 --port
       8080 -m /opt/ai/models/whisper/ggml-large-v3-turbo-q5_0.bin --inference-path /v1/audio/transcriptions --convert
@@ -299,7 +298,7 @@ models:
       context: 448
     cmd: >-
       kubeswap serve --namespace ai-backends --model whisper/large-v3-q5_0 --listen '127.0.0.1:${PORT}' --port 8080
-      --startup-timeout 480s --grace 30s --strict --image ghcr.io/mostlygeek/llama-swap:unified-vulkan-269@sha256:bcb532139b072e4c34ba1dece004db1c5c25cbffd8d099fa26d92caa29edc2a3
+      --startup-timeout 480s --grace 30s --strict --image ghcr.io/mostlygeek/llama-swap:unified-vulkan-284@sha256:2711d2076d10ec98ec5dc5dcec808d9105858f54b15f6e3909de3bd598a43272
       --command whisper-server --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast --request
       cpu=100m --request memory=3Gi --volume hostpath:/srv/ai/models:/opt/ai/models:ro -- --host 0.0.0.0 --port
       8080 -m /opt/ai/models/whisper/ggml-large-v3-q5_0.bin --inference-path /v1/audio/transcriptions --convert
@@ -318,8 +317,8 @@ models:
     context: 32768
     cmd: >-
       kubeswap serve --namespace ai-backends --model adilkairolla/zeta-2.1 --listen '127.0.0.1:${PORT}' --port 8080
-      --startup-timeout 480s --grace 30s --strict --image docker.io/kyuz0/amd-strix-halo-toolboxes:vulkan-radv@sha256:132730e57ecd96d33411f9b625565350ca2f68f0363ae0c7f4926ccd43d4a2fc
-      --command /usr/bin/llama-server --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast
+      --startup-timeout 480s --grace 30s --strict --image ghcr.io/ggml-org/llama.cpp:server-vulkan-v1.2.0@sha256:91c21710911528d1996ba220be936a54cd3713f7b188f47a754e506396489b23
+      --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast
       --request cpu=100m --request memory=6Gi --volume hostpath:/srv/ai/models:/opt/ai/models:ro -- --alias adilkairolla/zeta-2.1
       --host 0.0.0.0 --port 8080 -m /opt/ai/models/adilkairolla/Zeta-2.1-GGUF/zeta-2.1-Q4_K_M.gguf --ctx-size 32768
       --parallel 1 --batch-size 1024 --ubatch-size 512 -ngl 999 -fa on --device Vulkan0 --cache-ram 0 --metrics
@@ -338,8 +337,8 @@ models:
       context: 65536
     cmd: >-
       kubeswap serve --namespace ai-backends --model unsloth/gemma-4-e4b-it-qat --listen '127.0.0.1:${PORT}' --port
-      8080 --startup-timeout 480s --grace 30s --strict --image docker.io/kyuz0/amd-strix-halo-toolboxes:vulkan-radv@sha256:132730e57ecd96d33411f9b625565350ca2f68f0363ae0c7f4926ccd43d4a2fc
-      --command /usr/bin/llama-server --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast
+      8080 --startup-timeout 480s --grace 30s --strict --image ghcr.io/ggml-org/llama.cpp:server-vulkan-v1.2.0@sha256:91c21710911528d1996ba220be936a54cd3713f7b188f47a754e506396489b23
+      --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast
       --request cpu=100m --request memory=5Gi --volume hostpath:/srv/ai/models:/opt/ai/models:ro -- --alias unsloth/gemma-4-e4b-it-qat
       --host 0.0.0.0 --port 8080 -m /opt/ai/models/unsloth/gemma4/e4b/gemma-4-E4B-it-qat-UD-Q4_K_XL.gguf --jinja
       --reasoning off -ngl 999 -fa on --ctx-size 65536 --n-predict 2048 --parallel 2 --batch-size 2048 --ubatch-size
