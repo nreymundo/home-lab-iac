@@ -234,7 +234,7 @@ models:
     proxy: http://127.0.0.1:${PORT}
   thedrummer/cydonia-24b-v4zg:
     name: Cydonia 24B v4.3 Q4_K_M
-    description: TheDrummer Cydonia 24B v4.3 GGUF (v4zg file naming); metadata template, RP/story defaults
+    description: TheDrummer Cydonia 24B v4.3 GGUF (v4zg file naming); Jinja template, RP/story defaults
     ttl: 1800
     capabilities:
       in:
@@ -247,9 +247,10 @@ models:
       8080 --startup-timeout 480s --grace 30s --strict --image ghcr.io/ggml-org/llama.cpp:server-vulkan@sha256:192ec67a88dec828f5715ca8bc7bf220c482bbf976662b2744cd8358026ac2a6
       --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast
       --request cpu=100m --request memory=38Gi --volume hostpath:/srv/ai/models:/opt/ai/models:ro -- --alias thedrummer/cydonia-24b-v4zg
-      --host 0.0.0.0 --port 8080 -m /opt/ai/models/TheDrummer/Cydonia-24B-v4zg-Q4_K_M.gguf --ctx-size 131072 --n-predict
-      4096 --parallel 1 --batch-size 1024 --ubatch-size 512 -ngl 999 -fa on --temp 0.85 --top-p 0.95 --top-k 40
-      --min-p 0.05 --presence-penalty 0.2 --repeat-penalty 1.05 --metrics --no-webui --cache-ram 0 --device Vulkan0
+      --host 0.0.0.0 --port 8080 -m /opt/ai/models/TheDrummer/Cydonia-24B-v4zg-Q4_K_M.gguf --jinja
+      --ctx-size 131072 --n-predict 4096 --parallel 1 --batch-size 1024 --ubatch-size 512 -ngl 999 -fa on
+      --temp 0.85 --top-p 0.95 --top-k 40 --min-p 0.05 --presence-penalty 0.2 --repeat-penalty 1.05
+      --metrics --no-webui --cache-ram 0 --device Vulkan0
     cmdStop: kubeswap delete --namespace ai-backends --model thedrummer/cydonia-24b-v4zg --wait 60s
     proxy: http://127.0.0.1:${PORT}
   whisper/large-v3-turbo-q5_0:

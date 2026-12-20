@@ -21,6 +21,7 @@ spec:
               TZ: Europe/Berlin
               NODE_ENV: production
               FORCE_COLOR: "1"
+              SILLYTAVERN_SSO_TRUSTEDPROXIES: '["::1", "127.0.0.1", "10.42.0.0/16"]'
             ports:
               - name: http
                 containerPort: 8000
