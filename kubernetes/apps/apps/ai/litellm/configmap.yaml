@@ -191,7 +191,7 @@ data:
         cloud/voice-realtime: openai/gpt-realtime-2.1-mini
         local/analysis: hosted_vllm/openuncensored/qwen4-35b-a3b-analysis
         local/automation-lite: hosted_vllm/unsloth/gemma-4-e4b-it-qat
-        local/camera-analysis: hosted_vllm/unsloth/gemma-4-12b-it-qat-camera
+        local/camera-analysis: hosted_vllm/openuncensored/qwen4-35b-a3b-camera
         local/chat: hosted_vllm/openuncensored/qwen4-35b-a3b
         local/coder: hosted_vllm/openuncensored/qwen4-35b-a3b-coding
         local/completions: hosted_vllm/adilkairolla/zeta-2.1
@@ -199,6 +199,7 @@ data:
         local/document-analysis: hosted_vllm/openuncensored/qwen4-35b-a3b-documents
         local/document-best: hosted_vllm/openuncensored/qwen4-35b-a3b-analysis
         local/embedding: hosted_vllm/majentik/qwen3-embedding-4b
+        local/fast: hosted_vllm/openuncensored/qwen4-35b-a3b-fast
         local/image: comfyimage/qwen-image-2.1-turbo
         local/rerank: hosted_vllm/qwen/qwen3-reranker-0.6b
         local/stt-fast: hosted_vllm/whisper/large-v3-turbo-q5_0
