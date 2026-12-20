@@ -70,6 +70,7 @@ groups:
       - whisper/large-v3-q5_0
       - qwen/qwen3.8-27b-uncensored
       - unsloth/qwen3.8-27b
+      - openuncensored/qwen4-35b-a3b
   zeta-2.1-on-demand:
     swap: false
     exclusive: false
@@ -527,7 +528,7 @@ models:
       python3 /etc/llama-swap/gufo.py ${PORT} --namespace ai-backends --model qwen/qwen3.8-27b-uncensored
       --listen 127.0.0.1:${PORT} --port 8080 --startup-timeout 480s --grace 30s --strict
       --check-path /ready --health-path /ready --liveness-path /health
-      --image docker.io/library/gufo-qwen:0.34.0-render@sha256:37ce4b14e1d8db48afd57883770c66f60d05781d3fd80af55f6f16e838c1fd87
+      --image docker.io/library/gufo-qwen:0.43.0-render@sha256:1cc0372fb424d20ac129f58476c456c406646146981693efb78dc6e094943a81
       --command gufo --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast
       --request cpu=100m --request memory=64Gi --limit memory=70Gi
       --volume hostpath:/srv/ai/models:/opt/ai/models:ro
@@ -631,7 +632,7 @@ models:
       python3 /etc/llama-swap/gufo.py ${PORT} --namespace ai-backends --model unsloth/qwen3.8-27b
       --listen 127.0.0.1:${PORT} --port 8080 --startup-timeout 480s --grace 30s --strict
       --check-path /ready --health-path /ready --liveness-path /health
-      --image docker.io/library/gufo-qwen:0.34.0-render@sha256:37ce4b14e1d8db48afd57883770c66f60d05781d3fd80af55f6f16e838c1fd87
+      --image docker.io/library/gufo-qwen:0.43.0-render@sha256:1cc0372fb424d20ac129f58476c456c406646146981693efb78dc6e094943a81
       --command gufo --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast
       --request cpu=100m --request memory=64Gi --limit memory=70Gi
       --volume hostpath:/srv/ai/models:/opt/ai/models:ro
@@ -644,4 +645,40 @@ models:
       --think auto --reasoning-effort medium --preserve-thinking on
       --temperature 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0
     cmdStop: kubeswap delete --namespace ai-backends --model unsloth/qwen3.8-27b --wait 60s
+    proxy: http://127.0.0.1:${PORT}
+  openuncensored/qwen4-35b-a3b:
+    useModelName: qwen4-35b-a3b-uncensored
+    checkEndpoint: /ready
+    ttl: 1800
+    filters:
+      setParams:
+        reasoning_effort?: low
+        max_tokens?: 8192
+    name: OpenUncensored Qwen4 35B A3B Q8_0 - Gufo
+    description: One 262144-token session with DFlash2
+    capabilities:
+      in:
+        - text
+        - image
+      out:
+        - text
+      tools: true
+      context: 262144
+    cmd: >-
+      python3 /etc/llama-swap/gufo.py ${PORT} --namespace ai-backends --model openuncensored/qwen4-35b-a3b
+      --listen 127.0.0.1:${PORT} --port 8080 --startup-timeout 480s --grace 30s --strict
+      --check-path /ready --health-path /ready --liveness-path /health
+      --image docker.io/library/gufo-qwen:0.43.0-render@sha256:1cc0372fb424d20ac129f58476c456c406646146981693efb78dc6e094943a81
+      --command gufo --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast
+      --request cpu=100m --request memory=64Gi --limit memory=70Gi
+      --volume hostpath:/srv/ai/models:/opt/ai/models:ro
+      -- serve llm --host 0.0.0.0 --port 8080 --served-model-name qwen4-35b-a3b-uncensored
+      --model /opt/ai/models/OpenUncensored/Qwen4-35B-A3B/Qwen4-35B-A3B-Uncensored-Q8_0.gguf
+      --mmproj /opt/ai/models/OpenUncensored/Qwen4-35B-A3B/mmproj-Qwen4-35B-A3B-Uncensored-BF16.gguf
+      --speculative dflash2
+      --dflash-model /opt/ai/models/OpenUncensored/Qwen4-35B-A3B/Qwen4-35B-A3B-DFlash2-Q4_K_M.gguf
+      --context 262144 --sessions 1 --max-tokens 8192 --cache-ram-bytes 1073741824
+      --think auto --reasoning-effort medium --preserve-thinking on
+      --temperature 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0
+    cmdStop: kubeswap delete --namespace ai-backends --model openuncensored/qwen4-35b-a3b --wait 60s
     proxy: http://127.0.0.1:${PORT}
