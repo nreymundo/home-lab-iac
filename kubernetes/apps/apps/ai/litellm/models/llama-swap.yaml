@@ -26,7 +26,7 @@ model_list:
   - model_name: hosted_vllm/*
     model_info:
       mode: chat
-      health_check_model: unsloth/gemma-4-e4b-it-qat
+      health_check_model: liquidai/lfm3-1.7b
     litellm_params:
       model: hosted_vllm/*
       custom_llm_provider: hosted_vllm
@@ -99,6 +99,40 @@ model_list:
       mode: audio_transcription
     litellm_params:
       model: hosted_vllm/whisper/large-v3-q5_0
+      custom_llm_provider: hosted_vllm
+      litellm_credential_name: llama-swap
+      input_cost_per_token: 0.0
+      output_cost_per_token: 0.0
+      tags:
+        - llama-swap
+      guardrails: []
+
+  - model_name: hosted_vllm/liquidai/lfm3-1.7b
+    model_info:
+      mode: chat
+      max_input_tokens: 63488
+      max_output_tokens: 2048
+      supports_function_calling: true
+      supports_tool_choice: true
+    litellm_params:
+      model: hosted_vllm/liquidai/lfm3-1.7b
+      custom_llm_provider: hosted_vllm
+      litellm_credential_name: llama-swap
+      input_cost_per_token: 0.0
+      output_cost_per_token: 0.0
+      tags:
+        - llama-swap
+      guardrails: []
+
+  - model_name: hosted_vllm/slomin/lfm3-1.7b-home-assistant
+    model_info:
+      mode: chat
+      max_input_tokens: 32256
+      max_output_tokens: 512
+      supports_function_calling: true
+      supports_tool_choice: true
+    litellm_params:
+      model: hosted_vllm/slomin/lfm3-1.7b-home-assistant
       custom_llm_provider: hosted_vllm
       litellm_credential_name: llama-swap
       input_cost_per_token: 0.0
