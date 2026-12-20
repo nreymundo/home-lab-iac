@@ -25,7 +25,7 @@ spec:
             image:
               # renovate: datasource=docker depName=mostlygeek/llama-swap registryUrl=https://ghcr.io
               repository: ghcr.io/mostlygeek/llama-swap
-              tag: unified-vulkan@sha256:38646adff0d035ac44a0198e2b842d8d372d461874336cace796eca63c95871b
+              tag: unified-vulkan@sha256:91faf0536dd9fd87f37bfe7860810c876894af82bb794bc87845fede2d423117
             command: [python3, /etc/llama-swap/start.py]
             ports:
               - name: http

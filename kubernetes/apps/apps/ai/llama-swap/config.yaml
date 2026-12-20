@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mostlygeek/llama-swap/v284/config-schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mostlygeek/llama-swap/v285/docs/config-schema.json
 healthCheckTimeout: 500
 unloadTimeout: 90
 logLevel: info
@@ -57,8 +57,10 @@ groups:
     exclusive: false
     persistent: false
     members:
+      - thedrummer/artemis-31b-v1.2
       - thedrummer/cydonia-24b-v4zg
-      - thedrummer/skyfall-31b-v4y
+      - thedrummer/orion-26b-a4b-v1.1
+      - nokeepai/qwen4-35b-a3b-unbound
       - openuncensored/qwen4-35b-a3b
   zeta-2.1-on-demand:
     swap: false
@@ -132,7 +134,7 @@ models:
     cmd: >-
       kubeswap serve --namespace ai-backends --model audiocpp_auto
       --listen 127.0.0.1:${PORT} --port 8080 --startup-timeout 480s --grace 30s --strict
-      --image ghcr.io/mostlygeek/llama-swap:unified-vulkan@sha256:38646adff0d035ac44a0198e2b842d8d372d461874336cace796eca63c95871b
+      --image ghcr.io/mostlygeek/llama-swap:unified-vulkan@sha256:91faf0536dd9fd87f37bfe7860810c876894af82bb794bc87845fede2d423117
       --command /bin/sh --command -c
       --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast
       --request cpu=100m --request memory=6Gi
@@ -155,7 +157,7 @@ models:
     cmd: >-
       kubeswap serve --namespace ai-backends --model chatterbox-turbo
       --listen 127.0.0.1:${PORT} --port 8080 --startup-timeout 480s --grace 30s --strict
-      --image ghcr.io/mostlygeek/llama-swap:unified-vulkan@sha256:38646adff0d035ac44a0198e2b842d8d372d461874336cace796eca63c95871b
+      --image ghcr.io/mostlygeek/llama-swap:unified-vulkan@sha256:91faf0536dd9fd87f37bfe7860810c876894af82bb794bc87845fede2d423117
       --command /bin/sh --command -c
       --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast
       --request cpu=100m --request memory=3Gi
@@ -179,7 +181,7 @@ models:
     cmd: >-
       kubeswap serve --namespace ai-backends --model d3-mini
       --listen 127.0.0.1:${PORT} --port 8080 --startup-timeout 480s --grace 30s --strict
-      --image ghcr.io/ggml-org/llama.cpp:server-vulkan-v1.2.0@sha256:91c21710911528d1996ba220be936a54cd3713f7b188f47a754e506396489b23
+      --image ghcr.io/ggml-org/llama.cpp:server-vulkan@sha256:192ec67a88dec828f5715ca8bc7bf220c482bbf976662b2744cd8358026ac2a6
       --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast
       --request cpu=100m --request memory=6Gi
       --volume hostpath:/srv/ai/models:/opt/ai/models:ro
@@ -198,7 +200,7 @@ models:
     cmd: >-
       kubeswap serve --namespace ai-backends --model majentik/qwen3-embedding-4b
       --listen 127.0.0.1:${PORT} --port 8080 --startup-timeout 480s --grace 30s --strict
-      --image ghcr.io/ggml-org/llama.cpp:server-vulkan-v1.2.0@sha256:91c21710911528d1996ba220be936a54cd3713f7b188f47a754e506396489b23
+      --image ghcr.io/ggml-org/llama.cpp:server-vulkan@sha256:192ec67a88dec828f5715ca8bc7bf220c482bbf976662b2744cd8358026ac2a6
       --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast
       --request cpu=100m --request memory=3Gi
       --volume hostpath:/srv/ai/models:/opt/ai/models:ro
@@ -220,7 +222,7 @@ models:
     cmd: >-
       kubeswap serve --namespace ai-backends --model qwen/qwen3-reranker-0.6b
       --listen 127.0.0.1:${PORT} --port 8080 --startup-timeout 480s --grace 30s --strict
-      --image ghcr.io/ggml-org/llama.cpp:server-vulkan-v1.2.0@sha256:91c21710911528d1996ba220be936a54cd3713f7b188f47a754e506396489b23
+      --image ghcr.io/ggml-org/llama.cpp:server-vulkan@sha256:192ec67a88dec828f5715ca8bc7bf220c482bbf976662b2744cd8358026ac2a6
       --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast
       --request cpu=100m --request memory=1Gi
       --volume hostpath:/srv/ai/models:/opt/ai/models:ro
@@ -231,8 +233,8 @@ models:
     cmdStop: kubeswap delete --namespace ai-backends --model qwen/qwen3-reranker-0.6b --wait 60s
     proxy: http://127.0.0.1:${PORT}
   thedrummer/cydonia-24b-v4zg:
-    name: Cydonia 24B v4zg Q4_K_M
-    description: TheDrummer Cydonia 24B v4zg GGUF; metadata template, RP/story defaults
+    name: Cydonia 24B v4.3 Q4_K_M
+    description: TheDrummer Cydonia 24B v4.3 GGUF (v4zg file naming); metadata template, RP/story defaults
     ttl: 900
     capabilities:
       in:
@@ -242,33 +244,13 @@ models:
       context: 32768
     cmd: >-
       kubeswap serve --namespace ai-backends --model thedrummer/cydonia-24b-v4zg --listen '127.0.0.1:${PORT}' --port
-      8080 --startup-timeout 480s --grace 30s --strict --image ghcr.io/ggml-org/llama.cpp:server-vulkan-v1.2.0@sha256:91c21710911528d1996ba220be936a54cd3713f7b188f47a754e506396489b23
+      8080 --startup-timeout 480s --grace 30s --strict --image ghcr.io/ggml-org/llama.cpp:server-vulkan@sha256:192ec67a88dec828f5715ca8bc7bf220c482bbf976662b2744cd8358026ac2a6
       --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast
       --request cpu=100m --request memory=15Gi --volume hostpath:/srv/ai/models:/opt/ai/models:ro -- --alias thedrummer/cydonia-24b-v4zg
       --host 0.0.0.0 --port 8080 -m /opt/ai/models/TheDrummer/Cydonia-24B-v4zg-Q4_K_M.gguf --ctx-size 32768 --n-predict
       4096 --parallel 1 --batch-size 1024 --ubatch-size 512 -ngl 999 -fa on --temp 0.85 --top-p 0.95 --top-k 40
       --min-p 0.05 --presence-penalty 0.2 --repeat-penalty 1.05 --metrics --no-webui --cache-ram 0 --device Vulkan0
     cmdStop: kubeswap delete --namespace ai-backends --model thedrummer/cydonia-24b-v4zg --wait 60s
-    proxy: http://127.0.0.1:${PORT}
-  thedrummer/skyfall-31b-v4y:
-    name: Skyfall 31B v4y Q4_K_M
-    description: TheDrummer Skyfall 31B v4y GGUF; metadata template, RP/story defaults
-    ttl: 900
-    capabilities:
-      in:
-        - text
-      out:
-        - text
-      context: 32768
-    cmd: >-
-      kubeswap serve --namespace ai-backends --model thedrummer/skyfall-31b-v4y --listen '127.0.0.1:${PORT}' --port
-      8080 --startup-timeout 480s --grace 30s --strict --image ghcr.io/ggml-org/llama.cpp:server-vulkan-v1.2.0@sha256:91c21710911528d1996ba220be936a54cd3713f7b188f47a754e506396489b23
-      --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast
-      --request cpu=100m --request memory=19Gi --volume hostpath:/srv/ai/models:/opt/ai/models:ro -- --alias thedrummer/skyfall-31b-v4y
-      --host 0.0.0.0 --port 8080 -m /opt/ai/models/TheDrummer/Skyfall-31B-v4y-Q4_K_M.gguf --ctx-size 32768 --n-predict
-      4096 --parallel 1 --batch-size 1024 --ubatch-size 512 -ngl 999 -fa on --temp 0.8 --top-p 0.95 --top-k 40 --min-p
-      0.05 --presence-penalty 0.2 --repeat-penalty 1.05 --metrics --no-webui --cache-ram 0 --device Vulkan0
-    cmdStop: kubeswap delete --namespace ai-backends --model thedrummer/skyfall-31b-v4y --wait 60s
     proxy: http://127.0.0.1:${PORT}
   whisper/large-v3-turbo-q5_0:
     name: Whisper Large v3 Turbo Q5_0
@@ -281,7 +263,7 @@ models:
       context: 448
     cmd: >-
       kubeswap serve --namespace ai-backends --model whisper/large-v3-turbo-q5_0 --listen '127.0.0.1:${PORT}' --port
-      8080 --startup-timeout 480s --grace 30s --strict --image ghcr.io/mostlygeek/llama-swap:unified-vulkan@sha256:38646adff0d035ac44a0198e2b842d8d372d461874336cace796eca63c95871b
+      8080 --startup-timeout 480s --grace 30s --strict --image ghcr.io/mostlygeek/llama-swap:unified-vulkan@sha256:91faf0536dd9fd87f37bfe7860810c876894af82bb794bc87845fede2d423117
       --command whisper-server --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast --request
       cpu=100m --request memory=2Gi --volume hostpath:/srv/ai/models:/opt/ai/models:ro -- --host 0.0.0.0 --port
       8080 -m /opt/ai/models/whisper/ggml-large-v3-turbo-q5_0.bin --inference-path /v1/audio/transcriptions --convert
@@ -298,7 +280,7 @@ models:
       context: 448
     cmd: >-
       kubeswap serve --namespace ai-backends --model whisper/large-v3-q5_0 --listen '127.0.0.1:${PORT}' --port 8080
-      --startup-timeout 480s --grace 30s --strict --image ghcr.io/mostlygeek/llama-swap:unified-vulkan@sha256:38646adff0d035ac44a0198e2b842d8d372d461874336cace796eca63c95871b
+      --startup-timeout 480s --grace 30s --strict --image ghcr.io/mostlygeek/llama-swap:unified-vulkan@sha256:91faf0536dd9fd87f37bfe7860810c876894af82bb794bc87845fede2d423117
       --command whisper-server --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast --request
       cpu=100m --request memory=3Gi --volume hostpath:/srv/ai/models:/opt/ai/models:ro -- --host 0.0.0.0 --port
       8080 -m /opt/ai/models/whisper/ggml-large-v3-q5_0.bin --inference-path /v1/audio/transcriptions --convert
@@ -317,7 +299,7 @@ models:
     context: 32768
     cmd: >-
       kubeswap serve --namespace ai-backends --model adilkairolla/zeta-2.1 --listen '127.0.0.1:${PORT}' --port 8080
-      --startup-timeout 480s --grace 30s --strict --image ghcr.io/ggml-org/llama.cpp:server-vulkan-v1.2.0@sha256:91c21710911528d1996ba220be936a54cd3713f7b188f47a754e506396489b23
+      --startup-timeout 480s --grace 30s --strict --image ghcr.io/ggml-org/llama.cpp:server-vulkan@sha256:192ec67a88dec828f5715ca8bc7bf220c482bbf976662b2744cd8358026ac2a6
       --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast
       --request cpu=100m --request memory=6Gi --volume hostpath:/srv/ai/models:/opt/ai/models:ro -- --alias adilkairolla/zeta-2.1
       --host 0.0.0.0 --port 8080 -m /opt/ai/models/adilkairolla/Zeta-2.1-GGUF/zeta-2.1-Q4_K_M.gguf --ctx-size 32768
@@ -336,7 +318,7 @@ models:
     cmd: >-
       kubeswap serve --namespace ai-backends --model liquidai/lfm3-1.7b
       --listen 127.0.0.1:${PORT} --port 8080 --startup-timeout 480s --grace 30s --strict
-      --image ghcr.io/ggml-org/llama.cpp:server-vulkan-v1.2.0@sha256:91c21710911528d1996ba220be936a54cd3713f7b188f47a754e506396489b23
+      --image ghcr.io/ggml-org/llama.cpp:server-vulkan@sha256:192ec67a88dec828f5715ca8bc7bf220c482bbf976662b2744cd8358026ac2a6
       --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast
       --request cpu=100m --request memory=4Gi --volume hostpath:/srv/ai/models:/opt/ai/models:ro
       -- --alias liquidai/lfm3-1.7b --host 0.0.0.0 --port 8080 -m /opt/ai/models/LFM3/LFM3-1.7B-Q8_0.gguf
@@ -357,7 +339,7 @@ models:
     cmd: >-
       kubeswap serve --namespace ai-backends --model slomin/lfm3-1.7b-home-assistant
       --listen 127.0.0.1:${PORT} --port 8080 --startup-timeout 480s --grace 30s --strict
-      --image ghcr.io/ggml-org/llama.cpp:server-vulkan-v1.2.0@sha256:91c21710911528d1996ba220be936a54cd3713f7b188f47a754e506396489b23
+      --image ghcr.io/ggml-org/llama.cpp:server-vulkan@sha256:192ec67a88dec828f5715ca8bc7bf220c482bbf976662b2744cd8358026ac2a6
       --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast
       --request cpu=100m --request memory=3Gi --volume hostpath:/srv/ai/models:/opt/ai/models:ro
       -- --alias slomin/lfm3-1.7b-home-assistant --host 0.0.0.0 --port 8080
@@ -441,4 +423,79 @@ models:
       --think auto --reasoning-effort medium --preserve-thinking on
       --temperature 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0
     cmdStop: kubeswap delete --namespace ai-backends --model openuncensored/qwen4-35b-a3b --wait 60s
+    proxy: http://127.0.0.1:${PORT}
+  thedrummer/artemis-31b-v1.2:
+    name: Artemis 31B v1.2 Q4_K_M
+    description: TheDrummer Artemis 31B v1.2 GGUF; Gemma 4 RP/story defaults with MTP draft decoding
+    ttl: 900
+    capabilities:
+      in:
+        - text
+      out:
+        - text
+      context: 32768
+    cmd: >-
+      kubeswap serve --namespace ai-backends --model thedrummer/artemis-31b-v1.2 --listen '127.0.0.1:${PORT}' --port
+      8080 --startup-timeout 480s --grace 30s --strict --image ghcr.io/ggml-org/llama.cpp:server-vulkan@sha256:192ec67a88dec828f5715ca8bc7bf220c482bbf976662b2744cd8358026ac2a6
+      --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast
+      --request cpu=100m --request memory=26Gi --volume hostpath:/srv/ai/models:/opt/ai/models:ro -- --alias thedrummer/artemis-31b-v1.2
+      --host 0.0.0.0 --port 8080 -m /opt/ai/models/TheDrummer/Artemis-31B-v1.2-Q4_K_M.gguf --jinja
+      --ctx-size 32768 --n-predict 4096 --parallel 1 --batch-size 1024 --ubatch-size 512 -ngl 999 -fa on
+      -md /opt/ai/models/TheDrummer/mtp-Artemis-31B-v1.2-Q8_0.gguf --spec-type draft-mtp --spec-draft-n-max 3 --spec-draft-ngl 999
+      --temp 0.9 --top-p 0.95 --top-k 40 --min-p 0.02 --presence-penalty 0.1 --repeat-penalty 1.0
+      --metrics --no-webui --cache-ram 0 --device Vulkan0
+    cmdStop: kubeswap delete --namespace ai-backends --model thedrummer/artemis-31b-v1.2 --wait 60s
+    proxy: http://127.0.0.1:${PORT}
+  thedrummer/orion-26b-a4b-v1.1:
+    name: Orion 26B A4B v1.1 Q4_K_M
+    description: TheDrummer Orion 26B A4B v1.1 GGUF; Gemma 4 MoE fast RP/story defaults
+    ttl: 900
+    capabilities:
+      in:
+        - text
+      out:
+        - text
+      context: 32768
+    cmd: >-
+      kubeswap serve --namespace ai-backends --model thedrummer/orion-26b-a4b-v1.1 --listen '127.0.0.1:${PORT}' --port
+      8080 --startup-timeout 480s --grace 30s --strict --image ghcr.io/ggml-org/llama.cpp:server-vulkan@sha256:192ec67a88dec828f5715ca8bc7bf220c482bbf976662b2744cd8358026ac2a6
+      --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast
+      --request cpu=100m --request memory=22Gi --volume hostpath:/srv/ai/models:/opt/ai/models:ro -- --alias thedrummer/orion-26b-a4b-v1.1
+      --host 0.0.0.0 --port 8080 -m /opt/ai/models/TheDrummer/Orion-26B-A4B-v1.1-Q4_K_M.gguf --jinja
+      --ctx-size 32768 --n-predict 4096 --parallel 1 --batch-size 1024 --ubatch-size 512 -ngl 999 -fa on
+      --temp 0.9 --top-p 0.95 --top-k 40 --min-p 0.02 --presence-penalty 0.1 --repeat-penalty 1.0
+      --metrics --no-webui --cache-ram 0 --device Vulkan0
+    cmdStop: kubeswap delete --namespace ai-backends --model thedrummer/orion-26b-a4b-v1.1 --wait 60s
+    proxy: http://127.0.0.1:${PORT}
+  nokeepai/qwen4-35b-a3b-unbound:
+    useModelName: qwen4-35b-a3b-unbound
+    checkEndpoint: /ready
+    name: NoKeep Qwen4 35B A3B Unbound Q8_0 - Gufo
+    description: Uncensored RP rebuild of Qwen4 35B A3B; on-demand Gufo backend with DFlash2
+    ttl: 1800
+    capabilities:
+      in:
+        - text
+        - image
+      out:
+        - text
+      tools: true
+      context: 262144
+    cmd: >-
+      python3 /etc/llama-swap/gufo.py ${PORT} --namespace ai-backends --model nokeepai/qwen4-35b-a3b-unbound
+      --listen 127.0.0.1:${PORT} --port 8080 --startup-timeout 480s --grace 30s --strict
+      --check-path /ready --health-path /ready --liveness-path /health
+      --image docker.io/library/gufo-qwen:0.43.0-render@sha256:1cc0372fb424d20ac129f58476c456c406646146981693efb78dc6e094943a81
+      --command gufo --gpu devic.es/amd-gpu=1 --node-selector kubernetes.io/hostname=steadfast
+      --request cpu=100m --request memory=64Gi --limit memory=70Gi
+      --volume hostpath:/srv/ai/models:/opt/ai/models:ro
+      -- serve llm --host 0.0.0.0 --port 8080 --served-model-name qwen4-35b-a3b-unbound
+      --model /opt/ai/models/nokeepai/Qwen4-35B-A3B-Unbound/Qwen4-35B-A3B-Unbound-Q8_0-00001-of-00002.gguf
+      --mmproj /opt/ai/models/nokeepai/Qwen4-35B-A3B-Unbound/mmproj-Qwen4-35B-A3B-Unbound-BF16.gguf
+      --speculative dflash2
+      --dflash-model /opt/ai/models/OpenUncensored/Qwen4-35B-A3B/Qwen4-35B-A3B-DFlash2-Q4_K_M.gguf
+      --context 262144 --sessions 2 --max-tokens 8192 --cache-ram-bytes 1073741824
+      --think auto --reasoning-effort medium --preserve-thinking on
+      --temperature 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0
+    cmdStop: kubeswap delete --namespace ai-backends --model nokeepai/qwen4-35b-a3b-unbound --wait 60s
     proxy: http://127.0.0.1:${PORT}

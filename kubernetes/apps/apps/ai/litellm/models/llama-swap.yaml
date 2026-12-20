@@ -38,13 +38,28 @@ model_list:
         - llama-swap
       guardrails: []
 
-  - model_name: hosted_vllm/thedrummer/skyfall-31b-v4y
+  - model_name: hosted_vllm/thedrummer/artemis-31b-v1.2
     model_info:
       mode: chat
       max_input_tokens: 28672
       max_output_tokens: 4096
     litellm_params:
-      model: hosted_vllm/thedrummer/skyfall-31b-v4y
+      model: hosted_vllm/thedrummer/artemis-31b-v1.2
+      custom_llm_provider: hosted_vllm
+      litellm_credential_name: llama-swap
+      input_cost_per_token: 0.0
+      output_cost_per_token: 0.0
+      tags:
+        - llama-swap
+      guardrails: []
+
+  - model_name: hosted_vllm/thedrummer/orion-26b-a4b-v1.1
+    model_info:
+      mode: chat
+      max_input_tokens: 28672
+      max_output_tokens: 4096
+    litellm_params:
+      model: hosted_vllm/thedrummer/orion-26b-a4b-v1.1
       custom_llm_provider: hosted_vllm
       litellm_credential_name: llama-swap
       input_cost_per_token: 0.0
@@ -260,6 +275,25 @@ model_list:
       supports_tool_choice: true
     litellm_params:
       model: hosted_vllm/openuncensored/qwen4-35b-a3b-coding
+      custom_llm_provider: hosted_vllm
+      litellm_credential_name: llama-swap
+      input_cost_per_token: 0.0
+      output_cost_per_token: 0.0
+      tags:
+        - llama-swap
+      guardrails: []
+
+  - model_name: hosted_vllm/nokeepai/qwen4-35b-a3b-unbound
+    model_info:
+      mode: chat
+      max_input_tokens: 253952
+      max_output_tokens: 8192
+      supports_vision: true
+      supports_function_calling: true
+      supports_reasoning: true
+      supports_tool_choice: true
+    litellm_params:
+      model: hosted_vllm/nokeepai/qwen4-35b-a3b-unbound
       custom_llm_provider: hosted_vllm
       litellm_credential_name: llama-swap
       input_cost_per_token: 0.0
