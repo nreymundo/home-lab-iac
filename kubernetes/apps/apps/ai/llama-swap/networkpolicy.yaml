@@ -28,6 +28,11 @@ spec:
               app.kubernetes.io/name: litellm
               app.kubernetes.io/instance: litellm
               app.kubernetes.io/controller: main
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: sillytavern
+              app.kubernetes.io/instance: sillytavern
+              app.kubernetes.io/controller: main
       ports:
         - protocol: TCP
           port: 8080
