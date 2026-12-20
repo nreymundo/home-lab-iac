@@ -1,6 +1,4 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mostlygeek/llama-swap/v284/config-schema.json
-apiKeys:
-  - "${env.LLAMA_SWAP_API_KEY}"
 healthCheckTimeout: 500
 unloadTimeout: 90
 logLevel: info

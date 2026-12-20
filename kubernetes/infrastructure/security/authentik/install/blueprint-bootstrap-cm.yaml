@@ -2192,28 +2192,6 @@ data:
           users:
             - !Find [authentik_core.user, [username, !Env AK_BLUEPRINT_USERNAME]]
 
-      - model: authentik_providers_oauth2.scopemapping
-        state: present
-        id: llama-auth-mapping
-        identifiers:
-          name: "Llama Auth Mapping"
-        attrs:
-          scope_name: llama-auth
-          description: "Injects basic auth header for llama-swap bypass"
-          expression: |
-            import os
-            basic_auth = os.environ.get("LLAMA_BASIC_AUTH", "")
-            headers = {}
-            if basic_auth:
-                headers["Authorization"] = basic_auth
-            return {
-                "ak_proxy": {
-                    "user_attributes": {
-                        "additionalHeaders": headers
-                    }
-                }
-            }
-
       - model: authentik_providers_proxy.proxyprovider
         id: llama-provider
         identifiers:
@@ -2227,7 +2205,6 @@ data:
           refresh_token_validity: "days=30"
           property_mappings:
             - !Find [authentik_providers_oauth2.scopemapping, [scope_name, "ak-proxy"]]
-            - !Find [authentik_providers_oauth2.scopemapping, [name, "Llama Auth Mapping"]]
 
       # Llama Application
       - model: authentik_core.application

@@ -6,6 +6,7 @@ components:
 resources:
   - helmrelease.yaml
   - ingress.yaml
+  - networkpolicy.yaml
   - rbac.yaml
   - comfyui-service.yaml
 configMapGenerator:

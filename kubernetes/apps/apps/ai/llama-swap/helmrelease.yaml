@@ -27,12 +27,6 @@ spec:
               repository: ghcr.io/mostlygeek/llama-swap
               tag: unified-vulkan@sha256:38646adff0d035ac44a0198e2b842d8d372d461874336cace796eca63c95871b
             command: [python3, /etc/llama-swap/start.py]
-            env:
-              LLAMA_BASIC_AUTH:
-                valueFrom:
-                  secretKeyRef:
-                    name: llama-auth-secret
-                    key: BASIC_AUTH
             ports:
               - name: http
                 containerPort: 8080

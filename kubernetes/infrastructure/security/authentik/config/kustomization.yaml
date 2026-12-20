@@ -6,7 +6,6 @@ resources:
   - middleware-frigate.yaml
   - middleware-discord.yaml
   - middleware-kopia.yaml
-  - middleware-llama.yaml
   - middleware-camofox.yaml
   - middleware-openhands.yaml
   - ingress.yaml

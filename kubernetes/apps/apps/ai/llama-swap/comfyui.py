@@ -1,5 +1,4 @@
 import json
-import os
 import signal
 import subprocess
 import sys
@@ -17,10 +16,7 @@ def main():
     signal.signal(signal.SIGINT, stop)
     process = subprocess.Popen(["kubeswap", "serve", *sys.argv[2:]])
     queue_url = f"http://127.0.0.1:{int(sys.argv[1])}/queue"
-    keepalive = urllib.request.Request(
-        "http://127.0.0.1:8080/comfyui/queue",
-        headers={"Authorization": f"Bearer {os.environ['LLAMA_SWAP_API_KEY']}"},
-    )
+    keepalive = "http://127.0.0.1:8080/comfyui/queue"
     busy = False
     try:
         while not stopping and process.poll() is None:

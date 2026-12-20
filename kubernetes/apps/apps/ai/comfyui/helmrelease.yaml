@@ -20,13 +20,6 @@ spec:
             image:
               repository: docker.io/library/nginx
               tag: 1.30.6-alpine@sha256:84ed8c0dd296c188bfc24ed506f46589e9285fb0b11cf3a04d91d524d3067e11
-            env:
-              LLAMA_BASIC_AUTH:
-                valueFrom:
-                  secretKeyRef:
-                    name: llama-auth-secret
-                    key: BASIC_AUTH
-              NGINX_ENVSUBST_FILTER: LLAMA_BASIC_AUTH
             ports:
               - name: http
                 containerPort: 8000
