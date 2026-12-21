@@ -11,6 +11,7 @@ spec:
   values:
     controllers:
       api:
+        replicas: 0
         annotations:
           reloader.stakater.com/auto: "true"
         containers:
@@ -71,6 +72,7 @@ spec:
                 memory: 256Mi
 
       scheduler:
+        replicas: 0
         annotations:
           reloader.stakater.com/auto: "true"
         containers:
@@ -90,6 +92,7 @@ spec:
                 memory: 256Mi
 
       worker-notifications:
+        replicas: 0
         annotations:
           reloader.stakater.com/auto: "true"
         containers:
@@ -113,6 +116,7 @@ spec:
                 memory: 256Mi
 
       worker-stuck-notifications:
+        replicas: 0
         annotations:
           reloader.stakater.com/auto: "true"
         containers:
@@ -136,6 +140,7 @@ spec:
                 memory: 256Mi
 
       worker-subreddits:
+        replicas: 0
         annotations:
           reloader.stakater.com/auto: "true"
         containers:
@@ -159,6 +164,7 @@ spec:
                 memory: 256Mi
 
       worker-trending:
+        replicas: 0
         annotations:
           reloader.stakater.com/auto: "true"
         containers:
@@ -182,6 +188,7 @@ spec:
                 memory: 256Mi
 
       worker-users:
+        replicas: 0
         annotations:
           reloader.stakater.com/auto: "true"
         containers:
