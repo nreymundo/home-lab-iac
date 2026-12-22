@@ -380,6 +380,9 @@ spec:
               - path: /etc/litellm/llama-swap.yaml
                 subPath: llama-swap.yaml
                 readOnly: true
+              - path: /etc/litellm/mistral.yaml
+                subPath: mistral.yaml
+                readOnly: true
               - path: /etc/litellm/openai.yaml
                 subPath: openai.yaml
                 readOnly: true
