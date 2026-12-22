@@ -26,21 +26,21 @@ model_list:
       custom_llm_provider: mistral
       litellm_credential_name: mistral
 
-  - model_name: mistral/magistral-medium-latest
+  - model_name: mistral/mistral-5-0-flash
     model_info:
       mode: chat
-      max_input_tokens: 262144
+      max_input_tokens: 1048576
     litellm_params:
-      model: mistral/magistral-medium-latest
+      model: mistral/mistral-5-0-flash
       custom_llm_provider: mistral
       litellm_credential_name: mistral
 
-  - model_name: mistral/magistral-small-latest
+  - model_name: mistral/mistral-vibe-cli-latest
     model_info:
       mode: chat
       max_input_tokens: 262144
     litellm_params:
-      model: mistral/magistral-small-latest
+      model: mistral/mistral-vibe-cli-latest
       custom_llm_provider: mistral
       litellm_credential_name: mistral
 
@@ -53,6 +53,33 @@ model_list:
       custom_llm_provider: mistral
       litellm_credential_name: mistral
 
+  - model_name: mistral/codestral-2508
+    model_info:
+      mode: chat
+      max_input_tokens: 256000
+    litellm_params:
+      model: mistral/codestral-2508
+      custom_llm_provider: mistral
+      litellm_credential_name: mistral
+
+  - model_name: mistral/ministral-14b-2512
+    model_info:
+      mode: chat
+      max_input_tokens: 262144
+    litellm_params:
+      model: mistral/ministral-14b-2512
+      custom_llm_provider: mistral
+      litellm_credential_name: mistral
+
+  - model_name: mistral/ministral-14b-latest
+    model_info:
+      mode: chat
+      max_input_tokens: 262144
+    litellm_params:
+      model: mistral/ministral-14b-latest
+      custom_llm_provider: mistral
+      litellm_credential_name: mistral
+
   - model_name: mistral/ministral-8b-latest
     model_info:
       mode: chat
@@ -62,11 +89,53 @@ model_list:
       custom_llm_provider: mistral
       litellm_credential_name: mistral
 
-  - model_name: mistral/mistral-vibe-cli-latest
+  - model_name: mistral/zai-glm-latest
     model_info:
       mode: chat
-      max_input_tokens: 262144
+      max_input_tokens: 1048576
     litellm_params:
-      model: mistral/mistral-vibe-cli-latest
+      model: mistral/zai-glm-latest
+      custom_llm_provider: mistral
+      litellm_credential_name: mistral
+
+  - model_name: mistral/zai-glm-5-3-flash
+    model_info:
+      mode: chat
+      max_input_tokens: 1048576
+    litellm_params:
+      model: mistral/zai-glm-5-3-flash
+      custom_llm_provider: mistral
+      litellm_credential_name: mistral
+
+  - model_name: mistral/codestral-embed
+    model_info:
+      mode: embedding
+      max_input_tokens: 8192
+    litellm_params:
+      model: mistral/codestral-embed
+      custom_llm_provider: mistral
+      litellm_credential_name: mistral
+
+  - model_name: mistral/mistral-ocr-3-0
+    litellm_params:
+      model: mistral/mistral-ocr-3-0
+      custom_llm_provider: mistral
+      litellm_credential_name: mistral
+
+  - model_name: mistral/voxtral-mini-latest
+    model_info:
+      mode: audio_transcription
+      max_input_tokens: 16384
+    litellm_params:
+      model: mistral/voxtral-mini-latest
+      custom_llm_provider: mistral
+      litellm_credential_name: mistral
+
+  - model_name: mistral/voxtral-mini-tts-3-1
+    model_info:
+      mode: audio_speech
+      max_input_tokens: 4096
+    litellm_params:
+      model: mistral/voxtral-mini-tts-3-1
       custom_llm_provider: mistral
       litellm_credential_name: mistral
