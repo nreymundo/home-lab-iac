@@ -1,8 +1,72 @@
 model_list:
-  - model_name: mistral/*
+  - model_name: mistral/mistral-large-latest
     model_info:
       mode: chat
+      max_input_tokens: 1048576
     litellm_params:
-      model: mistral/*
+      model: mistral/mistral-large-latest
+      custom_llm_provider: mistral
+      litellm_credential_name: mistral
+
+  - model_name: mistral/mistral-medium-latest
+    model_info:
+      mode: chat
+      max_input_tokens: 262144
+    litellm_params:
+      model: mistral/mistral-medium-latest
+      custom_llm_provider: mistral
+      litellm_credential_name: mistral
+
+  - model_name: mistral/mistral-small-latest
+    model_info:
+      mode: chat
+      max_input_tokens: 262144
+    litellm_params:
+      model: mistral/mistral-small-latest
+      custom_llm_provider: mistral
+      litellm_credential_name: mistral
+
+  - model_name: mistral/magistral-medium-latest
+    model_info:
+      mode: chat
+      max_input_tokens: 262144
+    litellm_params:
+      model: mistral/magistral-medium-latest
+      custom_llm_provider: mistral
+      litellm_credential_name: mistral
+
+  - model_name: mistral/magistral-small-latest
+    model_info:
+      mode: chat
+      max_input_tokens: 262144
+    litellm_params:
+      model: mistral/magistral-small-latest
+      custom_llm_provider: mistral
+      litellm_credential_name: mistral
+
+  - model_name: mistral/codestral-latest
+    model_info:
+      mode: chat
+      max_input_tokens: 256000
+    litellm_params:
+      model: mistral/codestral-latest
+      custom_llm_provider: mistral
+      litellm_credential_name: mistral
+
+  - model_name: mistral/ministral-8b-latest
+    model_info:
+      mode: chat
+      max_input_tokens: 262144
+    litellm_params:
+      model: mistral/ministral-8b-latest
+      custom_llm_provider: mistral
+      litellm_credential_name: mistral
+
+  - model_name: mistral/mistral-vibe-cli-latest
+    model_info:
+      mode: chat
+      max_input_tokens: 262144
+    litellm_params:
+      model: mistral/mistral-vibe-cli-latest
       custom_llm_provider: mistral
       litellm_credential_name: mistral
