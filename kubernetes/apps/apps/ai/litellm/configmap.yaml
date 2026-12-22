@@ -11,6 +11,7 @@ data:
       - comfyimage.yaml
       - venice.yaml
       - llama-swap.yaml
+      - mistral.yaml
       - openai.yaml
       - openrouter.yaml
       - zai-coding.yaml
@@ -24,6 +25,12 @@ data:
           api_key: os.environ/LITELLM_CREDENTIAL_LLAMA_SWAP_API_KEY
         credential_info:
           custom_llm_provider: openai
+
+      - credential_name: mistral
+        credential_values:
+          api_key: os.environ/LITELLM_CREDENTIAL_MISTRAL_API_KEY
+        credential_info:
+          custom_llm_provider: mistral
 
       - credential_name: openai
         credential_values:

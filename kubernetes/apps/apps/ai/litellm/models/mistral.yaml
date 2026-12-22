@@ -1,0 +1,8 @@
+model_list:
+  - model_name: mistral/*
+    model_info:
+      mode: chat
+    litellm_params:
+      model: mistral/*
+      custom_llm_provider: mistral
+      litellm_credential_name: mistral
