@@ -13,7 +13,7 @@ spec:
     spec:
       chart: kube-prometheus-stack
       # renovate: datasource=helm depName=kube-prometheus-stack registryUrl=https://prometheus-community.github.io/helm-charts
-      version: "96.8.1"
+      version: "96.8.2"
       sourceRef:
         kind: HelmRepository
         name: prometheus-community
