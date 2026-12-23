@@ -39,6 +39,12 @@ spec:
                     name: onwatch-secrets
                     key: ONWATCH_ADMIN_PASS
               CODEX_HOME: /data/codex
+              MISTRAL_ENABLED: "true"
+              MISTRAL_AUTH_COOKIE:
+                valueFrom:
+                  secretKeyRef:
+                    name: onwatch-provider-credentials
+                    key: MISTRAL_AUTH_COOKIE
               OPENROUTER_API_KEY:
                 valueFrom:
                   secretKeyRef:

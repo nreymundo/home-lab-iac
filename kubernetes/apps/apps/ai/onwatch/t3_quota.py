@@ -10,7 +10,7 @@ from urllib.request import ProxyHandler, build_opener
 ONWATCH = "http://127.0.0.1:9211"
 LOCAL_HTTP = build_opener(ProxyHandler({}))
 MAX_SNAPSHOT_BYTES = 4 * 1024 * 1024
-PROVIDERS = {"codex": "Codex", "zai": "Z.ai"}
+PROVIDERS = {"codex": "Codex", "zai": "Z.ai", "mistral": "Mistral"}
 CREDIT_QUOTAS = Path("/credit-quotas")
 WINDOWS = {
     "five_hour": ("session", "5-hour limit"),
@@ -23,6 +23,8 @@ WINDOWS = {
     "session_usage": ("session", "Session usage"),
     "weekly_usage": ("weekly", "Weekly usage"),
     "monthly_included_usage": ("monthly", "Monthly included usage"),
+    "api_included": ("monthly", "Included API"),
+    "vibe_included": ("monthly", "Included Vibe Code"),
 }
 SAMPLE = re.compile(r'onwatch_quota_(utilization_percent|reset_timestamp_seconds)\{([^}]+)\}\s+(\S+)')
 LABEL = re.compile(r'(\w+)="([a-z0-9_-]+)"')
