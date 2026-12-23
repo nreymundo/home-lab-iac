@@ -1,12 +1,4 @@
 model_list:
-  - model_name: openrouter/*
-    model_info:
-      mode: chat
-    litellm_params:
-      model: openrouter/*
-      custom_llm_provider: openrouter
-      litellm_credential_name: openrouter
-
   - model_name: openrouter/free
     model_info:
       mode: chat
@@ -31,4 +23,84 @@ model_list:
       model: openrouter/voyageai/rerank-3-lite
       custom_llm_provider: openrouter
       api_base: https://openrouter.ai/api/v1
+      litellm_credential_name: openrouter
+
+  - model_name: openrouter/~x-ai/grok-latest
+    model_info:
+      mode: chat
+    litellm_params:
+      model: openrouter/~x-ai/grok-latest
+      custom_llm_provider: openrouter
+      litellm_credential_name: openrouter
+
+  - model_name: openrouter/~anthropic/claude-fable-latest
+    model_info:
+      mode: chat
+    litellm_params:
+      model: openrouter/~anthropic/claude-fable-latest
+      custom_llm_provider: openrouter
+      litellm_credential_name: openrouter
+
+  - model_name: openrouter/~anthropic/claude-haiku-latest
+    model_info:
+      mode: chat
+    litellm_params:
+      model: openrouter/~anthropic/claude-haiku-latest
+      custom_llm_provider: openrouter
+      litellm_credential_name: openrouter
+
+  - model_name: openrouter/~anthropic/claude-opus-latest
+    model_info:
+      mode: chat
+    litellm_params:
+      model: openrouter/~anthropic/claude-opus-latest
+      custom_llm_provider: openrouter
+      litellm_credential_name: openrouter
+
+  - model_name: openrouter/~anthropic/claude-sonnet-latest
+    model_info:
+      mode: chat
+    litellm_params:
+      model: openrouter/~anthropic/claude-sonnet-latest
+      custom_llm_provider: openrouter
+      litellm_credential_name: openrouter
+
+  - model_name: openrouter/~google/gemini-carbon-latest
+    model_info:
+      mode: chat
+    litellm_params:
+      model: openrouter/~google/gemini-carbon-latest
+      custom_llm_provider: openrouter
+      litellm_credential_name: openrouter
+
+  - model_name: openrouter/~google/gemini-flash-latest
+    model_info:
+      mode: chat
+    litellm_params:
+      model: openrouter/~google/gemini-flash-latest
+      custom_llm_provider: openrouter
+      litellm_credential_name: openrouter
+
+  - model_name: openrouter/~google/gemini-helium-latest
+    model_info:
+      mode: chat
+    litellm_params:
+      model: openrouter/~google/gemini-helium-latest
+      custom_llm_provider: openrouter
+      litellm_credential_name: openrouter
+
+  - model_name: openrouter/~google/gemini-neon-latest
+    model_info:
+      mode: chat
+    litellm_params:
+      model: openrouter/~google/gemini-neon-latest
+      custom_llm_provider: openrouter
+      litellm_credential_name: openrouter
+
+  - model_name: openrouter/~google/gemini-pro-latest
+    model_info:
+      mode: chat
+    litellm_params:
+      model: openrouter/~google/gemini-pro-latest
+      custom_llm_provider: openrouter
       litellm_credential_name: openrouter

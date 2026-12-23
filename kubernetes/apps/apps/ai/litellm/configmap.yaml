@@ -202,7 +202,6 @@ data:
         local/camera-analysis: hosted_vllm/openuncensored/qwen4-35b-a3b-camera
         local/chat: hosted_vllm/openuncensored/qwen4-35b-a3b
         local/coder: hosted_vllm/openuncensored/qwen4-35b-a3b-coding
-        local/completions: hosted_vllm/adilkairolla/zeta-2.1
         local/decision: hosted_vllm/d3-mini
         local/document-analysis: hosted_vllm/openuncensored/qwen4-35b-a3b-documents
         local/document-best: hosted_vllm/openuncensored/qwen4-35b-a3b-analysis

@@ -301,18 +301,3 @@ model_list:
       tags:
         - llama-swap
       guardrails: []
-
-  - model_name: hosted_vllm/adilkairolla/zeta-2.1
-    model_info:
-      mode: chat
-      max_input_tokens: 32768
-      max_output_tokens: 8192
-    litellm_params:
-      model: hosted_vllm/adilkairolla/zeta-2.1
-      custom_llm_provider: hosted_vllm
-      litellm_credential_name: llama-swap
-      input_cost_per_token: 0.0
-      output_cost_per_token: 0.0
-      tags:
-        - llama-swap
-      guardrails: []
