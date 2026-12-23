@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/postgresql.cnpg.io/cluster_v1.json
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
@@ -21,7 +22,7 @@ spec:
     size: 10Gi
     storageClass: longhorn-r2
 
-  imageName: ghcr.io/tensorchord/cloudnative-vectorchord:14.18-0.3.0
+  imageName: ghcr.io/tensorchord/cloudnative-vectorchord:14.18-0.4.2
 
   postgresql:
     parameters:
