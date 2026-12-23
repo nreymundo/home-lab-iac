@@ -24,15 +24,3 @@ model_list:
       timeout: 900
       extra_body:
         moderation: low
-
-  - model_name: venice/*
-    model_info:
-      mode: image_generation
-    litellm_params:
-      model: hosted_vllm/*
-      custom_llm_provider: hosted_vllm
-      litellm_credential_name: venice
-      response_format: b64_json
-      timeout: 900
-      extra_body:
-        moderation: low
