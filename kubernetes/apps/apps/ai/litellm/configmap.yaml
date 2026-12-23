@@ -17,6 +17,7 @@ data:
       - zai-coding.yaml
       - chatgpt.yaml
       - ollama-cloud.yaml
+      - aggregates.yaml
 
     credential_list:
       - credential_name: llama-swap

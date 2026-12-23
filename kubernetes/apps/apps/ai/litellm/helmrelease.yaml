@@ -398,6 +398,9 @@ spec:
               - path: /etc/litellm/ollama-cloud.yaml
                 subPath: ollama-cloud.yaml
                 readOnly: true
+              - path: /etc/litellm/aggregates.yaml
+                subPath: aggregates.yaml
+                readOnly: true
               - path: /etc/litellm/cache_bypass.py
                 subPath: cache_bypass.py
                 readOnly: true

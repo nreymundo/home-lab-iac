@@ -21,6 +21,7 @@ configMapGenerator:
       - models/zai-coding.yaml
       - models/chatgpt.yaml
       - models/ollama-cloud.yaml
+      - models/aggregates.yaml
       - scripts/cache_bypass.py
       - scripts/headroom_pricing.py
       - scripts/litellm_startup.py

@@ -106,6 +106,17 @@ model_list:
       custom_llm_provider: mistral
       litellm_credential_name: mistral
 
+  - model_name: mistral/ministral-3b-2410
+    model_info:
+      mode: chat
+      max_input_tokens: 262144
+    litellm_params:
+      model: mistral/ministral-3b-2410
+      input_cost_per_token: 0.0000001
+      output_cost_per_token: 0.0000001
+      custom_llm_provider: mistral
+      litellm_credential_name: mistral
+
   - model_name: mistral/zai-glm-latest
     model_info:
       mode: chat
@@ -130,6 +141,18 @@ model_list:
       custom_llm_provider: mistral
       litellm_credential_name: mistral
 
+  - model_name: mistral/deepseek-v4-1-flash-1017
+    model_info:
+      mode: chat
+      max_input_tokens: 1048576
+    litellm_params:
+      model: mistral/deepseek-v4-1-flash-1017
+      input_cost_per_token: 0.0000003
+      output_cost_per_token: 0.0000012
+      cache_read_input_token_cost: 0.000000007
+      custom_llm_provider: mistral
+      litellm_credential_name: mistral
+
   - model_name: mistral/codestral-embed
     model_info:
       mode: embedding
@@ -140,10 +163,27 @@ model_list:
       custom_llm_provider: mistral
       litellm_credential_name: mistral
 
+  - model_name: mistral/mistral-embed
+    model_info:
+      mode: embedding
+      max_input_tokens: 8192
+    litellm_params:
+      model: mistral/mistral-embed
+      input_cost_per_token: 0.0000001
+      custom_llm_provider: mistral
+      litellm_credential_name: mistral
+
   - model_name: mistral/mistral-ocr-3-0
     litellm_params:
       model: mistral/mistral-ocr-3-0
       ocr_cost_per_page: 0.002
+      custom_llm_provider: mistral
+      litellm_credential_name: mistral
+
+  - model_name: mistral/ocr-4-1
+    litellm_params:
+      model: mistral/ocr-4.1
+      ocr_cost_per_page: 0.004
       custom_llm_provider: mistral
       litellm_credential_name: mistral
 
@@ -163,5 +203,14 @@ model_list:
       max_input_tokens: 4096
     litellm_params:
       model: mistral/voxtral-mini-tts-3-1
+      custom_llm_provider: mistral
+      litellm_credential_name: mistral
+
+  - model_name: mistral/mistral-moderation-2603
+    model_info:
+      mode: moderation
+      max_input_tokens: 131072
+    litellm_params:
+      model: mistral/mistral-moderation-2603
       custom_llm_provider: mistral
       litellm_credential_name: mistral
