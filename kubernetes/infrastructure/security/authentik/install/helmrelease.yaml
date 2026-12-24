@@ -306,6 +306,16 @@ spec:
             secretKeyRef:
               name: mailflow-sso-secret
               key: CLIENT_SECRET
+        - name: HEALTHLOG_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              name: healthlog-sso-secret
+              key: CLIENT_ID
+        - name: HEALTHLOG_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: healthlog-sso-secret
+              key: CLIENT_SECRET
         - name: DISCORD_BASIC_AUTH
           valueFrom:
             secretKeyRef:
