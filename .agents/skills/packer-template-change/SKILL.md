@@ -106,6 +106,30 @@ When an inventory file carries the Terraform-generated header, treat it as
 output and fix the upstream Terraform or Packer contract. Only hand-maintained
 inventories and Ansible-owned variables/roles are direct edit surfaces.
 
+## Template build vs guest rollout
+
+A Packer template change and a guest rollout are separate operations with
+different risk profiles:
+
+- **Template build** (`packer build`): creates a new Proxmox VM template
+  artifact. Existing VMs cloned from the previous template version are
+  unaffected. The new template sits idle until a Terraform root references it.
+- **Guest rollout** (Terraform apply): may or may not replace running VMs that
+  clone the template, depending on what the plan shows. This is a live
+  infrastructure mutation that can destroy guest state. It requires separate
+  approval from the template build.
+
+Do not conflate the two. A successful `packer build` does not authorize
+rolling out the new template to running guests. A Terraform plan showing VM
+recreation after a template version bump is a guest rollout, not a validation
+step. Always present the template build and the guest rollout as separate
+approval gates.
+
+When changing a template that Terraform roots clone, start with static
+validation (`packer init`, `packer fmt -check`, `packer validate`). Builds
+require explicit approval. Report the template change and its expected guest
+impact separately, and wait for explicit approval before any Terraform apply.
+
 ## Build-failure triage
 
 Capture the discovered root and exact failing command, then classify the failure

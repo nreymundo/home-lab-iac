@@ -32,6 +32,17 @@ and the replicator delivers the named Secret to the workload namespace; the
 workload must not create a second credential copy. For a local app session
 secret or API key, keep the source beside the app that owns it.
 
+## Ansible boundary
+
+The Ansible SOPS rule (`path_regex: ^ansible/secrets/.*\.sops\.ya?ml$`)
+encrypts **every field** in the document; the Kubernetes rule encrypts only
+`data` and `stringData` so API metadata stays visible. The two domains share
+an Age recipient but are separate contracts: Ansible secrets are consumed as
+whole files by roles, Kubernetes Secrets as API objects. Never move a secret
+across the `ansible/secrets/` ↔ `kubernetes/` boundary because both use SOPS
+syntax, and never apply one domain's `encrypted_regex` expectation to the
+other.
+
 ## Trace the complete contract before editing
 
 For every create, edit, or rotation, record the following without recording any
@@ -217,6 +228,36 @@ without displaying secret values:
   dumping live Secret contents;
 - treat a successful Kustomize render as structural evidence only. It does not
   prove decryption, replication, application reload, or login success.
+
+## Consumer reload evidence
+
+How a consumer picks up a new Secret value depends on how it consumes the
+Secret — distinguish the mechanism before claiming a rotation is complete:
+
+1. **Environment variables** (`envFrom`, `secretKeyRef`): kubelet injects them
+   at container start; the pod must be recreated to read new values.
+2. **subPath volume mounts**: kubelet does not propagate Secret updates to
+   `subPath` mounts; the pod must be recreated.
+3. **Projected/regular volume mounts**: kubelet eventually updates the
+   projected files in place; the application may still need to re-read them.
+4. **Application-level caching**: some apps cache credentials at startup and
+   need an explicit reload signal regardless of mount behavior. Check the
+   app's documentation and sibling patterns.
+
+Rollouts are Git-managed only: rely on the workload's
+`reloader.stakater.com/auto: "true"` annotation or a committed manifest change
+that triggers Flux reconciliation. Do not run `kubectl rollout restart` or any
+direct live mutation as part of secret work.
+
+For replicated Secrets, verify the replica in the consumer namespace was
+updated by checking the replica's `metadata.resourceVersion` changed, not its
+data.
+
+Collect safe evidence that the consumer actually authenticates with the new
+value — for example the app's own health or login path succeeding — without
+printing, decoding, or logging the secret. Do not claim a rotation is complete
+until consumer reload evidence is collected; a rotated source Secret with
+stale consumers is a partial rotation that can cause authentication failures.
 
 Never paste secret values into a plan, issue, commit message, test output, or
 final report. Report only paths, object names, namespaces, key names, and

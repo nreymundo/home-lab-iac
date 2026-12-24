@@ -4,13 +4,15 @@ description: >-
   Edit Ansible in this repo the right way: role-first design (defaults/vars/
   handlers/tasks/templates), thin playbooks that compose roles, `ansible.cfg`
   execution context (roles_path includes `./roles`, `./roles/containers`,
-  `./roles/vms`), Terraform-owned inventory you must not hand-edit, and the
-  lint/syntax/check-mode validation chain. Use when the user says "add/change
-  an Ansible role or playbook", "configure host X via Ansible", "provision the
-  k3s cluster", "fix this ansible-lint failure", or "add a new task/handler/
-  template". Pair with `layered-impact-check` when Terraform-driven inventory
-  or topology may be the real cause. Do NOT use for Terraform, Packer, or pure
-  Kubernetes manifest work.
+  `./roles/vms`), Terraform-owned inventory you must not hand-edit, inventory
+  change triggers (host/group membership, hostnames, IPs, group variables),
+  and the lint/syntax/check-mode validation chain. Use when the user says
+  "add/change an Ansible role or playbook", "configure host X via Ansible",
+  "provision the k3s cluster", "fix this ansible-lint failure", "add a new
+  task/handler/template", or "change inventory or group/host vars". Pair with
+  `layered-impact-check` when Terraform-driven inventory or topology may be
+  the real cause. Do NOT use for Terraform, Packer, or pure Kubernetes
+  manifest work.
 ---
 
 # Ansible Role & Playbook Change
@@ -73,6 +75,33 @@ runs to the intended host or subgroup.
 - **Host topology fixes belong upstream.** If Terraform changes node labels,
   hostnames, or users, verify Ansible assumptions before patching playbooks.
 
+## Inventory, host_vars, and group_vars ownership
+
+- **`group_vars/` and `host_vars/` are hand-maintained** unless the file header
+  says otherwise. Edit them directly for Ansible-owned policy (package lists,
+  feature flags, role variables).
+- **Triggers for inventory changes**: adding a host to a group, changing a
+  hostname or IP, adding a group variable that roles consume. Always check
+  whether the inventory file is Terraform-generated before editing.
+- **Per-consumer validation**: after changing a group_var or host_var, identify
+  every role and playbook that reads the changed variable and validate each
+  consumer. A variable change is not local to one role.
+
+## Sibling reuse and pre_tasks ordering
+
+When extending a playbook, check how siblings compose roles. In
+`ansible/playbooks/development.yml` and `ansible/playbooks/hermes.yml`, the
+`dev_cli_tools` role follows a specific pattern: `pre_tasks` stat-check the
+HashiCorp APT source list file (`dev_cli_tools_hashicorp_list`) and
+conditionally import `tasks_from: hashicorp-key` to refresh the keyring before
+the `common` role runs apt cache updates. The full `dev_cli_tools` role then
+runs unconditionally in the `roles:` list of both playbooks. The conditional
+import exists because the keyring refresh needs the APT source to already be
+configured; it is not a general guard pattern to copy everywhere.
+
+When a role is shared by multiple playbooks, validate every playbook that
+composes it after a change — a role edit is not local to one playbook.
+
 ## Workflow
 
 1. Identify whether a role already owns the concern; prefer extending it over
@@ -89,6 +118,22 @@ runs to the intended host or subgroup.
 - `become: true` only when needed.
 - Put role defaults in `defaults/main.yml`; reserve `vars/` for higher-precedence inputs.
 - 2-space YAML, explicit `true`/`false`, lines under 120 chars.
+
+## Idempotency, packages, and services
+
+- **Trace the package source and key ordering.** Before adding or changing a
+  package task, identify where the package comes from (distro repository,
+  external APT/YUM repository, keyring) and confirm the repository and key
+  tasks run before the install that depends on them.
+- **Notify handlers only on relevant changes.** A task should notify only the
+  handlers its own change requires; avoid broad notify lists that restart
+  services on unrelated changes.
+- **Verify service readiness.** After a service change, confirm the service is
+  actually ready (systemd state, listening port, health endpoint) rather than
+  treating a task's `changed` status as proof.
+- **Check mode is not proof of idempotency.** `--check` connects to real hosts
+  and requires the same live approval as a normal run; a clean check run cannot
+  prove second-run idempotency — only an actual second run can.
 
 ## Validation
 

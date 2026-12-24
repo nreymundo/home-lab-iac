@@ -42,17 +42,33 @@ Ask only what is not obvious from the request:
   controller-managed (CNPG, Longhorn via spec)
 - authentication: none, native OIDC, or Authentik forward-auth; use the
   Authentik skill to choose the mode before creating any credentials.
-- DB-backed? (per-app CNPG `Cluster` in `cnpg-cluster.yaml`)
+- database: none / embedded (e.g. SQLite on a PVC, as Forgejo uses) / per-app
+  CNPG `Cluster` in `cnpg-cluster.yaml`. Not every DB-backed app uses CNPG —
+  check the closest sibling's actual database engine before assuming.
 - DNS name (default `<app>.lan.${CLUSTER_DOMAIN}`)
+- upstream image/runtime compatibility: verify the image's supported
+  architectures, required environment variables, config file paths, and any
+  init or migration behavior against the pinned version. Check integrations
+  the app expects (OIDC issuer format, webhook URLs, SMTP, S3 endpoints).
 
 ## Reference shape
 
-Clone the closest sibling by complexity. Two good references:
+Clone the closest sibling by complexity and by shared integrations. Match on:
+- **Category**: apps in the same category often share patterns (e.g. `ai/`
+  apps commonly use CNPG + Longhorn + LiteLLM integration).
+- **Database engine**: match the sibling's actual database — CNPG, SQLite on
+  PVC, or no database. Do not assume CNPG for every DB-backed app.
+- **Authentication mode**: match native OIDC vs forward-auth siblings.
+- **Storage pattern**: match manually declared PVC vs controller-managed.
+- **Sidecar complexity**: single-container vs multi-controller.
+
+Two good references:
 
 - HTTP app with CNPG and a manually declared PVC: `kubernetes/apps/apps/lifestyle/airtrail/`
   and `kubernetes/apps/storage/pvcs/lifestyle/airtrail-pvc.yaml`.
 - ConfigMap-mounted Python, Valkey controller, and Headroom sidecar:
   `kubernetes/apps/apps/ai/litellm/`.
+- Embedded SQLite on a PVC (no CNPG): `kubernetes/apps/apps/development/forgejo/`.
 
 ### Standard files
 
@@ -104,13 +120,18 @@ conditional entries:
   app-owned or transformed values, and never copy the Authentik client keys.
 - `- <app>-db-secrets.sops.yaml` — when DB-backed (consumed by CNPG or app).
 - `- <app>-credentials.sops.yaml` — when the app needs provider API keys.
-- `- cnpg-cluster.yaml` — **when DB-backed**; every DB-backed app in the repo
-  includes this (omitting it leaves the `Cluster` unrendered and the app
-  deploys without its database).
+- `- cnpg-cluster.yaml` — **only when the app uses a per-app CNPG Cluster**.
+  Apps with embedded databases (e.g. Forgejo with SQLite3 on a PVC) do not need
+  this file. Omitting it when the app does use CNPG leaves the `Cluster`
+  unrendered and the app deploys without its database.
 - `- backup-job.yaml` — when a per-app backup `CronJob` is wanted.
 
-Add `storage/backup-policy` to `components:` only when Longhorn backup labels
-are wanted and the workload owns its own PVC semantics.
+Add `storage/backup-policy` to `components:` only when the chart creates the
+PVC from HelmRelease values (chart-created claim) and Longhorn backup labels
+are wanted on `persistence.data`. For a manually declared PVC referenced via
+`claimName`, place Longhorn labels directly on the PVC `metadata.labels` — the
+component cannot label an existing manual claim. See
+`kubernetes-storage-backup-change` for the full contract.
 
 ## Storage split (do not get this wrong)
 
@@ -164,11 +185,19 @@ turn a runtime job into a substitute for the Git source of truth.
   unless the app has a documented certificate or hostname exception.
 - **Backups:** no persistence means no app backup resource. For a CNPG-backed
   database, keep the `Cluster` local and follow the sibling's CNPG object-store
-  backup/PITR configuration. For a Longhorn PVC, use the
-  `storage/backup-policy` component only when the primary key is `persistence.data`;
-  non-standard keys need explicit labels copied from a sibling. Add a per-app
-  backup CronJob only when the app needs an export/filesystem backup that volume
-  snapshots or CNPG do not provide. Do not add every backup mechanism by default.
+  backup/PITR configuration. Every CNPG `Cluster` with backups needs:
+  (1) `spec.backup.barmanObjectStore` with `s3Credentials` referencing the
+  shared `cnpg-backup-s3` Secret (replicated to the workload namespace),
+  (2) a `ScheduledBackup` resource with an explicit `schedule`, and (3) WAL
+  archiving parameters (`wal_level: "replica"`, `archive_mode: "on"`). For
+  Longhorn backups: a manually declared PVC gets recurring-job labels directly
+  on its `metadata.labels`; a chart-created claim can use the
+  `storage/backup-policy` component when the primary key is `persistence.data`;
+  a CNPG cluster uses `Cluster.spec.inheritedMetadata.labels`. Add a per-app
+  backup CronJob only when the app needs an export/filesystem backup that
+  volume snapshots or CNPG do not provide. Do not add every backup mechanism by
+  default. See `kubernetes-storage-backup-change` for the full storage/backup
+  contract.
 - **Homepage:** the source of truth for cards is
   `kubernetes/apps/apps/utils/homepage/helmrelease.yaml` under
   `config.services`. Add or update the card, compare the complete card-name set
@@ -201,6 +230,37 @@ turn a runtime job into a substitute for the Git source of truth.
   domain and parent if applicable, and any changed Authentik or Traefik roots.
   Follow the SOPS skill's staging precautions before running hooks.
 
+## Config delivery, substitution, and reload
+
+- **ConfigMaps**: when the app needs mounted configuration files, use
+  `configMapGenerator` in the app's `kustomization.yaml` with
+  `disableNameSuffixHash: true` for stable names. List every file the generator
+  assembles. Mount via `persistence` in the HelmRelease. Not every app needs a
+  ConfigMap — check the sibling.
+- **Flux substitution**: values like `${CLUSTER_DOMAIN}` are substituted by
+  Flux post-build from `kubernetes/clusters/production/identity/cluster-identity.sops.yaml`.
+  Copy the complete variable expression from a sibling; do not infer placement.
+- **Reload**: if the app needs ConfigMap or Secret changes to trigger a rollout,
+  annotate the workload with `reloader.stakater.com/auto: "true"`. This is
+  conditional — many apps handle config reload natively or do not need it.
+  Without the annotation, mounted config changes do not restart the pod. Check
+  whether the closest sibling uses it before adding.
+- **Functional acceptance**: after deployment, verify the app actually serves
+  its intended function — not just that the pod is Running. Check the web UI,
+  API health endpoint, and any integration (OIDC login, Homepage card rendering,
+  backup job execution) before declaring onboarding complete.
+
+## Handoffs
+
+- `kubernetes-storage-backup-change` for PVC, CNPG backup, and Longhorn label
+  decisions beyond the basic scaffold.
+- `k8s-external-proxy-change` when the workload is an off-cluster backend
+  rather than an in-cluster app.
+- `k8s-app-migration-removal` when moving or retiring an existing app.
+- `llama-swap-model-change` when adding GPU inference backends.
+- `unraid-host-compose-change` when the target is an Unraid Compose project
+  instead of Kubernetes.
+
 ## Anti-patterns
 
 - Adding an app directory without wiring the parent `kustomization.yaml` (file
@@ -222,3 +282,6 @@ turn a runtime job into a substitute for the Git source of truth.
   `kubernetes/infrastructure/security/authentik/AGENTS.md`,
   `kubernetes/components/AGENTS.md`
 - `renovate.json` `customManagers` (renovate comment contract)
+- `kubernetes-storage-backup-change`, `k8s-external-proxy-change`,
+  `k8s-app-migration-removal`, `llama-swap-model-change`,
+  `unraid-host-compose-change` for specialized workflows
