@@ -37,6 +37,7 @@ spec:
               NEXT_PUBLIC_APP_URL: https://health.${CLUSTER_DOMAIN}
               ADMIN_AI_BASE_URL_ALLOWLIST: litellm.lan.${CLUSTER_DOMAIN}
               AI_PRIVATE_ORIGINS: http://litellm-main.ai.svc.cluster.local:4000,https://litellm.lan.${CLUSTER_DOMAIN}
+              INSIGHTS_MAX_TOKENS: "8000"
               DAWARICH_PRIVATE_ORIGINS: http://dawarich-main.lifestyle.svc.cluster.local:3000
               DATABASE_URL:
                 valueFrom:
