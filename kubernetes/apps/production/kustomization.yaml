@@ -28,6 +28,7 @@ resources:
   - ../apps/lifestyle/dawarich
   - ../apps/lifestyle/airtrail
   - ../apps/lifestyle/sparkyfitness
+  - ../apps/lifestyle/healthlog
   - ../apps/utils/karakeep
   - ../apps/comms/mailflow
   - ../apps/nextcloud

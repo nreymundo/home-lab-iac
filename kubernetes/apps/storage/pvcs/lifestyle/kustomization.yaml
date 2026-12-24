@@ -6,3 +6,4 @@ resources:
   - sparkyfitness-pvc.yaml
   - dawarich-pvc.yaml
   - dawarich-redis-pvc.yaml
+  - healthlog-pvc.yaml
