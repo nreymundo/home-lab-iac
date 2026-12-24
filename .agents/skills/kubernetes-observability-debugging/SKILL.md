@@ -84,6 +84,83 @@ kube-prometheus-stack install HelmRelease before changing provisioning:
   the Grafana datasource with its query endpoint; the protocols and ports can
   differ even when the service name is identical.
 
+## Alerts in the stack
+
+Alert rules come from two places:
+
+1. **Stack rules**: `additionalPrometheusRulesMap` in the kube-prometheus-stack
+   install `helmrelease.yaml` (for example the `memory-failover` group), plus
+   the chart's default rules (`defaultRules.disabled` lists opt-outs).
+2. **App rules**: `PrometheusRule` resources that live in the app's own
+   namespace (for example `kubernetes/apps/apps/utils/photon/prometheusrule.yaml`
+   in `utils`) and are selected by the `release: observability-kube-prometheus-stack`
+   label, not by living under the observability tree.
+
+When debugging alerting:
+
+1. Find the owning rule group — check both the install HelmRelease values and
+   `kubectl get prometheusrule -A` for app-namespace rules.
+2. Verify the rule's `expr` references metrics that actually exist — a rule
+   querying a non-existent metric fires never or always. Note that expressions
+   may reference recording rules from the chart defaults (for example
+   `namespace_memory:kube_pod_container_resource_requests:sum`).
+3. Check the effective Alertmanager configuration if one is configured — the
+   stack deploys Alertmanager via `alertmanager.alertmanagerSpec`, but routing,
+   inhibition, and silence behavior depends on the actual Alertmanager config,
+   which may be chart defaults when no `AlertmanagerConfig` resources exist.
+4. Alerts route through the kube-prometheus-stack Alertmanager, not through
+   Alloy or OTel Collector. Do not look for alert pipelines in the collector
+   config.
+
+## Transformations
+
+Raw signals are transformed at two layers before storage or alerting:
+
+1. **Prometheus rules**: `PrometheusRule` `spec.groups[].rules[]` entries use
+   either a `record` field (recording rule, creates a derived metric) or an
+   `alert` field (alerting rule). The repo's own rules (stack
+   `additionalPrometheusRulesMap`, app rules like photon) are alerting rules;
+   derived metrics they reference come from the chart's default recording
+   rules. Check scrape config `metricRelabelings` and `relabelings` in the
+   Prometheus or Alloy config for dropped or renamed metrics.
+2. **OTel Collector processors**: the collector's pipelines apply
+   `resource/common` (upserts `deployment.environment.name` and
+   `k8s.cluster.name`), `transform/metric_cardinality` (OTTL `delete_key`
+   statements dropping `session.id`, `message.id`, `request.id`, `trace.id`,
+   `span.id` from metric datapoints), and `deltatocumulative` before export.
+   Metrics export to Prometheus's OTLP endpoint, logs to the Loki gateway
+   `/otlp` path, traces to Tempo on 4317 — each pipeline has its own processor
+   chain, so a transformation may affect one signal but not another.
+
+Trace the transformation chain from raw signal to displayed value before
+concluding the source data is wrong.
+
+## Dashboard datasource references
+
+Dashboards are ConfigMaps labeled `grafana_dashboard: "1"` under
+`kube-prometheus-stack/config/`, loaded by the Grafana sidecar
+(`sidecar.dashboards.enabled`). Two reference styles coexist — do not conflate
+them:
+
+- **Literal stable UIDs**: datasources provisioned via `additionalDataSources`
+  in the install HelmRelease use literal UIDs (`loki`, `tempo`), and
+  cross-datasource links reference them directly — Tempo's `tracesToLogsV2`
+  uses `datasourceUid: loki`. Preserve these UIDs; dashboards and links
+  reference them rather than display names.
+- **Dashboard template variable**: panels in dashboards such as
+  `grafana-dashboard-k8s-views-global.yaml` use `"uid": "$${datasource}"`.
+  The `$$` is a Flux post-build substitution escape, so the ConfigMap contains
+  the literal `${datasource}`, which Grafana resolves against the dashboard's
+  own `templating` variable named `datasource` (type `datasource`). This is
+  not a provisioning-time placeholder. When editing dashboard JSON, keep the
+  `$${datasource}` escape intact and keep the templating variable definition
+  in sync — renaming the variable or hardcoding a UID in its place breaks
+  every panel that uses it.
+
+A dashboard that renders in one environment but shows "datasource not found"
+in another usually has a mismatched templating variable or a changed literal
+UID, not a missing datasource.
+
 ## Validation
 
 Use `flux-kustomize-safety-check` for the affected install/config roots and

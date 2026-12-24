@@ -328,6 +328,75 @@ Secret checks to establish rollout state. Do not use live reconciliation as
 validation and do not fetch Secret data. Report live login/callback validation
 as unperformed when cluster access or the required test account is unavailable.
 
+## Group naming conventions
+
+New Authentik group names use lowercase words separated by hyphens (for example,
+`continuwuity-users`) per `REVIEW_GUIDELINES.md`. Do not rename existing groups
+unless an explicit migration is requested. Group names are case-sensitive and
+must match exactly between the blueprint group definition, the policy binding,
+and any role claim expression.
+
+## Trusted proxies and forwarded headers
+
+When an app sits behind Traefik and needs to trust forwarded headers
+(`X-Forwarded-For`, `X-Forwarded-Proto`, `X-Forwarded-Host`):
+
+1. Observe what the closest sibling actually configures and copy that pattern.
+   The mechanism varies by app: Authentik itself uses
+   `AUTHENTIK_LISTEN__TRUSTED_PROXY_IPS: "10.0.0.0/8"` (a broad CIDR), Onwatch
+   uses `ONWATCH_TRUSTED_PROXY_CIDRS: 10.42.0.0/16` (the pod CIDR), and
+   SparkyFitness uses `SPARKY_FITNESS_TRUSTED_PROXY_HOPS: '2'` (a hop count
+   rather than a CIDR). Do not assume a universal fixed service IP or CIDR —
+   match the sibling's actual mechanism and scope. Never use `0.0.0.0/0` or
+   `*`.
+2. For external-proxy entries, the T3 Code pattern defines a custom Middleware
+   that sets `X-Forwarded-Proto: https` explicitly. Use this pattern when the
+   backend needs scheme awareness.
+3. Verify the app's redirect URI construction uses the forwarded host and
+   proto, not the internal service address. A misconfigured trusted proxy
+   causes OIDC callback URL mismatches.
+
+## Application cleanup and handoff
+
+When retiring an app's Authentik integration, follow
+`k8s-app-migration-removal` for the overall workflow. Before removing anything,
+check **both** sides of the contract:
+
+1. **Application side**: the workload consumer `secretKeyRef` in the app's
+   HelmRelease (removed with the workload).
+2. **Authentik side** — check ALL of:
+   - The Authentik HelmRelease `env` `secretKeyRefs` referencing the app's
+     SSO Secret in `kubernetes/infrastructure/security/authentik/install/helmrelease.yaml`.
+   - The blueprint provider and application entries in
+     `blueprint-bootstrap-cm.yaml`.
+   - Policy bindings and group references tied to the app.
+   - For forward-auth proxy cases: middleware chains and outpost configuration
+     that reference the app.
+
+The Authentik-specific cleanup order is:
+
+1. Remove the workload consumer `secretKeyRef` (happens with the workload
+   removal).
+2. Remove the Authentik HelmRelease `env` entries referencing the app's SSO
+   Secret.
+3. Remove the blueprint provider and application entries from
+   `blueprint-bootstrap-cm.yaml`.
+4. Remove the `<app>-sso-secret.sops.yaml` source Secret and its
+   `install/kustomization.yaml` entry.
+5. Remove the access group and policy binding if no other app shares them.
+6. For forward-auth only apps, no app-specific Authentik objects need removal —
+   the shared Gatekeeper chain is not app-specific. Do NOT remove the shared
+   Gatekeeper provider, outpost, or middleware chain.
+
+**Do not assume removing blueprint entries deletes live Authentik objects.**
+Blueprint reapplication manages the fields it declares; removing an entry from
+the blueprint does not automatically delete the corresponding live provider,
+application, or group.
+
+Hand off to `kubernetes-sops-secret-lifecycle` for safe removal of the SOPS
+Secret source. Never delete a replicated Secret directly — remove the source
+and let the replicator clean up the replica.
+
 ## Stop conditions
 
 Stop and ask the parent orchestrator when the requested callback is unknown,

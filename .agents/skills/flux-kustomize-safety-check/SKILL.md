@@ -147,6 +147,70 @@ schemas. Static rendering does not prove Flux substitution or decryption,
 dependency readiness, or chart rendering. Hooks can rewrite files or stage
 SOPS inputs; use the SOPS lifecycle skill when encrypted manifests are involved.
 
+## Literal placeholders and substitution
+
+Flux post-build substitution replaces `${VAR}` placeholders from ConfigMaps and
+Secrets in `flux-system`. When editing manifests:
+
+- Copy the complete `${VAR}` expression from a matching sibling. Do not infer
+  variable names or placement from a rendered hostname.
+- Trace the actual `postBuild.substituteFrom` on each Flux Kustomization in
+  `kubernetes/clusters/production/ks/*.yaml`. Not every Kustomization opts in —
+  some (for example `00-cluster-identity`, `80-nfd-install`, `83-gpu-plugin-install`)
+  have no `postBuild` block, so `${VAR}` placeholders in their paths are never
+  substituted. Verify the substitution source exists in
+  `kubernetes/clusters/production/identity/cluster-identity.sops.yaml` or the
+  relevant ConfigMap/Secret.
+- Literal `$${VAR}` (double dollar) escapes substitution and renders as
+  `${VAR}`. Use it when the literal string is intended.
+- Rendering with `kubectl kustomize` does not perform Flux substitution —
+  unresolved `${VAR}` placeholders in render output are normal, not an error.
+
+## Pre/post resource identity
+
+Before and after a change, render the affected parents and compare resource
+identity as structured data, not text. Parse each rendered YAML document and
+extract its full identity tuple: the API group taken from `apiVersion`, the
+`kind`, `metadata.namespace` (recorded as absent when the field is unset), and
+`metadata.name`. Compare the complete tuple sets per Flux owner before and
+after the edit; line-based text filtering loses document boundaries and
+identity fields, so do not rely on it for this comparison. Do not read or
+compare Secret contents, and note that identity comparison does not detect
+`spec` changes — review spec differences separately. Verify that only the
+intended resources were added, removed, or modified. Unexpected differences
+indicate a broken inclusion chain, an unintended prune, or a naming collision.
+Pay special attention to resources with `prune: true` parents — a removed entry
+deletes the live object.
+
+## Targeted chart validation
+
+For HelmRelease changes, rendering the Kustomization does not render the Helm
+chart. Where feasible, render the actual matching chart to validate chart-level
+changes:
+
+1. Identify the chart source from `spec.chart.spec.sourceRef` or `spec.chartRef`.
+2. Check the chart version against the source catalog in
+   `kubernetes/infrastructure/sources/`.
+3. Render the chart with the HelmRelease's effective values — the values that
+   remain after applying the Kustomize components in the inclusion chain and
+   resolving the HelmRelease's `valuesFrom` ConfigMap/Secret references —
+   using safe substitute values for Secret-sourced keys instead of real secret
+   material (for example via `helm template`), to catch values-schema or
+   template errors that Kustomize rendering cannot see.
+4. State the limitations of the render: it does not prove Flux post-build
+   substitution, SOPS decryption, dependency readiness, or live cluster state.
+
+## Failure triage
+
+When a committed manifest does not appear in the cluster, classify the failure:
+
+| Symptom | Likely cause | Check |
+| --- | --- | --- |
+| Resource missing from render | Not in any `kustomization.yaml` `resources:` | Trace leaf-to-parent inclusion chain. |
+| Render succeeds but resource absent in cluster | Wrong Flux `spec.path` or missing `ks/` entry | Check `kubernetes/clusters/production/ks/kustomization.yaml`. |
+| HelmRelease exists but not Ready | Chart source unavailable, values error, or dependency not met | `flux get helmreleases -A`; check `spec.dependsOn`. |
+| Resource was deleted unexpectedly | Removed from a `prune: true` parent | Check Git history for the removal commit. |
+
 ## Read-only live validation
 
 With an intended, reachable Kubernetes context, optionally pipe the parent

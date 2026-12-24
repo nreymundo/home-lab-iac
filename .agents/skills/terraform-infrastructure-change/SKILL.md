@@ -44,7 +44,7 @@ terraform/
     unraid/vm/                          # reusable Unraid VM module
   instances/
     vm/<name>/     # e.g. k3s_nodes or hermes
-    lxc/<name>/    # e.g. llm or zigbee2mqtt
+    lxc/<name>/    # e.g. emqx or zigbee2mqtt
   cloud/
     hetzner/{firewall,servers,ssh_keys}/ # cloud-provider roots
 ```
@@ -72,25 +72,46 @@ equivalent), and `ansible_inventory.tf` (when the root feeds Ansible).
 
 ## Workflow
 
-1. Classify the change: **module** vs **root** vs **cloud root**.
-2. If module-internal, check all consuming roots before editing (a module
+1. **Classify the change**: **create** (new resource), **resize** (change
+   size/count of existing), **rename** (change identifier), **adopt** (bring
+   existing infrastructure under Terraform management), or **migrate** (move
+   state between roots or backends). Each carries different risk.
+2. Classify the change scope: **module** vs **root** vs **cloud root**.
+3. If module-internal, check all consuming roots before editing (a module
    change is never local).
-3. If adding a new instance, pick the right root location
+4. If adding a new instance, pick the right root location
    (`instances/vm/`, `instances/lxc/`, or `cloud/<provider>/`) and follow the
    shape of an existing sibling root.
-4. If the root has `ansible_inventory.tf`, trace its `local_file` output to the
+5. If the root has `ansible_inventory.tf`, trace its `local_file` output to the
    exact generated inventory. After the approved generation step, inspect the
    generated diff; verify hostnames, addresses, labels, users, and topology
    rather than accepting an output-only plan.
-5. Validate the downstream Ansible contract: inspect the affected playbooks,
+6. Validate the downstream Ansible contract: inspect the affected playbooks,
    `group_vars/`, and group/host assumptions, then run the relevant inventory
    graph and playbook syntax checks. Use `ansible-role-playbook-change` for an
    Ansible edit instead of duplicating its role workflow here.
-6. If a VM root clones a Packer template, check the template's expected disks,
+7. If a VM root clones a Packer template, check the template's expected disks,
    users, cloud-init, and image compatibility. Pair with
    `layered-impact-check`; do not edit Packer from this skill.
-7. Use the existing runtime credential and public-key lookup paths.
-8. Run the Terraform validation chain below.
+8. Use the existing runtime credential and public-key lookup paths.
+9. Run the Terraform validation chain below.
+
+## Identity, data, and plan risk
+
+- **Identity risk**: renaming a resource or changing its `name`/`id` may or may
+  not force replacement depending on the resource type and provider. Assess the
+  actual resource addresses in the approved plan — do not assume a rename is
+  safe or destructive without reading the plan. For migrations, verify identity
+  preservation (state MV, import blocks) and check each consumer of the old
+  address.
+- **Data risk**: resizing a disk or replacing a VM can destroy data. Always
+  review the plan for `destroy` and `replace` actions before applying.
+- **Plan risk**: a plan that shows unexpected destroys or creates indicates a
+  state mismatch or drift. Stop and investigate before applying. Never use
+  `-auto-approve` on a plan you have not read.
+- **All consumers**: before changing a module output or root variable, search
+  for every consumer — other roots, generated inventory, Ansible group_vars,
+  and documentation.
 
 ## Validation (per modified root)
 
@@ -124,6 +145,15 @@ An apply or state migration is a separate approved operation.
 
 Pre-commit runs `terraform-fmt`. CI runs Terraform formatting, Checkov, and
 Trivy for `terraform/` changes. Terraform `validate` and `plan` remain local.
+
+## Module documentation
+
+When changing a module under `terraform/modules/`, regenerate its reference
+documentation using the [terraform-docs workflow](../../../.github/workflows/terraform-docs.yml)
+rather than editing generated docs by hand. The workflow triggers on PRs that
+touch `terraform/modules/**`. For same-repo PRs it commits updated docs to the
+PR head branch; for fork PRs it runs in `fail-on-diff` mode without pushing.
+Review the changed PR head for unexpected doc diffs before merging.
 
 ## Anti-patterns
 

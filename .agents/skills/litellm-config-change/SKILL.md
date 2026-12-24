@@ -37,6 +37,70 @@ All paths below are relative to `kubernetes/apps/apps/ai/litellm/`.
   `general_settings.store_model_in_db`, `STORE_MODEL_IN_DB`, and the database.
   Do not assume Git or the admin UI wins based on one setting.
 
+## Provider and model add/retire
+
+When adding a provider or model:
+
+1. Create or edit the owning file under `models/` — do not inline model entries
+   in `configmap.yaml`.
+2. Wire the file through all three activation points: add it to the `include:`
+   list in the embedded `config.yaml` in `configmap.yaml`, to
+   `configMapGenerator.files` in `kustomization.yaml`, and add a matching
+   `subPath` mount under `persistence.config.advancedMounts` in
+   `helmrelease.yaml`. A file present in only some of these is not active.
+3. When the provider requires authentication, define credentials in the owning
+   SOPS Secret and reference them via `litellm_credential_name` — never inline
+   API keys in model files. Not every entry needs a credential: routers and
+   aggregates in `auto-routers.yaml`/`aggregates.yaml` define routing, not
+   upstream access.
+4. Set `model_info.mode` to match the model's actual modality. Modes in use
+   include `chat`, `responses`, `embedding`, `rerank`, `audio_transcription`,
+   `audio_speech`, `image_generation`, `moderation`, and `realtime` — copy the
+   mode from a sibling entry with the same modality.
+5. Set `max_input_tokens`, `max_output_tokens`, and capability flags
+   (`supports_vision`, `supports_function_calling`, `supports_reasoning`) only
+   where the model's real limits require them; do not add tool or vision flags
+   to models that do not support them.
+
+When retiring a provider or model:
+
+1. Remove the model entry from its `models/` file.
+2. If the file becomes empty, remove it from all three activation points: the
+   `include:` list in `configmap.yaml`, `configMapGenerator.files` in
+   `kustomization.yaml`, and the `subPath` mounts in `helmrelease.yaml`.
+3. Check for consumers of the model alias (Open WebUI, Hindsight, auto-routers,
+   fallbacks) and update or remove their references.
+4. Remove credentials from the SOPS Secret only after confirming no other model
+   uses the same credential.
+
+## Modality compatibility
+
+Before routing a request to a model, verify modality compatibility against the
+model's actual entry:
+
+- A `chat` model cannot serve `embedding` or `rerank` requests.
+- Image input requires a model whose entry declares vision support; text-only
+  models reject image messages.
+- Tool-use flows depend on the model's declared function-calling support and
+  the backend actually implementing it — check the sibling entries and the
+  provider, not a universal flag rule.
+- Audio models (`audio_transcription`, `audio_speech`) use different API
+  endpoints than chat models.
+
+Mismatched modality routing causes runtime errors that static rendering cannot
+catch. Test each modality path with a minimal request after rollout.
+
+## llama-swap backends
+
+Models tagged `llama-swap` route to the llama-swap proxy at
+`kubernetes/apps/apps/ai/llama-swap/`. The LiteLLM model entry uses
+`custom_llm_provider: hosted_vllm` (or `openai` for audio) with
+`litellm_credential_name: llama-swap`. When adding or changing a llama-swap
+backend model, coordinate with `llama-swap-model-change` — the model must exist
+in llama-swap's `config.yaml` before LiteLLM can route to it. Do not add a
+LiteLLM entry for a llama-swap model that is not yet defined on the llama-swap
+side.
+
 ## Select checks for the change
 
 | Change | Verify |
