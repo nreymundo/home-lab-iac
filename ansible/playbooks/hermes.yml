@@ -2,6 +2,18 @@
 - name: Provision Hermes VMs
   hosts: hermes_vms
   become: true
+  pre_tasks:
+    - name: Check whether the HashiCorp APT source is already configured
+      ansible.builtin.stat:
+        path: "{{ dev_cli_tools_hashicorp_list }}"
+      register: dev_cli_tools_hashicorp_source
+
+    - name: Refresh the HashiCorp keyring before common apt cache updates
+      ansible.builtin.import_role:
+        name: dev_cli_tools
+        tasks_from: hashicorp-key
+        public: false
+      when: dev_cli_tools_hashicorp_source.stat.exists
   roles:
     - common
     - ssh_hardening
@@ -9,4 +21,6 @@
     - disk_expand
     - ufw
     - docker
+    - nodejs_runtime
     - hermes
+    - dev_cli_tools

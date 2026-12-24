@@ -23,7 +23,7 @@ that should all be run on every host.
 | `proxmox-fix-thin-provisioning.yml` | `proxmox` | Runs the Proxmox role with ZFS thin-provisioning enforcement enabled; it is not limited to ZFS tasks unless tags select them. |
 | `public_vps.yml` | `public_vps` | Common setup and selected Docker installation. Initial SSH/UFW/fail2ban hardening belongs to Terraform cloud-init. Requires the local inventory overlay. |
 | `development.yml` | `development_vms` | Development workstation tools and services. Refreshes an existing HashiCorp key before common APT tasks; see below. |
-| `hermes.yml` | `hermes_vms` | Native Hermes installation and services with the VM's host setup and tools. |
+| `hermes.yml` | `hermes_vms` | Native Hermes installation and services with the VM's host setup and tools. Also refreshes the HashiCorp key before common APT tasks. |
 | `netbird.yml` | `netbird` | NetBird stack and identity bootstrap. Requires its inventory host and [SOPS secrets](secrets/README.md#netbird). |
 | `emqx_lxc.yml` | `emqx_lxc` | LXC hardening/bootstrap and the playbook's pinned EMQX package. |
 | `zigbee2mqtt_lxc.yml` | `zigbee2mqtt_lxc` | LXC hardening/bootstrap, Docker, and Zigbee2MQTT. |
@@ -149,17 +149,17 @@ quiet fan policy service unit, and NetBird's CrowdSec acquisition config.
 
 ## Development workstation repository keys
 
-If the HashiCorp repository is already configured, the development playbook
-refreshes its signing key before `common` runs APT. This prevents a key
-rotation from blocking the playbook. On fresh hosts, the development role
-configures the repository.
+If the HashiCorp repository is already configured, both `development.yml` and
+`hermes.yml` refresh its signing key in `pre_tasks` before `common` runs APT.
+This prevents a key rotation from blocking the playbook. On fresh hosts, the
+`dev_cli_tools` role configures the repository.
 
-`roles/development_workstation/tasks/hashicorp-key.yml` downloads the official
-key into the existing root-owned staging directory, converts it there, and
-copies the result to the configured keyring only when its contents differ.
-Download or conversion failures leave the installed keyring untouched.
+`roles/dev_cli_tools/tasks/hashicorp-key.yml` downloads the official key into
+a root-owned staging directory (`/var/cache/dev_cli_tools`), converts it
+there, and copies the result to the configured keyring only when its contents
+differ. Download or conversion failures leave the installed keyring untouched.
 The repository URL, suite, `signed-by` path, and APT signature checks remain
 unchanged.
 
 Check mode skips key download, conversion, and installation; use a normal
-`playbooks/development.yml` run to repair an outdated keyring.
+playbook run to repair an outdated keyring.

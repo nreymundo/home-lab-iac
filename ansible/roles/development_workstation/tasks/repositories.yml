@@ -6,67 +6,6 @@
     state: directory
     mode: "0755"
 
-
-- name: Refresh the HashiCorp GPG key
-  ansible.builtin.import_tasks: hashicorp-key.yml
-
-- name: Add HashiCorp APT repository
-  ansible.builtin.copy:
-    content: |
-      deb [signed-by={{ development_workstation_hashicorp_keyring }}] {{ development_workstation_hashicorp_repo_url }} {{ ansible_distribution_release }} main
-    dest: "{{ development_workstation_hashicorp_list }}"
-    mode: "0644"
-  notify: Update development workstation apt cache
-
-
-- name: Download 1Password GPG key
-  ansible.builtin.get_url:
-    url: "{{ development_workstation_onepassword_key_url }}"
-    dest: /tmp/development_workstation_onepassword.asc
-    mode: "0644"
-    force: true
-
-- name: Convert 1Password GPG key to dearmor format
-  ansible.builtin.command:
-    cmd: >-
-      gpg --dearmor -o {{ development_workstation_onepassword_keyring }}
-      /tmp/development_workstation_onepassword.asc
-    creates: "{{ development_workstation_onepassword_keyring }}"
-
-- name: Add 1Password APT repository
-  ansible.builtin.copy:
-    content: >
-      deb [arch={{ development_workstation_onepassword_arch }}
-      signed-by={{ development_workstation_onepassword_keyring }}]
-      {{ development_workstation_onepassword_repo_url }} stable main
-    dest: "{{ development_workstation_onepassword_list }}"
-    mode: "0644"
-  notify: Update development workstation apt cache
-
-
-- name: Download Trivy GPG key
-  ansible.builtin.get_url:
-    url: "{{ development_workstation_trivy_key_url }}"
-    dest: /tmp/development_workstation_trivy.asc
-    mode: "0644"
-    force: true
-
-- name: Convert Trivy GPG key to dearmor format
-  ansible.builtin.command:
-    cmd: >-
-      gpg --dearmor -o {{ development_workstation_trivy_keyring }}
-      /tmp/development_workstation_trivy.asc
-    creates: "{{ development_workstation_trivy_keyring }}"
-
-- name: Add Trivy APT repository
-  ansible.builtin.copy:
-    content: |
-      deb [signed-by={{ development_workstation_trivy_keyring }}] {{ development_workstation_trivy_repo_url }} generic main
-    dest: "{{ development_workstation_trivy_list }}"
-    mode: "0644"
-  notify: Update development workstation apt cache
-
-
 - name: Store GitHub CLI archive keyring directly
   ansible.builtin.get_url:
     url: "{{ development_workstation_gh_key_url }}"
@@ -80,7 +19,6 @@
     dest: "{{ development_workstation_gh_list }}"
     mode: "0644"
   notify: Update development workstation apt cache
-
 
 - name: Store Syncthing release keyring directly
   ansible.builtin.get_url:
@@ -106,7 +44,6 @@
       Pin-Priority: {{ development_workstation_syncthing_pin_priority }}
     dest: "{{ development_workstation_syncthing_preference_path }}"
     mode: "0644"
-
 
 - name: Refresh apt cache after adding development repositories
   ansible.builtin.meta: flush_handlers

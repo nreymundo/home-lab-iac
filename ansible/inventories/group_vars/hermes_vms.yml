@@ -1,5 +1,7 @@
 ---
 
+common_user: hermes
+
 docker_install_enabled: true
 docker_users:
   - hermes
@@ -7,6 +9,13 @@ docker_users:
 homebrew_install_enabled: true
 homebrew_user: hermes
 homebrew_brew_packages: []
+
+nodejs_runtime_user: hermes
+nodejs_runtime_configure_user_npm: true
+nodejs_runtime_enable_user_linger: false
+nodejs_runtime_global_npm_packages: []
+
+dev_cli_tools_user: hermes
 
 ufw_install_enabled: true
 ufw_enabled: true
@@ -38,3 +47,7 @@ ufw_inbound_rules:
     proto: tcp
     from_ip: 192.168.0.0/16
     comment: Hermes dashboard from 192.168 LANs
+  - port: "3773"
+    proto: tcp
+    from_ip: 192.168.0.0/16
+    comment: T3 Code LAN pairing from 192.168 LANs

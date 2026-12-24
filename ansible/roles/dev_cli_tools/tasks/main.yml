@@ -1,0 +1,261 @@
+---
+- name: Gather user account
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ dev_cli_tools_user }}"
+
+- name: Set user facts
+  ansible.builtin.set_fact:
+    dev_cli_tools_user_home: "{{ ansible_facts.getent_passwd[dev_cli_tools_user][4] }}"
+    dev_cli_tools_user_group: "{{ ansible_facts.getent_passwd[dev_cli_tools_user][2] }}"
+    dev_cli_tools_user_uid: "{{ ansible_facts.getent_passwd[dev_cli_tools_user][1] }}"
+
+- name: Install apt packages
+  ansible.builtin.apt:
+    name: "{{ dev_cli_tools_apt_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Check which tool binaries already exist on PATH
+  ansible.builtin.command:
+    argv:
+      - which
+      - "{{ item.binary }}"
+  loop: "{{ dev_cli_tools_brew_packages + dev_cli_tools_npm_packages + dev_cli_tools_pipx_packages }}"
+  register: dev_cli_tools_existing_binaries
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  become: true
+  become_user: "{{ dev_cli_tools_user }}"
+  environment:
+    HOME: "{{ dev_cli_tools_user_home }}"
+    PATH: "{{ dev_cli_tools_user_home }}/.npm-global/bin:{{ dev_cli_tools_user_home }}/.local/bin:/home/linuxbrew/.linuxbrew/bin:/usr/local/bin:/usr/bin:/bin"
+
+- name: Set fact for missing brew packages
+  ansible.builtin.set_fact:
+    dev_cli_tools_missing_brew: >-
+      {{ dev_cli_tools_brew_packages |
+         rejectattr('binary', 'in', dev_cli_tools_existing_binaries.results |
+           selectattr('rc', 'equalto', 0) | map(attribute='item.binary') | list) |
+         map(attribute='name') | list }}
+
+- name: Check for Homebrew executable
+  ansible.builtin.stat:
+    path: /home/linuxbrew/.linuxbrew/bin/brew
+  register: dev_cli_tools_brew_binary
+  changed_when: false
+
+- name: Install brew packages
+  community.general.homebrew:
+    name: "{{ dev_cli_tools_missing_brew }}"
+    path: /home/linuxbrew/.linuxbrew/bin
+    state: present
+  become: true
+  become_user: "{{ dev_cli_tools_user }}"
+  environment:
+    HOME: "{{ dev_cli_tools_user_home }}"
+  when:
+    - dev_cli_tools_missing_brew | length > 0
+    - not ansible_check_mode or dev_cli_tools_brew_binary.stat.exists
+
+- name: Refresh HashiCorp keyring
+  ansible.builtin.import_tasks: hashicorp-key.yml
+
+- name: Add HashiCorp APT repository
+  ansible.builtin.copy:
+    content: |
+      deb [signed-by={{ dev_cli_tools_hashicorp_keyring }}] {{ dev_cli_tools_hashicorp_repo_url }} {{ ansible_distribution_release }} main
+    dest: "{{ dev_cli_tools_hashicorp_list }}"
+    mode: "0644"
+  notify: Refresh apt cache for dev CLI tools repos
+
+- name: Flush handlers before installing HashiCorp packages
+  ansible.builtin.meta: flush_handlers
+
+- name: Check if HashiCorp repository is configured
+  ansible.builtin.stat:
+    path: "{{ dev_cli_tools_hashicorp_list }}"
+  register: dev_cli_tools_hashicorp_repo
+  changed_when: false
+
+- name: Install Terraform and Packer
+  ansible.builtin.apt:
+    name:
+      - terraform
+      - packer
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  when: not ansible_check_mode or dev_cli_tools_hashicorp_repo.stat.exists
+
+- name: Set fact for missing pipx packages
+  ansible.builtin.set_fact:
+    dev_cli_tools_missing_pipx: >-
+      {{ dev_cli_tools_pipx_packages |
+         rejectattr('binary', 'in', dev_cli_tools_existing_binaries.results |
+           selectattr('rc', 'equalto', 0) | map(attribute='item.binary') | list) }}
+
+- name: Install Python tools via pipx
+  ansible.builtin.command:
+    argv:
+      - pipx
+      - install
+      - --force
+      - "{{ item.name }}"
+  loop: "{{ dev_cli_tools_missing_pipx }}"
+  become: true
+  become_user: "{{ dev_cli_tools_user }}"
+  changed_when: true
+
+- name: Add user binaries to PATH
+  ansible.builtin.lineinfile:
+    path: "{{ dev_cli_tools_user_home }}/.bashrc"
+    create: true
+    owner: "{{ dev_cli_tools_user }}"
+    group: "{{ dev_cli_tools_user_group }}"
+    mode: "0644"
+    line: 'export PATH="$HOME/.local/bin:$PATH"'
+
+- name: Set fact for missing npm packages
+  ansible.builtin.set_fact:
+    dev_cli_tools_missing_npm: >-
+      {{ dev_cli_tools_npm_packages |
+         rejectattr('binary', 'in', dev_cli_tools_existing_binaries.results |
+           selectattr('rc', 'equalto', 0) | map(attribute='item.binary') | list) }}
+
+- name: Install npm tools
+  ansible.builtin.command:
+    argv:
+      - npm
+      - install
+      - --global
+      - "{{ item.name }}"
+  loop: "{{ dev_cli_tools_missing_npm }}"
+  become: true
+  become_user: "{{ dev_cli_tools_user }}"
+  environment:
+    HOME: "{{ dev_cli_tools_user_home }}"
+  changed_when: true
+
+- name: Install Ansible collections
+  ansible.builtin.command:
+    argv:
+      - ansible-galaxy
+      - collection
+      - install
+      - "{{ item }}"
+  register: dev_cli_tools_collection_install
+  changed_when: dev_cli_tools_collection_install.stdout is search('Installing')
+  loop: "{{ dev_cli_tools_collections }}"
+  become: true
+  become_user: "{{ dev_cli_tools_user }}"
+
+- name: Check for Antigravity CLI
+  ansible.builtin.stat:
+    path: "{{ dev_cli_tools_user_home }}/.local/bin/agy"
+    follow: true
+  register: dev_cli_tools_agy
+  become: true
+  become_user: "{{ dev_cli_tools_user }}"
+
+- name: Install Antigravity CLI
+  when: not dev_cli_tools_agy.stat.exists
+  block:
+    - name: Download Antigravity installer
+      ansible.builtin.get_url:
+        url: "{{ dev_cli_tools_antigravity_installer_url }}"
+        dest: "{{ dev_cli_tools_download_dir }}/antigravity-install.sh"
+        mode: "0644"
+        force: true
+      when: not ansible_check_mode
+
+    - name: Run Antigravity installer
+      ansible.builtin.command:
+        argv:
+          - /bin/bash
+          - "{{ dev_cli_tools_download_dir }}/antigravity-install.sh"
+      become: true
+      become_user: "{{ dev_cli_tools_user }}"
+      when: not ansible_check_mode
+      changed_when: true
+
+- name: Check for T3 Code launcher
+  ansible.builtin.stat:
+    path: "{{ dev_cli_tools_t3code_binary }}"
+    follow: true
+  register: dev_cli_tools_t3code_launcher
+  become: true
+  become_user: "{{ dev_cli_tools_user }}"
+
+- name: Bootstrap T3 Code
+  when: not dev_cli_tools_t3code_launcher.stat.exists
+  block:
+    - name: Download T3 Code installer
+      ansible.builtin.get_url:
+        url: "{{ dev_cli_tools_t3code_installer_url }}"
+        dest: "{{ dev_cli_tools_download_dir }}/t3-install.sh"
+        mode: "0644"
+        force: true
+      when: not ansible_check_mode
+
+    - name: Install T3 Code launcher
+      ansible.builtin.command:
+        argv:
+          - /bin/sh
+          - "{{ dev_cli_tools_download_dir }}/t3-install.sh"
+      become: true
+      become_user: "{{ dev_cli_tools_user }}"
+      environment:
+        T3CODE_CHANNEL: stable
+        T3CODE_HOME: "{{ dev_cli_tools_t3code_home }}"
+        T3CODE_INSTALL_BIN_DIR: "{{ dev_cli_tools_t3code_binary | dirname }}"
+      changed_when: true
+
+- name: Configure T3 Code service
+  when: dev_cli_tools_t3code_enabled | bool
+  become: true
+  become_user: "{{ dev_cli_tools_user }}"
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ dev_cli_tools_user_uid }}"
+    DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ dev_cli_tools_user_uid }}/bus"
+  block:
+    - name: Configure T3 Code service environment
+      ansible.builtin.lineinfile:
+        path: "{{ dev_cli_tools_t3code_home }}/service.env"
+        regexp: '^{{ item.key }}='
+        line: "{{ item.key }}={{ item.value }}"
+        create: true
+        mode: "0600"
+      loop:
+        - { key: T3CODE_HOST, value: "0.0.0.0" }
+        - { key: T3CODE_PORT, value: "{{ dev_cli_tools_t3code_port }}" }
+        - { key: T3CODE_LAN, value: "true" }
+        - { key: T3CODE_TELEMETRY_ENABLED, value: "false" }
+        - { key: DO_NOT_TRACK, value: "1" }
+        - { key: T3CODE_OTEL_SDK_DISABLED, value: "true" }
+      register: dev_cli_tools_t3code_env
+      diff: false
+      when: not ansible_check_mode or dev_cli_tools_t3code_launcher.stat.exists
+
+    - name: Install T3 Code user service
+      ansible.builtin.command:
+        argv:
+          - "{{ dev_cli_tools_t3code_binary }}"
+          - service
+          - install
+          - --base-dir
+          - "{{ dev_cli_tools_t3code_home }}"
+        creates: "{{ dev_cli_tools_user_home }}/.config/systemd/user/t3code.service"
+      register: dev_cli_tools_t3code_install
+
+    - name: Enable T3 Code service
+      ansible.builtin.systemd_service:
+        name: t3code.service
+        scope: user
+        enabled: true
+        state: >-
+          {{ 'restarted' if dev_cli_tools_t3code_env.changed
+             and not dev_cli_tools_t3code_install.changed else 'started' }}
+      when: not ansible_check_mode

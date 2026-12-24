@@ -5,12 +5,6 @@ common_user: dev
 homebrew_install_enabled: true
 homebrew_brew_packages:
   - code-server
-  - fluxcd
-  - helm
-  - kubeconform
-  - kubernetes-cli
-  - sops
-  - yq
 
 docker_install_enabled: true
 docker_users:
@@ -19,8 +13,7 @@ docker_users:
 nodejs_runtime_user: dev
 nodejs_runtime_configure_user_npm: true
 nodejs_runtime_enable_user_linger: true
-nodejs_runtime_global_npm_packages:
-  - opencode-ai
+nodejs_runtime_global_npm_packages: []
 
 ufw_install_enabled: true
 ufw_enabled: true
