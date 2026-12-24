@@ -126,7 +126,6 @@
   "kubernetes/apps/apps/ai/litellm/scripts/secrets_guardrail.py:b00ada91d28cf2fc140275723427dfac5dfe2a6712a9ebca05b52ece04583b5a": 1,
   "kubernetes/apps/apps/ai/litellm/scripts/secrets_guardrail.py:f3db3033fd630e7e1487fb4976fd53ae35060979c737cfb4e3ece5cd69b43be6": 1,
   "kubernetes/apps/apps/ai/llama-swap/Dockerfile.gufo:0763124381446f35a6ee6d4094bd8ac92155b01f71fc74db93ec839b2aa8b487": 1,
-  "kubernetes/apps/apps/ai/llama-swap/config.yaml:f8d8a2f3b5c351ce27bf7fee3d278ba09f177662d75138b008b9b4f067f7215e": 1,
   "kubernetes/apps/apps/ai/open-webui/helmrelease.yaml:901a236cf4972c71bf744197f9220d9c79ef8099638be70a5214e0a97c79508e": 1,
   "kubernetes/apps/apps/ai/open-webui/helmrelease.yaml:faa593d23a811cf6001ca333bd0a87170fbb5e90e0f4cb27be6ec6f700cb70e4": 1,
   "kubernetes/apps/apps/ai/open-webui/helmrelease.yaml:fb2b4809b296476c93931250f1532df52cd1c1cd7185c768fdae5b7a57ef8568": 1,

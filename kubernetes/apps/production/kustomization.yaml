@@ -49,7 +49,6 @@ resources:
   - ../apps/ai/litellm
   - ../apps/ai/onwatch
   - ../apps/ai/llama-swap
-  - ../apps/ai/comfyui
   - ../apps/ai/audiomuse
   - ../apps/ai/open-webui
   - ../apps/security/frigate

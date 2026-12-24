@@ -12,7 +12,6 @@ configMapGenerator:
     behavior: merge
     files:
       - models/auto-routers.yaml
-      - models/comfyimage.yaml
       - models/venice.yaml
       - models/llama-swap.yaml
       - models/mistral.yaml

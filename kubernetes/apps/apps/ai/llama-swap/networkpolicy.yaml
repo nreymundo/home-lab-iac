@@ -21,10 +21,6 @@ spec:
               app.kubernetes.io/name: traefik
         - podSelector:
             matchLabels:
-              app.kubernetes.io/name: comfyui
-              app.kubernetes.io/instance: comfyui
-        - podSelector:
-            matchLabels:
               app.kubernetes.io/name: litellm
               app.kubernetes.io/instance: litellm
               app.kubernetes.io/controller: main

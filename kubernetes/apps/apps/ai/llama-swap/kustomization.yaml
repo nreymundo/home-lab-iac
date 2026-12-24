@@ -8,14 +8,12 @@ resources:
   - ingress.yaml
   - networkpolicy.yaml
   - rbac.yaml
-  - comfyui-service.yaml
 configMapGenerator:
   - name: llama-swap-config
     namespace: ai
     files:
       - config.yaml
       - start.py
-      - comfyui.py
       - gufo.py
       - audio-higgs.json
       - audio-chatterbox.json
