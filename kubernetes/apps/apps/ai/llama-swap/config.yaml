@@ -349,7 +349,7 @@ models:
           repeat_penalty: 1.0
           max_tokens?: 8192
     name: OpenUncensored Qwen4 35B A3B Q8_0 - Gufo
-    description: Preloaded for chat, coding, documents, camera and analysis; two 262144-token sessions with DFlash2
+    description: Preloaded for chat, coding, documents, camera and analysis; four 262144-token sessions with DFlash2
     capabilities:
       in:
         - text
@@ -371,7 +371,7 @@ models:
       --mmproj /opt/ai/models/OpenUncensored/Qwen4-35B-A3B/mmproj-Qwen4-35B-A3B-Uncensored-BF16.gguf
       --speculative dflash2
       --dflash-model /opt/ai/models/OpenUncensored/Qwen4-35B-A3B/Qwen4-35B-A3B-DFlash2-Q4_K_M.gguf
-      --context 262144 --sessions 2 --max-tokens 8192 --cache-ram-bytes 1073741824
+      --context 262144 --sessions 4 --max-tokens 8192 --cache-ram-bytes 1073741824
       --think auto --reasoning-effort medium --preserve-thinking on
       --temperature 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0
     cmdStop: kubeswap delete --namespace ai-backends --model openuncensored/qwen4-35b-a3b --wait 60s
