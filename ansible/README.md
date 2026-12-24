@@ -121,7 +121,6 @@ The larger roles use role-local task files, imported in execution order from
 |------|------------|
 | `hermes` | `install-prerequisites`, `identity`, `install`, `default-gateway` |
 | `netbird` | `secrets`, `networking`, `deployment`, `verification` |
-| `comfyui` | `preflight`, `deployment`, `openai-api`, `idle-restart`, `models`, `services` |
 
 Static `ansible.builtin.import_tasks` keeps tasks visible to `--list-tasks`
 and selectable through `--start-at-task`. It preserves task order, conditions,

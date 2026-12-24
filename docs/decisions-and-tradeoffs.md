@@ -65,8 +65,6 @@ Subscription model entries use estimated API-equivalent prices so proxy usage
 can be compared across providers. These shadow prices are not charges from the
 subscription provider.
 
-[ComfyUI](../kubernetes/apps/apps/ai/litellm/models/comfyimage.yaml) uses the
-generic OpenAI-compatible image API to avoid GPT Image-specific parameters.
 [Venice](../kubernetes/apps/apps/ai/litellm/models/venice.yaml) uses low
 moderation for unblurred output. Only named Venice models have configured
 rates; check provider pricing for wildcard requests. Revisit these settings
@@ -194,11 +192,7 @@ remains local.
   links intact. Recheck upstream initialization behavior when upgrading.
 - **AI:** Hindsight omits temperature for GPT reasoning models. Headroom only
   compresses/retrieves context; LiteLLM owns provider calls and preserves user
-  instructions. Do not let ComfyUI discovery start the GPU backend; queue
-  keepalives cover browser jobs that outlive the original HTTP request. A failed
-  queue poll is not evidence that the worker is idle. Stop keepalives before
-  deletion so they cannot trigger a fresh backend. Recheck when changing proxy
-  or scheduler versions.
+  instructions.
 - **LiteLLM routing:** Explicit model calls do not fail over across providers;
   the service aliases carry that policy. Auto-router deployments declare context
   limits because they are not in the model catalog. Keep client compaction
@@ -220,9 +214,7 @@ remains local.
   metadata API merges settings; preserve providers and fields outside Git's
   declared scope. Keep personal settings tied to the authenticated user.
 - **GPU sharing:** Device-plugin slots share one physical AMD GPU and do not
-  reserve VRAM. Keep ComfyUI's ROCm wheels matched to its target hardware, and
-  use the backend discovery route without allocating GPU resources. Revisit
-  these choices before treating slots as independent scheduling guarantees.
+  reserve VRAM. Check available GPU memory before scheduling additional models.
 
 ## MailFlow post-deploy setup
 
