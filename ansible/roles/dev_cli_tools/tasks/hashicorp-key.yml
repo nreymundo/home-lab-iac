@@ -1,0 +1,49 @@
+---
+- name: Ensure HashiCorp keyring directory exists
+  ansible.builtin.file:
+    path: "{{ dev_cli_tools_hashicorp_keyring | dirname }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Ensure download directory exists
+  ansible.builtin.file:
+    path: "{{ dev_cli_tools_download_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Refresh HashiCorp keyring
+  when: not ansible_check_mode
+  block:
+    - name: Download HashiCorp GPG key
+      ansible.builtin.get_url:
+        url: "{{ dev_cli_tools_hashicorp_key_url }}"
+        dest: "{{ dev_cli_tools_download_dir }}/hashicorp.asc"
+        owner: root
+        group: root
+        mode: "0644"
+        force: true
+
+    - name: Convert HashiCorp GPG key
+      ansible.builtin.command:
+        argv:
+          - gpg
+          - --batch
+          - --yes
+          - --dearmor
+          - --output
+          - "{{ dev_cli_tools_download_dir }}/hashicorp.gpg"
+          - "{{ dev_cli_tools_download_dir }}/hashicorp.asc"
+      changed_when: false
+
+    - name: Install HashiCorp keyring
+      ansible.builtin.copy:
+        src: "{{ dev_cli_tools_download_dir }}/hashicorp.gpg"
+        dest: "{{ dev_cli_tools_hashicorp_keyring }}"
+        remote_src: true
+        owner: root
+        group: root
+        mode: "0644"

@@ -1,0 +1,56 @@
+---
+dev_cli_tools_user: "{{ common_user | default(ansible_user) }}"
+
+dev_cli_tools_apt_packages:
+  - ansible
+  - ansible-lint
+  - ca-certificates
+  - curl
+  - git
+  - gnupg
+  - jq
+  - pipx
+  - pre-commit
+  - python3
+  - python3-venv
+  - ripgrep
+  - shellcheck
+  - shfmt
+
+dev_cli_tools_brew_packages:
+  - { name: 1password-cli, binary: op }
+  - { name: fluxcd, binary: flux }
+  - { name: helm, binary: helm }
+  - { name: kubeconform, binary: kubeconform }
+  - { name: kubernetes-cli, binary: kubectl }
+  - { name: sops, binary: sops }
+  - { name: trivy, binary: trivy }
+  - { name: yq, binary: yq }
+
+dev_cli_tools_pipx_packages:
+  - { name: checkov, binary: checkov }
+  - { name: mistral-vibe, binary: vibe }
+  - { name: yamllint, binary: yamllint }
+
+dev_cli_tools_npm_packages:
+  - { name: "@openai/codex", binary: codex }
+  - { name: "@opencode/cli", binary: opencode }
+
+dev_cli_tools_collections:
+  - ansible.posix
+  - community.general
+
+dev_cli_tools_hashicorp_key_url: https://apt.releases.hashicorp.com/gpg
+dev_cli_tools_hashicorp_keyring: /etc/apt/keyrings/hashicorp-archive-keyring.gpg
+dev_cli_tools_hashicorp_list: /etc/apt/sources.list.d/hashicorp.list
+dev_cli_tools_hashicorp_repo_url: https://apt.releases.hashicorp.com
+
+dev_cli_tools_download_dir: /var/cache/dev_cli_tools
+
+dev_cli_tools_t3code_enabled: true
+dev_cli_tools_t3code_installer_url: https://t3.codes/install.sh
+dev_cli_tools_t3code_port: 3773
+dev_cli_tools_t3code_home: "{{ dev_cli_tools_user_home }}/.t3"
+dev_cli_tools_t3code_binary: "{{ dev_cli_tools_user_home }}/.local/bin/t3"
+
+dev_cli_tools_antigravity_installer_url: https://antigravity.google/cli/install.sh

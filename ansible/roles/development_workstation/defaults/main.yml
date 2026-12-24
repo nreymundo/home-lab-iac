@@ -14,43 +14,13 @@ development_workstation_xdg_directories:
   - Videos
 
 development_workstation_baseline_packages:
-  - ansible
-  - ansible-lint
-  - ca-certificates
   - cifs-utils
-  - curl
-  - git
-  - gnupg
-  - jq
-  - pipx
-  - pre-commit
   - python3-pip
-  - python3-venv
-  - ripgrep
-  - shellcheck
-  - shfmt
   - tar
   - tmux
   - unzip
 
 development_workstation_download_dir: /var/tmp/development_workstation
-
-
-development_workstation_hashicorp_key_url: https://apt.releases.hashicorp.com/gpg
-development_workstation_hashicorp_keyring: /etc/apt/keyrings/hashicorp-archive-keyring.gpg
-development_workstation_hashicorp_repo_url: https://apt.releases.hashicorp.com
-development_workstation_hashicorp_list: /etc/apt/sources.list.d/hashicorp.list
-
-development_workstation_onepassword_arch: "{{ 'arm64' if ansible_architecture == 'aarch64' else 'amd64' }}"
-development_workstation_onepassword_key_url: https://downloads.1password.com/linux/keys/1password.asc
-development_workstation_onepassword_repo_url: "https://downloads.1password.com/linux/debian/{{ development_workstation_onepassword_arch }}"
-development_workstation_onepassword_keyring: /etc/apt/keyrings/1password-archive-keyring.gpg
-development_workstation_onepassword_list: /etc/apt/sources.list.d/1password.list
-
-development_workstation_trivy_key_url: https://aquasecurity.github.io/trivy-repo/deb/public.key
-development_workstation_trivy_repo_url: https://aquasecurity.github.io/trivy-repo/deb
-development_workstation_trivy_keyring: /etc/apt/keyrings/trivy-archive-keyring.gpg
-development_workstation_trivy_list: /etc/apt/sources.list.d/trivy.list
 
 development_workstation_gh_arch: "{{ 'arm64' if ansible_architecture == 'aarch64' else 'amd64' }}"
 development_workstation_gh_key_url: https://cli.github.com/packages/githubcli-archive-keyring.gpg
@@ -69,12 +39,8 @@ development_workstation_syncthing_pin_origin: apt.syncthing.net
 development_workstation_syncthing_pin_priority: 990
 
 development_workstation_repo_packages:
-  - 1password-cli
   - gh
-  - packer
   - syncthing
-  - terraform
-  - trivy
 
 
 development_workstation_code_server_binary: "{{ homebrew_prefix }}/bin/code-server"
@@ -83,19 +49,9 @@ development_workstation_code_server_bind_addr: "0.0.0.0:8080"
 
 development_workstation_syncthing_service: syncthing
 
-development_workstation_checkov_package: checkov
-
-development_workstation_collections:
-  - ansible.posix
-  - community.general
-
 development_workstation_uv_installer_url: https://astral.sh/uv/install.sh
 development_workstation_uv_binary: "{{ development_workstation_user_home }}/.local/bin/uv"
 development_workstation_uvx_binary: "{{ development_workstation_user_home }}/.local/bin/uvx"
-
-development_workstation_t3code_port: 3773
-development_workstation_t3code_home: "{{ development_workstation_user_home }}/.t3"
-development_workstation_t3code_binary: "{{ development_workstation_user_home }}/.local/bin/t3"
 
 development_workstation_openhands_enabled: true
 development_workstation_openhands_package: "@openhands/agent-canvas"
