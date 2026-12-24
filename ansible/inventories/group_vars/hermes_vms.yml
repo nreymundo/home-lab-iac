@@ -1,6 +1,8 @@
 ---
 
 common_user: hermes
+common_user_shell: /bin/zsh
+hermes_user_shell: "{{ common_user_shell }}"
 
 docker_install_enabled: true
 docker_users:

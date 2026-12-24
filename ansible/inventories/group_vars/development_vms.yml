@@ -1,6 +1,7 @@
 ---
 
 common_user: dev
+common_user_shell: /bin/zsh
 
 homebrew_install_enabled: true
 homebrew_brew_packages:

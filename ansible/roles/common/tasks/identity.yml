@@ -1,4 +1,16 @@
 ---
+- name: Install zsh when it is the managed account shell
+  ansible.builtin.apt:
+    name: zsh
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  when:
+    - common_manage_user | bool
+    - common_user_shell == '/bin/zsh'
+  tags:
+    - base
+
 - name: Ensure managed administrator account exists
   ansible.builtin.user:
     name: "{{ common_user }}"
