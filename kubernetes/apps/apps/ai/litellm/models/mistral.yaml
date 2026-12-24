@@ -37,6 +37,7 @@ model_list:
       max_input_tokens: 1048576
     litellm_params:
       model: mistral/mistral-5-0-flash
+      additional_drop_params: [temperature]
       input_cost_per_token: 0.00000021
       output_cost_per_token: 0.0000006
       cache_read_input_token_cost: 0.000000025
@@ -182,7 +183,7 @@ model_list:
 
   - model_name: mistral/ocr-4-1
     litellm_params:
-      model: mistral/ocr-4.1
+      model: mistral/mistral-ocr-4-1
       ocr_cost_per_page: 0.004
       custom_llm_provider: mistral
       litellm_credential_name: mistral
