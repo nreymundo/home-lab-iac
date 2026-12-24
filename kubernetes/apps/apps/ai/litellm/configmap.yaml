@@ -8,7 +8,6 @@ data:
   config.yaml: |
     include:
       - auto-routers.yaml
-      - comfyimage.yaml
       - venice.yaml
       - llama-swap.yaml
       - mistral.yaml
@@ -208,7 +207,6 @@ data:
         local/embedding: hosted_vllm/majentik/qwen3-embedding-4b
         local/fast: hosted_vllm/openuncensored/qwen4-35b-a3b-fast
         local/home-assistant: hosted_vllm/slomin/lfm3-1.7b-home-assistant
-        local/image: comfyimage/qwen-image-2.1-turbo
         local/rerank: hosted_vllm/qwen/qwen3-reranker-0.6b
         local/stt-fast: hosted_vllm/whisper/large-v3-turbo-q5_0
         local/stt-large: hosted_vllm/whisper/large-v3-q5_0

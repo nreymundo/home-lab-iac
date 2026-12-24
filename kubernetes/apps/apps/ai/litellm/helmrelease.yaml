@@ -371,9 +371,6 @@ spec:
               - path: /etc/litellm/auto-routers.yaml
                 subPath: auto-routers.yaml
                 readOnly: true
-              - path: /etc/litellm/comfyimage.yaml
-                subPath: comfyimage.yaml
-                readOnly: true
               - path: /etc/litellm/venice.yaml
                 subPath: venice.yaml
                 readOnly: true
