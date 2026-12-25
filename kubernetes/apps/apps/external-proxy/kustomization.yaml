@@ -18,4 +18,5 @@ resources:
   - openhands.yaml
   - syncthing.yaml
   - t3code.yaml
+  - t3code-hermes.yaml
   - vikunja.yaml

@@ -201,10 +201,14 @@ spec:
                 icon: syncthing.png
                 description: "File synchronization"
                 href: https://syncthing.lan.${CLUSTER_DOMAIN}
-            - T3 Code:
+            - T3 Code - Dev VM:
                 icon: https://raw.githubusercontent.com/pingdotgg/t3code/v0.1.14/assets/prod/t3-black-web-icon-192x192.png
                 description: "Web UI for coding agents on the dev VM"
                 href: https://code.${CLUSTER_DOMAIN}
+            - T3 Code - Hermes:
+                icon: https://raw.githubusercontent.com/pingdotgg/t3code/v0.1.14/assets/prod/t3-black-web-icon-192x192.png
+                description: "Web UI for coding agents on Hermes"
+                href: https://code-hermes.${CLUSTER_DOMAIN}
             - Unraid:
                 icon: unraid.png
                 description: "Standalone NAS"
