@@ -19,7 +19,7 @@
       - "{{ hermes_user_name }}"
     creates: "/var/lib/systemd/linger/{{ hermes_user_name }}"
 
-- name: Configure Hermes gateway in the user service manager
+- name: Configure Hermes user services
   become: true
   become_user: "{{ hermes_user_name }}"
   environment:
@@ -34,6 +34,22 @@
       ansible.builtin.wait_for:
         path: "/run/user/{{ hermes_operator_user.uid }}/bus"
         timeout: 30
+
+    - name: Install Syncthing service using Homebrew services
+      ansible.builtin.command:
+        argv:
+          - "{{ homebrew_prefix }}/bin/brew"
+          - services
+          - start
+          - syncthing
+        creates: "{{ hermes_user_home }}/.config/systemd/user/sh.brew.syncthing.service"
+
+    - name: Keep the Syncthing user service enabled and running
+      ansible.builtin.systemd_service:
+        name: sh.brew.syncthing.service
+        scope: user
+        enabled: true
+        state: started
 
     - name: Install Hermes gateway using the native user installer
       ansible.builtin.command:

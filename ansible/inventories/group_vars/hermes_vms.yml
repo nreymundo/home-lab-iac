@@ -10,7 +10,8 @@ docker_users:
 
 homebrew_install_enabled: true
 homebrew_user: hermes
-homebrew_brew_packages: []
+homebrew_brew_packages:
+  - syncthing
 
 nodejs_runtime_user: hermes
 nodejs_runtime_configure_user_npm: true
@@ -53,3 +54,15 @@ ufw_inbound_rules:
     proto: tcp
     from_ip: 192.168.0.0/16
     comment: T3 Code LAN pairing from 192.168 LANs
+  - port: "22000"
+    proto: tcp
+    from_ip: 192.168.0.0/16
+    comment: Syncthing sync from the lab LAN
+  - port: "22000"
+    proto: udp
+    from_ip: 192.168.0.0/16
+    comment: Syncthing QUIC sync from the lab LAN
+  - port: "21027"
+    proto: udp
+    from_ip: 192.168.0.0/16
+    comment: Syncthing local discovery from the lab LAN
