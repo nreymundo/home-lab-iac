@@ -55,6 +55,9 @@
       tags: [fail2ban]
     - role: cockpit
       tags: [cockpit]
+    - role: dotfiles
+      when: dotfiles_enabled | default(false) | bool
+      tags: [dotfiles]
   post_tasks:
     - name: Report pending reboot without rebooting
       ansible.builtin.debug:

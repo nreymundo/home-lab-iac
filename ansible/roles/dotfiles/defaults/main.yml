@@ -1,0 +1,47 @@
+---
+dotfiles_enabled: false
+
+dotfiles_user: "{{ common_user }}"
+dotfiles_user_home: "/home/{{ dotfiles_user }}"
+
+dotfiles_forgejo_url: ""
+
+dotfiles_repo_url: "{{ dotfiles_forgejo_url }}/nreymundo/dotfiles.git"
+dotfiles_repo_api_url: "{{ dotfiles_forgejo_url }}/api/v1/repos/nreymundo/dotfiles"
+dotfiles_repo_web_url: "{{ dotfiles_forgejo_url }}/nreymundo/dotfiles"
+dotfiles_branch: main
+dotfiles_checkout_path: "{{ dotfiles_user_home }}/Projects/Personal/dotfiles"
+dotfiles_raw_commit_url: "{{ dotfiles_repo_web_url }}/raw/commit/{{ dotfiles_upstream_revision }}"
+
+dotfiles_brew_prefix: "{{ homebrew_prefix | default('/home/linuxbrew/.linuxbrew') }}"
+
+dotfiles_user_path_entries:
+  - "{{ dotfiles_user_home }}/.local/bin"
+  - "{{ dotfiles_user_home }}/.npm-global/bin"
+  - "{{ dotfiles_brew_prefix }}/bin"
+  - /usr/local/bin
+  - /usr/bin
+  - /bin
+
+dotfiles_user_environment:
+  HOME: "{{ dotfiles_user_home }}"
+  XDG_CONFIG_HOME: "{{ dotfiles_user_home }}/.config"
+  XDG_DATA_HOME: "{{ dotfiles_user_home }}/.local/share"
+  XDG_STATE_HOME: "{{ dotfiles_user_home }}/.local/state"
+  XDG_CACHE_HOME: "{{ dotfiles_user_home }}/.cache"
+  PATH: "{{ dotfiles_user_path_entries | join(':') }}"
+  PYTHONDONTWRITEBYTECODE: "1"
+  GIT_TERMINAL_PROMPT: "0"
+
+dotfiles_deployment_state_dir: "{{ dotfiles_user_home }}/.local/state/dotfiles/deployment"
+dotfiles_deployment_record_key: "{{ (dotfiles_user_home | hash('sha256'))[:16] }}"
+dotfiles_deployment_record_path: "{{ dotfiles_deployment_state_dir }}/{{ dotfiles_deployment_record_key }}.json"
+
+dotfiles_apparmor_hermes_profile: false
+dotfiles_apparmor_hermes_attachment: >-
+  /home/{{ dotfiles_user }}/{.local/bin/hermes,.hermes/hermes-agent/.hermes/bin/hermes}
+
+dotfiles_apparmor_service_units: >-
+  {{ [{'unit': 't3code.service', 'profile': 'ai-assistant-denylist'}]
+     + ([{'unit': 'hermes-gateway.service', 'profile': 'ai-assistant-hermes'}]
+        if dotfiles_apparmor_hermes_profile | bool else []) }}

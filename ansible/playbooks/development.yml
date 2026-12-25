@@ -24,3 +24,5 @@
     - nodejs_runtime
     - development_workstation
     - dev_cli_tools
+    - role: dotfiles
+      tags: [dotfiles]

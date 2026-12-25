@@ -1,0 +1,61 @@
+---
+- name: Query main PID of user service
+  ansible.builtin.command:
+    argv: [systemctl, --user, show, --property=MainPID, --value, "{{ dotfiles_apparmor_unit.unit }}"]
+  register: dotfiles_apparmor_main_pid
+  changed_when: false
+  check_mode: false
+
+- name: Reconcile AppArmor confinement of running service
+  when: dotfiles_apparmor_main_pid.stdout != '0'
+  block:
+    - name: Read current AppArmor profile of service process
+      ansible.builtin.command:
+        argv: [cat, "/proc/{{ dotfiles_apparmor_main_pid.stdout }}/attr/apparmor/current"]
+      register: dotfiles_apparmor_current_profile
+      changed_when: false
+      check_mode: false
+
+    - name: Restart user service to attach AppArmor profile
+      ansible.builtin.command:
+        argv: [systemctl, --user, try-restart, "{{ dotfiles_apparmor_unit.unit }}"]
+      changed_when: true
+      when: >-
+        dotfiles_apparmor_current_profile.stdout
+        != dotfiles_apparmor_unit.profile ~ ' (enforce)'
+
+    - name: Requery main PID after restart
+      ansible.builtin.command:
+        argv: [systemctl, --user, show, --property=MainPID, --value, "{{ dotfiles_apparmor_unit.unit }}"]
+      register: dotfiles_apparmor_main_pid_after
+      changed_when: false
+      check_mode: false
+      when: >-
+        dotfiles_apparmor_current_profile.stdout
+        != dotfiles_apparmor_unit.profile ~ ' (enforce)'
+
+    - name: Read AppArmor profile after restart
+      ansible.builtin.command:
+        argv: [cat, "/proc/{{ dotfiles_apparmor_main_pid_after.stdout }}/attr/apparmor/current"]
+      register: dotfiles_apparmor_current_profile_after
+      changed_when: false
+      check_mode: false
+      when:
+        - >-
+          dotfiles_apparmor_current_profile.stdout
+          != dotfiles_apparmor_unit.profile ~ ' (enforce)'
+        - dotfiles_apparmor_main_pid_after.stdout != '0'
+
+    - name: Verify service confined after restart
+      ansible.builtin.assert:
+        that:
+          - dotfiles_apparmor_main_pid_after.stdout != '0'
+          - >-
+            dotfiles_apparmor_current_profile_after.stdout | default('')
+            == dotfiles_apparmor_unit.profile ~ ' (enforce)'
+        fail_msg: >-
+          Service {{ dotfiles_apparmor_unit.unit }} is not confined by
+          {{ dotfiles_apparmor_unit.profile }} (enforce) after restart
+      when: >-
+        dotfiles_apparmor_current_profile.stdout
+        != dotfiles_apparmor_unit.profile ~ ' (enforce)'

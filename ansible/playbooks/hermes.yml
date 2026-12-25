@@ -24,3 +24,5 @@
     - nodejs_runtime
     - hermes
     - dev_cli_tools
+    - role: dotfiles
+      tags: [dotfiles]

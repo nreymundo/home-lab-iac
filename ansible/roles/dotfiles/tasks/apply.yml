@@ -1,0 +1,148 @@
+---
+- name: Apply user dotfiles from the checkout
+  become: true
+  become_user: "{{ dotfiles_user }}"
+  environment: "{{ dotfiles_user_environment }}"
+  block:
+    - name: Check for chezmoi on the user PATH
+      ansible.builtin.command:
+        argv: [which, chezmoi]
+      register: dotfiles_chezmoi_lookup
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
+    - name: Check for the Homebrew executable
+      ansible.builtin.stat:
+        path: "{{ dotfiles_brew_prefix }}/bin/brew"
+      register: dotfiles_brew_binary
+
+    - name: Install chezmoi with Homebrew when missing
+      community.general.homebrew:
+        name: chezmoi
+        state: present
+        path: "{{ dotfiles_brew_prefix }}/bin"
+      register: dotfiles_chezmoi_install
+      when:
+        - dotfiles_chezmoi_lookup.rc != 0
+        - not ansible_check_mode or dotfiles_brew_binary.stat.exists
+
+    - name: Recheck for chezmoi on the user PATH
+      ansible.builtin.command:
+        argv: [which, chezmoi]
+      register: dotfiles_chezmoi_recheck
+      changed_when: false
+      failed_when: false
+      check_mode: false
+      when:
+        - dotfiles_chezmoi_lookup.rc != 0
+        - not ansible_check_mode
+
+    - name: Require chezmoi before applying
+      ansible.builtin.assert:
+        that:
+          - dotfiles_chezmoi_recheck.rc == 0
+        fail_msg: >-
+          chezmoi is still missing from the user PATH after the Homebrew
+          install; install it manually and rerun.
+      when:
+        - dotfiles_chezmoi_lookup.rc != 0
+        - not ansible_check_mode
+
+    - name: Apply dotfiles when chezmoi is available
+      when:
+        - dotfiles_chezmoi_lookup.rc == 0 or not ansible_check_mode
+      block:
+        - name: Initialize chezmoi from the checkout
+          ansible.builtin.command:
+            argv: [chezmoi, init, --source, "{{ dotfiles_checkout_path }}", --no-tty]
+            creates: "{{ dotfiles_user_home }}/.config/chezmoi/chezmoi.toml"
+          register: dotfiles_chezmoi_init
+
+        - name: Verify selected packages are installed
+          ansible.builtin.command:
+            argv: ["{{ dotfiles_checkout_path }}/scripts/provision", verify]
+            chdir: "{{ dotfiles_checkout_path }}"
+          register: dotfiles_provision_verify
+          changed_when: false
+          failed_when: false
+          check_mode: false
+
+        - name: Install missing selected packages
+          ansible.builtin.command:
+            argv: ["{{ dotfiles_checkout_path }}/scripts/provision", apply, --yes]
+            chdir: "{{ dotfiles_checkout_path }}"
+          register: dotfiles_provision_apply
+          changed_when: true
+          when:
+            - dotfiles_provision_verify.rc != 0
+            - not ansible_check_mode
+
+        - name: Verify selected packages after installation
+          ansible.builtin.command:
+            argv: ["{{ dotfiles_checkout_path }}/scripts/provision", verify]
+            chdir: "{{ dotfiles_checkout_path }}"
+          register: dotfiles_provision_post_install_verify
+          changed_when: false
+          check_mode: false
+          when:
+            - dotfiles_provision_apply is not skipped
+
+        - name: Check home configuration drift
+          ansible.builtin.command:
+            argv:
+              - chezmoi
+              - --source
+              - "{{ dotfiles_checkout_path }}"
+              - --destination
+              - "{{ dotfiles_user_home }}"
+              - --no-tty
+              - --no-pager
+              - status
+            chdir: "{{ dotfiles_checkout_path }}"
+          register: dotfiles_home_drift
+          changed_when: false
+          check_mode: false
+
+        - name: Check for recorded deployment state
+          ansible.builtin.stat:
+            path: "{{ dotfiles_deployment_record_path }}"
+          register: dotfiles_deployment_record
+
+        - name: Apply home configuration from the checkout
+          ansible.builtin.command:
+            argv: ["{{ dotfiles_checkout_path }}/scripts/deploy", apply]
+            chdir: "{{ dotfiles_checkout_path }}"
+          when:
+            - not ansible_check_mode
+          changed_when: >-
+            dotfiles_chezmoi_init is changed
+            or dotfiles_home_drift.stdout | trim | length > 0
+            or not dotfiles_deployment_record.stat.exists
+            or dotfiles_revision_before.stdout | default('') != dotfiles_revision_after.stdout
+
+        - name: Check for the deployed SSH agent unit
+          ansible.builtin.stat:
+            path: "{{ dotfiles_user_home }}/.config/systemd/user/dotfiles-ssh-agent.service"
+          register: dotfiles_ssh_agent_unit
+
+        - name: Check for the default SSH key
+          ansible.builtin.stat:
+            path: "{{ dotfiles_user_home }}/.ssh/id_ed25519"
+            get_checksum: false
+            get_mime: false
+          register: dotfiles_ssh_default_key
+
+        - name: Start the SSH agent oneshot to load the default key
+          ansible.builtin.systemd_service:
+            name: dotfiles-ssh-agent.service
+            scope: user
+            daemon_reload: true
+            state: started
+          environment:
+            XDG_RUNTIME_DIR: "/run/user/{{ dotfiles_user_uid }}"
+            DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ dotfiles_user_uid }}/bus"
+          when:
+            - not ansible_check_mode
+            - dotfiles_ssh_agent_unit.stat.exists
+            - dotfiles_ssh_default_key.stat.exists
