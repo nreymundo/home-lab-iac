@@ -36,16 +36,8 @@ ufw_inbound_rules:
     comment: code-server from valiant
   - port: "3773"
     proto: tcp
-    from_ip: 192.168.10.30
-    comment: T3 Code from daring
-  - port: "3773"
-    proto: tcp
-    from_ip: 192.168.10.31
-    comment: T3 Code from valiant
-  - port: "3773"
-    proto: tcp
-    from_ip: 192.168.10.32
-    comment: T3 Code from steadfast
+    from_ip: 192.168.0.0/16
+    comment: T3 Code LAN pairing from 192.168 LANs
   - port: "8000"
     proto: tcp
     from_ip: 192.168.10.51
