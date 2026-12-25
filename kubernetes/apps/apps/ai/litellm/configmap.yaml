@@ -184,12 +184,12 @@ data:
       redis_host: litellm-valkey
       redis_port: 6379
       model_group_alias:
-        assistant/approval: openai/gpt-6.3-astra
+        assistant/approval: chatgpt/gpt-6.3-astra
         assistant/compaction: ollama_chat/deepseek-v4.1-flash:1214
-        assistant/fallback: mistral/mistral-5-0-flash
         assistant/fast: hosted_vllm/liquidai/lfm3-1.7b
         assistant/main: ollama_chat/deepseek-v4.1-flash:1214
-        assistant/reasoning: openai/gpt-6.3-astra
+        assistant/reasoning: chatgpt/gpt-6.3-astra
+        assistant/secondary: mistral/mistral-5-0-flash
         assistant/vision: hosted_vllm/openuncensored/qwen4-35b-a3b
         cloud/coder: ollama_chat/deepseek-v4.1-flash
         cloud/coder-fallback: chatgpt/gpt-6.3-astra
@@ -216,10 +216,6 @@ data:
         local/tts: openai/higgs-audio-tts
         remote/vision: cloud/codex-luna-low
       fallbacks:
-        - assistant/main:
-            - assistant/fallback
-        - assistant/compaction:
-            - assistant/fallback
         - cloud/stt:
             - local/stt-fast
         - local/decision:
