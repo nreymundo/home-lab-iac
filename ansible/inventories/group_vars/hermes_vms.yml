@@ -4,6 +4,9 @@ common_user: hermes
 common_user_shell: /bin/zsh
 hermes_user_shell: "{{ common_user_shell }}"
 
+dotfiles_enabled: true
+dotfiles_apparmor_hermes_profile: true
+
 docker_install_enabled: true
 docker_users:
   - hermes

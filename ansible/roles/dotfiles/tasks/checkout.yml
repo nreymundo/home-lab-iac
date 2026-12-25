@@ -1,0 +1,164 @@
+---
+- name: Require the Forgejo base URL from the local inventory overlay
+  ansible.builtin.assert:
+    that:
+      - dotfiles_forgejo_url is match('^https://[A-Za-z0-9._-]+(:[0-9]+)?$')
+    fail_msg: >-
+      dotfiles_forgejo_url must be an HTTPS scheme + host base URL (optional
+      port, no path, credentials, or trailing slash) reachable over the LAN
+      from this VM; supply it in the gitignored ansible/inventories/*.local.yml
+      overlay (for example dotfiles.local.yml) before running the dotfiles role.
+
+- name: Gather dotfiles user account
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ dotfiles_user }}"
+
+- name: Set dotfiles user facts
+  ansible.builtin.set_fact:
+    dotfiles_user_home: "{{ ansible_facts.getent_passwd[dotfiles_user][4] }}"
+    dotfiles_user_uid: "{{ ansible_facts.getent_passwd[dotfiles_user][1] }}"
+
+- name: Fetch latest main revision from Forgejo over the LAN
+  ansible.builtin.uri:
+    url: "{{ dotfiles_repo_api_url }}/branches/{{ dotfiles_branch }}"
+    status_code: 200
+    return_content: true
+    use_netrc: false
+  register: dotfiles_upstream_branch
+  check_mode: false
+
+- name: Record upstream main revision
+  ansible.builtin.set_fact:
+    dotfiles_upstream_revision: "{{ dotfiles_upstream_branch.json.commit.id }}"
+
+- name: Check for existing dotfiles checkout
+  ansible.builtin.stat:
+    path: "{{ dotfiles_checkout_path }}"
+  register: dotfiles_checkout
+
+- name: Check for Git metadata in an existing checkout
+  ansible.builtin.stat:
+    path: "{{ dotfiles_checkout_path }}/.git"
+  register: dotfiles_checkout_git
+  when:
+    - dotfiles_checkout.stat.exists
+
+- name: Clone or update the dotfiles checkout as the user
+  become: true
+  become_user: "{{ dotfiles_user }}"
+  environment: "{{ dotfiles_user_environment }}"
+  block:
+    - name: Ensure dotfiles checkout parent directory exists
+      ansible.builtin.file:
+        path: "{{ dotfiles_checkout_path | dirname }}"
+        state: directory
+        mode: "0755"
+
+    - name: Clone dotfiles checkout from Forgejo
+      ansible.builtin.git:
+        repo: "{{ dotfiles_repo_url }}"
+        dest: "{{ dotfiles_checkout_path }}"
+        version: "{{ dotfiles_branch }}"
+      when:
+        - not dotfiles_checkout.stat.exists
+
+    - name: Update existing dotfiles checkout
+      when:
+        - dotfiles_checkout.stat.exists
+      block:
+        - name: Require Git metadata in the existing checkout
+          ansible.builtin.assert:
+            that:
+              - dotfiles_checkout_git.stat.exists
+            fail_msg: >-
+              {{ dotfiles_checkout_path }} exists but is not a Git checkout;
+              move it aside manually before rerunning so no git command runs in
+              an ancestor repository.
+
+        - name: Read dotfiles checkout status
+          ansible.builtin.command:
+            argv: [git, status, --porcelain=v1, --untracked-files=normal]
+            chdir: "{{ dotfiles_checkout_path }}"
+          register: dotfiles_checkout_status
+          changed_when: false
+          check_mode: false
+
+        - name: Read dotfiles checkout branch
+          ansible.builtin.command:
+            argv: [git, branch, --show-current]
+            chdir: "{{ dotfiles_checkout_path }}"
+          register: dotfiles_checkout_branch
+          changed_when: false
+          check_mode: false
+
+        - name: Require a clean checkout on the main branch
+          ansible.builtin.assert:
+            that:
+              - dotfiles_checkout_status.stdout | trim | length == 0
+              - dotfiles_checkout_branch.stdout == dotfiles_branch
+            fail_msg: >-
+              Dotfiles checkout at {{ dotfiles_checkout_path }} has local,
+              staged, or untracked changes or is on branch
+              {{ dotfiles_checkout_branch.stdout }} instead of
+              {{ dotfiles_branch }}; resolve it manually before rerunning.
+
+        - name: Read checkout revision before update
+          ansible.builtin.command:
+            argv: [git, rev-parse, HEAD]
+            chdir: "{{ dotfiles_checkout_path }}"
+          register: dotfiles_revision_before
+          changed_when: false
+          check_mode: false
+
+        - name: Fast-forward dotfiles checkout to latest main
+          ansible.builtin.command:
+            argv: [git, pull, --ff-only, "{{ dotfiles_repo_url }}", "{{ dotfiles_branch }}"]
+            chdir: "{{ dotfiles_checkout_path }}"
+          register: dotfiles_pull
+          changed_when: dotfiles_pull.stdout is search('Fast-forward')
+          when:
+            - dotfiles_revision_before.stdout != dotfiles_upstream_revision
+            - not ansible_check_mode
+
+    - name: Check dotfiles checkout after update
+      ansible.builtin.stat:
+        path: "{{ dotfiles_checkout_path }}"
+      register: dotfiles_checkout_present
+
+    - name: Read checkout revision after update
+      ansible.builtin.command:
+        argv: [git, rev-parse, HEAD]
+        chdir: "{{ dotfiles_checkout_path }}"
+      register: dotfiles_revision_after
+      changed_when: false
+      check_mode: false
+      when:
+        - dotfiles_checkout_present.stat.exists
+
+- name: Require checkout revision to match upstream main
+  ansible.builtin.assert:
+    that:
+      - dotfiles_revision_after.stdout == dotfiles_upstream_revision
+    fail_msg: >-
+      Dotfiles checkout at {{ dotfiles_checkout_path }} is at revision
+      {{ dotfiles_revision_after.stdout }} but upstream {{ dotfiles_branch }} is
+      at {{ dotfiles_upstream_revision }}; rerun to converge.
+  when:
+    - dotfiles_checkout_present.stat.exists
+    - not ansible_check_mode
+
+- name: Check for machine definition in the checkout
+  ansible.builtin.stat:
+    path: "{{ dotfiles_checkout_path }}/machines/{{ ansible_hostname }}.txt"
+  register: dotfiles_machine_definition
+
+- name: Require a machine definition before applying
+  ansible.builtin.assert:
+    that:
+      - dotfiles_machine_definition.stat.exists
+    fail_msg: >-
+      The dotfiles checkout has no machines/{{ ansible_hostname }}.txt machine
+      definition; add it to the dotfiles repository before applying.
+  when:
+    - dotfiles_checkout_present.stat.exists

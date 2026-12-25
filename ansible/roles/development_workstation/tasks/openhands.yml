@@ -116,7 +116,7 @@
         state: directory
         owner: "{{ development_workstation_user }}"
         group: "{{ development_workstation_user_group }}"
-        mode: "0755"
+        mode: "{{ omit if dotfiles_enabled | default(false) | bool else '0755' }}"
 
     - name: Configure OpenHands service environment
       ansible.builtin.copy:

@@ -1,0 +1,119 @@
+---
+- name: Fetch AI assistant AppArmor policy source from Forgejo
+  ansible.builtin.uri:
+    url: "{{ dotfiles_raw_commit_url }}/assets/apparmor/ai-assistant-denylist"
+    status_code: 200
+    return_content: true
+    use_netrc: false
+  register: dotfiles_apparmor_policy_fetch
+  check_mode: false
+
+- name: Fetch local AppArmor rules from Forgejo
+  ansible.builtin.uri:
+    url: "{{ dotfiles_raw_commit_url }}/assets/apparmor/local/ai-assistant-denylist"
+    status_code: 200
+    return_content: true
+    use_netrc: false
+  register: dotfiles_apparmor_local_fetch
+  check_mode: false
+
+- name: Record fetched AppArmor policy sources
+  ansible.builtin.set_fact:
+    dotfiles_apparmor_policy_source: >-
+      {{ dotfiles_apparmor_policy_fetch.content | regex_replace('\s+$', '') }}
+    dotfiles_apparmor_local_rules: >-
+      {{ dotfiles_apparmor_local_fetch.content | regex_replace('\s+$', '') }}
+
+- name: Verify AI assistant AppArmor policy source markers
+  ansible.builtin.assert:
+    that:
+      - "'  include if exists <local/ai-assistant-denylist>' in dotfiles_apparmor_policy_source"
+      - "'  priority=10 deny /bin/sudo xm,' in dotfiles_apparmor_policy_source"
+      - "'profile ai-assistant-denylist @{AI_TOOLS} {' in dotfiles_apparmor_policy_source"
+    fail_msg: >-
+      AI assistant AppArmor policy source at revision {{ dotfiles_upstream_revision }}
+      is missing required markers; refusing to render an incomplete policy
+
+- name: Install AppArmor and parser utilities
+  ansible.builtin.apt:
+    name:
+      - apparmor
+      - apparmor-utils
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Ensure AppArmor service is enabled and started
+  ansible.builtin.service:
+    name: apparmor
+    enabled: true
+    state: started
+
+- name: Render AI assistant AppArmor denylist policy
+  ansible.builtin.template:
+    src: ai-assistant-denylist.j2
+    dest: /etc/apparmor.d/ai-assistant-denylist
+    owner: root
+    group: root
+    mode: "0644"
+    validate: apparmor_parser --skip-kernel-load --skip-read-cache %s
+  register: dotfiles_apparmor_rendered
+
+- name: Read loaded AppArmor profiles before reload
+  ansible.builtin.command:
+    argv: [cat, /sys/kernel/security/apparmor/profiles]
+  register: dotfiles_apparmor_loaded_before
+  changed_when: false
+  check_mode: false
+  failed_when: false
+
+- name: Reload AI assistant AppArmor policy when changed or not enforcing
+  ansible.builtin.command:
+    argv: [apparmor_parser, --replace, --skip-read-cache, /etc/apparmor.d/ai-assistant-denylist]
+  changed_when: true
+  when:
+    - not ansible_check_mode
+    - >-
+      dotfiles_apparmor_rendered is changed
+      or 'ai-assistant-denylist (enforce)' not in dotfiles_apparmor_loaded_before.stdout
+      or (dotfiles_apparmor_hermes_profile | bool
+        and 'ai-assistant-hermes (enforce)' not in dotfiles_apparmor_loaded_before.stdout)
+
+- name: Read loaded AppArmor profiles after reload
+  ansible.builtin.command:
+    argv: [cat, /sys/kernel/security/apparmor/profiles]
+  register: dotfiles_apparmor_loaded_after
+  changed_when: false
+  check_mode: false
+  failed_when: false
+  when: not ansible_check_mode
+
+- name: Verify AI assistant AppArmor profiles are enforcing
+  ansible.builtin.assert:
+    that:
+      - "'ai-assistant-denylist (enforce)' in dotfiles_apparmor_loaded_after.stdout"
+      - >-
+        not (dotfiles_apparmor_hermes_profile | bool)
+        or 'ai-assistant-hermes (enforce)' in dotfiles_apparmor_loaded_after.stdout
+    fail_msg: AI assistant AppArmor profiles did not load in enforce mode
+  when: not ansible_check_mode
+
+- name: Attach AppArmor profiles to running user services
+  ansible.builtin.include_tasks:
+    file: apparmor_attach.yml
+    apply:
+      become: true
+      become_user: "{{ dotfiles_user }}"
+      environment:
+        XDG_RUNTIME_DIR: "/run/user/{{ dotfiles_user_uid }}"
+        DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ dotfiles_user_uid }}/bus"
+      tags:
+        - apparmor
+        - dotfiles
+  loop: "{{ dotfiles_apparmor_service_units }}"
+  loop_control:
+    loop_var: dotfiles_apparmor_unit
+  tags:
+    - apparmor
+    - dotfiles
+  when: not ansible_check_mode

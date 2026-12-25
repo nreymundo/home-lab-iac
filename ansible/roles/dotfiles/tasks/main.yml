@@ -1,0 +1,21 @@
+---
+- name: Run dotfiles provisioning when enabled
+  when:
+    - dotfiles_enabled | bool
+  block:
+    - name: Run dotfiles checkout tasks
+      ansible.builtin.import_tasks: checkout.yml
+      tags:
+        - apparmor
+
+    - name: Run dotfiles user apply tasks
+      ansible.builtin.import_tasks: apply.yml
+      when:
+        - dotfiles_checkout_present.stat.exists
+
+    - name: Run dotfiles AppArmor tasks
+      ansible.builtin.import_tasks: apparmor.yml
+      when:
+        - ansible_distribution == 'Ubuntu'
+      tags:
+        - apparmor

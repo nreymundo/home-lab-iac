@@ -5,7 +5,7 @@
     state: directory
     owner: "{{ hermes_user_name }}"
     group: "{{ hermes_user_name }}"
-    mode: "0755"
+    mode: "{{ omit if dotfiles_enabled | default(false) | bool else '0755' }}"
 
 - name: Inspect native Hermes checkout
   ansible.builtin.stat:

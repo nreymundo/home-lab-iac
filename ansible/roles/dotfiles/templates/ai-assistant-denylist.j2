@@ -1,0 +1,25 @@
+{%- set policy_source = dotfiles_apparmor_policy_source -%}
+{%- set local_rules = dotfiles_apparmor_local_rules -%}
+{%- set include_marker = '  include if exists <local/ai-assistant-denylist>' -%}
+{%- set sudo_anchor = '  priority=10 deny /bin/sudo xm,' -%}
+{%- set profile_header = 'profile ai-assistant-denylist @{AI_TOOLS} {' -%}
+{%- set ubuntu_sudo_denies = [
+    '  priority=10 deny /usr/lib/cargo/bin/sudo xm,',
+    '  priority=10 deny /usr/bin/sudo.ws xm,',
+  ] -%}
+{%- set standard_policy = policy_source.replace(sudo_anchor, sudo_anchor ~ '\n' ~ ubuntu_sudo_denies | join('\n')) -%}
+{%- set standard_policy = standard_policy.replace(include_marker, local_rules.rstrip() | indent(2, true)) -%}
+{%- set rendered = standard_policy -%}
+{%- if dotfiles_apparmor_hermes_profile | bool -%}
+{%- set profile_block = standard_policy[standard_policy.index(profile_header):] -%}
+{%- set hermes_header = 'profile ai-assistant-hermes ' ~ dotfiles_apparmor_hermes_attachment ~ ' {' -%}
+{%- set hermes_block = profile_block.replace(profile_header, hermes_header ~ '\n  capability dac_override,') -%}
+{%- set hermes_block = hermes_block.replace(ubuntu_sudo_denies[0] ~ '\n', '') -%}
+{%- set hermes_block = hermes_block.replace(ubuntu_sudo_denies[1] ~ '\n', '') -%}
+{%- set hermes_block = hermes_block.replace('  priority=10 deny /usr/bin/sudo xm,\n', '') -%}
+{%- set hermes_block = hermes_block.replace(sudo_anchor ~ '\n', '') -%}
+{%- set hermes_block = hermes_block.replace('  priority=10 deny @{HOME}/.config/systemd/user/ wkl,\n', '') -%}
+{%- set hermes_block = hermes_block.replace('  priority=10 deny @{HOME}/.config/systemd/user/** wkl,\n', '') -%}
+{%- set rendered = standard_policy ~ '\n' ~ hermes_block -%}
+{%- endif -%}
+{{ rendered -}}
