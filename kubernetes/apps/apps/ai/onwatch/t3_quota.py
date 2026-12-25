@@ -38,13 +38,11 @@ def read_onwatch(path):
     return body
 
 
-def quota_window(key, percent=None, reset=None, remaining_usd=None):
+def quota_window(key, percent, reset=None, remaining_usd=None):
     kind, label = WINDOWS[key]
-    window = {"id": key, "kind": kind, "label": label}
+    window = {"id": key, "kind": kind, "label": label, "usedPercent": min(100, max(0, percent))}
     if remaining_usd is not None:
         window["remainingUsd"] = remaining_usd
-    else:
-        window["usedPercent"] = min(100, max(0, percent))
     if reset:
         window["resetsAt"] = reset.astimezone(UTC).isoformat().replace("+00:00", "Z")
     return window
@@ -102,9 +100,9 @@ def ollama_accounts(summary):
 
 
 def credit_accounts(now):
-    for provider, label, key in (
-        ("openrouter", "OpenRouter", "openrouter_wallet"),
-        ("openai", "OpenAI API", "openai_grant"),
+    for provider, label, key, reference_usd in (
+        ("openrouter", "OpenRouter", "openrouter_wallet", 20.0),
+        ("openai", "OpenAI API", "openai_grant", 100.0),
     ):
         try:
             snapshot = json.loads((CREDIT_QUOTAS / f"{provider}.json").read_text(encoding="utf-8"))
@@ -114,7 +112,9 @@ def credit_accounts(now):
             remaining = snapshot["remaining_usd"]
             if type(remaining) not in (int, float) or not math.isfinite(remaining):
                 continue
-            window = quota_window(key, reset=reset, remaining_usd=max(0.0, remaining))
+            remaining = max(0.0, remaining)
+            percent = (reference_usd - remaining) / reference_usd * 100
+            window = quota_window(key, percent, reset, remaining_usd=remaining)
         except (OSError, ValueError, KeyError, TypeError, OverflowError):
             continue
         yield {"id": provider, "label": label, "windows": [window]}
