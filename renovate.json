@@ -203,6 +203,19 @@
       "groupName": "Mailflow"
     },
     {
+      "description": "Group SparkyFitness frontend, server, and garmin image updates",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": [
+        "codewithcj/sparkyfitness-frontend",
+        "ghcr.io/codewithcj/sparkyfitness-frontend",
+        "codewithcj/sparkyfitness-server",
+        "ghcr.io/codewithcj/sparkyfitness-server",
+        "codewithcj/sparkyfitness-garmin",
+        "ghcr.io/codewithcj/sparkyfitness-garmin"
+      ],
+      "groupName": "SparkyFitness"
+    },
+    {
       "description": "Group Observability Stack",
       "matchPackageNames": ["/loki/", "/alloy/", "/kube-prometheus-stack/"],
       "groupName": "observability"
