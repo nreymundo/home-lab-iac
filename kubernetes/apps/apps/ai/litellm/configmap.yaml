@@ -184,15 +184,12 @@ data:
       redis_host: litellm-valkey
       redis_port: 6379
       model_group_alias:
-        cloud/coder: zai-coding/glm-5.4
-        cloud/coder-fallback: chatgpt/gpt-6.2-sol
-        cloud/deep: chatgpt/gpt-6.1-sol
-        cloud/deep-fallback: zai-coding/glm-5.4
+        cloud/coder: ollama_chat/deepseek-v4.1-flash
+        cloud/coder-fallback: chatgpt/gpt-6.3-astra
+        cloud/deep: chatgpt/gpt-6.3-astra
         cloud/decision: ollama/clef:27b
         cloud/fast: chatgpt/gpt-6-luna
-        cloud/fast-fallback: zai-coding/glm-5.3-flash
-        cloud/general: chatgpt/gpt-6.1-terra
-        cloud/general-fallback: zai-coding/glm-5.3-flash
+        cloud/fast-fallback: aggregate/glm-5.3-flash
         cloud/rerank: openrouter/voyageai/rerank-3-lite
         cloud/stt: openai/gpt-transcribe
         cloud/voice-realtime: openai/gpt-realtime-2.1-mini
@@ -203,7 +200,6 @@ data:
         local/coder: hosted_vllm/openuncensored/qwen4-35b-a3b-coding
         local/decision: hosted_vllm/d3-mini
         local/document-analysis: hosted_vllm/openuncensored/qwen4-35b-a3b-documents
-        local/document-best: hosted_vllm/openuncensored/qwen4-35b-a3b-analysis
         local/embedding: hosted_vllm/majentik/qwen3-embedding-4b
         local/fast: hosted_vllm/openuncensored/qwen4-35b-a3b-fast
         local/home-assistant: hosted_vllm/slomin/lfm3-1.7b-home-assistant
@@ -244,25 +240,21 @@ data:
             - model: cloud/fast-fallback
               reasoning_effort: low
         - cloud/codex-sol-high:
-            - model: cloud/deep-fallback
+            - model: zai-coding/glm-5.4
               reasoning_effort: high
         - cloud/codex-astra-low:
             - model: cloud/fast-fallback
               reasoning_effort: low
         - cloud/codex-astra-medium:
-            - model: cloud/deep-fallback
+            - model: zai-coding/glm-5.4
               reasoning_effort: high
         - cloud/codex-astra-high:
-            - model: cloud/deep-fallback
+            - model: zai-coding/glm-5.4
               reasoning_effort: high
         - cloud/fast:
             - cloud/fast-fallback
-        - cloud/general:
-            - cloud/general-fallback
         - cloud/coder:
             - cloud/coder-fallback
-        - cloud/deep:
-            - cloud/deep-fallback
       routing_strategy: simple-shuffle
       num_retries: 2
       timeout: 6000
