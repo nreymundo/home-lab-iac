@@ -126,24 +126,23 @@ def read_openai_credit_usage(key, now, renewal_day):
         for bucket in pages("costs", key, start_ts, end_ts):
             for result in bucket["results"]:
                 spend += _usd_cost(result)
-    return float(spend / OPENAI_GRANT_USD * 100), reset
+    return float(max(Decimal(0), OPENAI_GRANT_USD - spend)), reset
 
 
 def read_openrouter_credit_usage(key):
     request = Request("https://openrouter.ai/api/v1/credits", headers={"Authorization": f"Bearer {key}"})
     with urlopen(request, timeout=20) as response:
         credits = json.load(response, parse_float=Decimal)["data"]
-    balance = credits["total_credits"] - credits["total_usage"]
-    return float((1 - balance / 20) * 100), None
+    return float(credits["total_credits"] - credits["total_usage"]), None
 
 
 def publish_credit_quota(provider, now, read_usage):
     try:
-        used_percent, reset = read_usage()
+        remaining_usd, reset = read_usage()
         expires = now + timedelta(hours=2)
         if reset is not None:
             expires = min(expires, reset)
-        snapshot = {"used_percent": used_percent, "expires_at": expires.isoformat()}
+        snapshot = {"remaining_usd": remaining_usd, "expires_at": expires.isoformat()}
         if reset is not None:
             snapshot["resets_at"] = reset.isoformat()
         path = CREDIT_QUOTAS / f"{provider}.json"

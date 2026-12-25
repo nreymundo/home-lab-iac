@@ -16,8 +16,8 @@ WINDOWS = {
     "five_hour": ("session", "5-hour limit"),
     "seven_day": ("weekly", "Weekly limit"),
     "code_review": ("other", "Review requests"),
-    "openrouter_wallet": ("other", "Wallet balance ($20 reference)"),
-    "openai_grant": ("monthly", "Spend against $100 grant (estimate)"),
+    "openrouter_wallet": ("other", "Wallet balance"),
+    "openai_grant": ("monthly", "Remaining grant (estimate)"),
     "tokens": ("other", "Tokens"),
     "time": ("other", "Time"),
     "session_usage": ("session", "Session usage"),
@@ -38,9 +38,13 @@ def read_onwatch(path):
     return body
 
 
-def quota_window(key, percent, reset=None):
+def quota_window(key, percent=None, reset=None, remaining_usd=None):
     kind, label = WINDOWS[key]
-    window = {"id": key, "kind": kind, "label": label, "usedPercent": min(100, max(0, percent))}
+    window = {"id": key, "kind": kind, "label": label}
+    if remaining_usd is not None:
+        window["remainingUsd"] = remaining_usd
+    else:
+        window["usedPercent"] = min(100, max(0, percent))
     if reset:
         window["resetsAt"] = reset.astimezone(UTC).isoformat().replace("+00:00", "Z")
     return window
@@ -107,10 +111,10 @@ def credit_accounts(now):
             if datetime.fromisoformat(snapshot["expires_at"]) <= now:
                 continue
             reset = datetime.fromisoformat(snapshot["resets_at"]) if "resets_at" in snapshot else None
-            percent = snapshot["used_percent"]
-            if type(percent) not in (int, float) or not math.isfinite(percent):
+            remaining = snapshot["remaining_usd"]
+            if type(remaining) not in (int, float) or not math.isfinite(remaining):
                 continue
-            window = quota_window(key, percent, reset)
+            window = quota_window(key, reset=reset, remaining_usd=max(0.0, remaining))
         except (OSError, ValueError, KeyError, TypeError, OverflowError):
             continue
         yield {"id": provider, "label": label, "windows": [window]}
