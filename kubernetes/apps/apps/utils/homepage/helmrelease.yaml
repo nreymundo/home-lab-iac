@@ -323,7 +323,7 @@ spec:
                 description: "LLM gateway"
                 href: https://litellm.lan.${CLUSTER_DOMAIN}/ui
             - Llama Swap:
-                icon: ollama.png
+                icon: https://raw.githubusercontent.com/mostlygeek/llama-swap/v269/ui/public/favicon.svg
                 description: "Kubernetes model router on steadfast"
                 href: https://llama.lan.${CLUSTER_DOMAIN}
             - Longhorn:
