@@ -239,6 +239,23 @@
       diff: false
       when: not ansible_check_mode or dev_cli_tools_t3code_launcher.stat.exists
 
+    - name: Create T3 Code service drop-in directory
+      ansible.builtin.file:
+        path: "{{ dev_cli_tools_user_home }}/.config/systemd/user/t3code.service.d"
+        state: directory
+        mode: "0755"
+      when: not ansible_check_mode or dev_cli_tools_t3code_launcher.stat.exists
+
+    - name: Configure T3 Code service drop-in
+      ansible.builtin.copy:
+        content: |
+          [Service]
+          EnvironmentFile=-%h/.config/shell/iac_env
+        dest: "{{ dev_cli_tools_user_home }}/.config/systemd/user/t3code.service.d/iac.conf"
+        mode: "0644"
+      register: dev_cli_tools_t3code_dropin
+      when: not ansible_check_mode or dev_cli_tools_t3code_launcher.stat.exists
+
     - name: Install T3 Code user service
       ansible.builtin.command:
         argv:
@@ -256,6 +273,7 @@
         scope: user
         enabled: true
         state: >-
-          {{ 'restarted' if dev_cli_tools_t3code_env.changed
+          {{ 'restarted' if (dev_cli_tools_t3code_env.changed or dev_cli_tools_t3code_dropin.changed)
              and not dev_cli_tools_t3code_install.changed else 'started' }}
+        daemon_reload: "{{ dev_cli_tools_t3code_dropin.changed }}"
       when: not ansible_check_mode
