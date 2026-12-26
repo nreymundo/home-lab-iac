@@ -2,6 +2,14 @@
 # Rates: https://ollama.com/pricing#model-pricing (USD/token, checked 2026-12-01).
 # Ollama publishes context lengths, not separate output limits for these IDs.
 model_list:
+  - model_name: ollama_chat/*
+    litellm_params:
+      model: ollama_chat/*
+      litellm_credential_name: ollama-cloud
+    model_info:
+      mode: chat
+      discoverable: false
+
   - model_name: ollama_chat/beam
     litellm_params:
       model: ollama_chat/beam
@@ -11,6 +19,7 @@ model_list:
       output_cost_per_token: 0.0000004
     model_info:
       mode: chat
+      discoverable: false
       max_input_tokens: 1048576
       supports_function_calling: true
       supports_vision: false
@@ -65,6 +74,7 @@ model_list:
       output_cost_per_token: 0.0000012
     model_info:
       mode: chat
+      discoverable: false
       max_input_tokens: 1048576
       supports_function_calling: true
       supports_vision: true
@@ -89,6 +99,7 @@ model_list:
       output_cost_per_token: 0.0000012
     model_info:
       mode: chat
+      discoverable: false
       max_input_tokens: 1048576
       supports_function_calling: true
       supports_vision: true
@@ -113,6 +124,7 @@ model_list:
       output_cost_per_token: 0.0000033
     model_info:
       mode: chat
+      discoverable: false
       max_input_tokens: 1048576
       supports_function_calling: true
       supports_vision: false
@@ -128,6 +140,7 @@ model_list:
       output_cost_per_token: 0.0000004
     model_info:
       mode: chat
+      discoverable: false
       max_input_tokens: 262144
       supports_function_calling: true
       supports_vision: true
@@ -143,6 +156,7 @@ model_list:
       output_cost_per_token: 0.0000044
     model_info:
       mode: chat
+      discoverable: false
       max_input_tokens: 1048576
       supports_function_calling: true
       supports_vision: false
@@ -188,6 +202,7 @@ model_list:
       output_cost_per_token: 0.0000006
     model_info:
       mode: chat
+      discoverable: false
       max_input_tokens: 131072
       supports_function_calling: true
       supports_vision: false
@@ -203,6 +218,7 @@ model_list:
       output_cost_per_token: 0.0000003
     model_info:
       mode: chat
+      discoverable: false
       max_input_tokens: 131072
       supports_function_calling: true
       supports_vision: false
@@ -218,6 +234,7 @@ model_list:
       output_cost_per_token: 0.000002501
     model_info:
       mode: chat
+      discoverable: false
       max_input_tokens: 1048576
       supports_function_calling: true
       supports_vision: true
@@ -233,6 +250,7 @@ model_list:
       output_cost_per_token: 0.000001
     model_info:
       mode: chat
+      discoverable: false
       max_input_tokens: 1048576
       supports_function_calling: true
       supports_vision: true
@@ -248,6 +266,7 @@ model_list:
       output_cost_per_token: 0.000015
     model_info:
       mode: chat
+      discoverable: false
       max_input_tokens: 1048576
       supports_function_calling: true
       supports_vision: true
@@ -278,6 +297,7 @@ model_list:
       output_cost_per_token: 0.00000028
     model_info:
       mode: chat
+      discoverable: false
       max_input_tokens: 1048576
       supports_function_calling: true
       supports_vision: true
@@ -293,6 +313,7 @@ model_list:
       output_cost_per_token: 0.00000087
     model_info:
       mode: chat
+      discoverable: false
       max_input_tokens: 1048576
       supports_function_calling: true
       supports_vision: true
@@ -308,6 +329,7 @@ model_list:
       output_cost_per_token: 0.0000024
     model_info:
       mode: chat
+      discoverable: false
       max_input_tokens: 512000
       supports_function_calling: true
       supports_vision: true
@@ -323,6 +345,7 @@ model_list:
       output_cost_per_token: 0.0000006
     model_info:
       mode: chat
+      discoverable: false
       max_input_tokens: 1000000
       supports_function_calling: true
       supports_vision: true
@@ -338,6 +361,7 @@ model_list:
       output_cost_per_token: 0.0000021
     model_info:
       mode: chat
+      discoverable: false
       max_input_tokens: 1048576
       supports_function_calling: true
       supports_vision: true
@@ -353,6 +377,7 @@ model_list:
       output_cost_per_token: 0.0000006
     model_info:
       mode: chat
+      discoverable: false
       max_input_tokens: 262144
       supports_function_calling: true
       supports_vision: false
@@ -368,6 +393,7 @@ model_list:
       output_cost_per_token: 0.000003
     model_info:
       mode: chat
+      discoverable: false
       max_input_tokens: 262144
       supports_function_calling: true
       supports_vision: false
