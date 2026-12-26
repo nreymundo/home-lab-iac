@@ -29,7 +29,7 @@ spec:
             image:
               # renovate: datasource=docker depName=mbombeck/healthlog registryUrl=https://ghcr.io
               repository: ghcr.io/mbombeck/healthlog
-              tag: v1.50.2
+              tag: v1.50.3
             env:
               TZ: Europe/Berlin
               NODE_ENV: production
