@@ -6,8 +6,6 @@ common_user_shell: /bin/zsh
 dotfiles_enabled: true
 
 homebrew_install_enabled: true
-homebrew_brew_packages:
-  - code-server
 
 docker_install_enabled: true
 docker_users:
@@ -24,38 +22,10 @@ ufw_allow_ssh: true
 ufw_default_incoming_policy: deny
 ufw_default_outgoing_policy: allow
 ufw_inbound_rules:
-  - port: "8080"
-    proto: tcp
-    from_ip: 192.168.10.51
-    comment: code-server from k3s-node-02
-  - port: "8080"
-    proto: tcp
-    from_ip: 192.168.10.30
-    comment: code-server from daring
-  - port: "8080"
-    proto: tcp
-    from_ip: 192.168.10.31
-    comment: code-server from valiant
   - port: "3773"
     proto: tcp
     from_ip: 192.168.0.0/16
     comment: T3 Code LAN pairing from 192.168 LANs
-  - port: "8000"
-    proto: tcp
-    from_ip: 192.168.10.51
-    comment: OpenHands from k3s-node-02
-  - port: "8000"
-    proto: tcp
-    from_ip: 192.168.10.30
-    comment: OpenHands from daring
-  - port: "8000"
-    proto: tcp
-    from_ip: 192.168.10.31
-    comment: OpenHands from valiant
-  - port: "8000"
-    proto: tcp
-    from_ip: 192.168.10.32
-    comment: OpenHands from steadfast
   - port: "22000"
     proto: tcp
     from_ip: 192.168.0.0/16

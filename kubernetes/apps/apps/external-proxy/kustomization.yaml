@@ -15,7 +15,6 @@ resources:
   - z2m.yaml
   - omada.yaml
   - kopia.yaml
-  - openhands.yaml
   - syncthing.yaml
   - t3code.yaml
   - t3code-hermes.yaml
