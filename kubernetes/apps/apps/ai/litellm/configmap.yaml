@@ -191,13 +191,27 @@ data:
       redis_host: litellm-valkey
       redis_port: 6379
       model_group_alias:
-        assistant/approval: chatgpt/gpt-6.3-astra
-        assistant/compaction: ollama_chat/deepseek-v4.1-flash:1214
-        assistant/fast: hosted_vllm/liquidai/lfm3-1.7b
-        assistant/main: ollama_chat/deepseek-v4.1-flash:1214
-        assistant/reasoning: chatgpt/gpt-6.3-astra
-        assistant/secondary: mistral/mistral-5-0-flash
-        assistant/vision: hosted_vllm/openuncensored/qwen4-35b-a3b
+        assistant/approval:
+          model: chatgpt/gpt-6.3-astra
+          hidden: true
+        assistant/compaction:
+          model: ollama_chat/deepseek-v4.1-flash:1214
+          hidden: true
+        assistant/fast:
+          model: hosted_vllm/liquidai/lfm3-1.7b
+          hidden: true
+        assistant/main:
+          model: ollama_chat/deepseek-v4.1-flash:1214
+          hidden: true
+        assistant/reasoning:
+          model: chatgpt/gpt-6.3-astra
+          hidden: true
+        assistant/secondary:
+          model: mistral/mistral-5-0-flash
+          hidden: true
+        assistant/vision:
+          model: hosted_vllm/openuncensored/qwen4-35b-a3b
+          hidden: true
         cloud/coder: ollama_chat/deepseek-v4.1-flash
         cloud/coder-fallback: chatgpt/gpt-6.3-astra
         cloud/deep: chatgpt/gpt-6.3-astra
@@ -221,7 +235,9 @@ data:
         local/stt-fast: hosted_vllm/whisper/large-v3-turbo-q5_0
         local/stt-large: hosted_vllm/whisper/large-v3-q5_0
         local/tts: openai/higgs-audio-tts
-        remote/vision: cloud/codex-luna-low
+        cloud/codex-luna-low:
+          model: remote/vision
+          hidden: true
       fallbacks:
         - cloud/stt:
             - local/stt-fast
@@ -244,7 +260,7 @@ data:
         - cloud/glm-max:
             - model: cloud/coder-fallback
               reasoning_effort: max
-        - cloud/codex-luna-low:
+        - remote/vision:
             - model: cloud/fast-fallback
               reasoning_effort: low
         - cloud/codex-luna-medium:

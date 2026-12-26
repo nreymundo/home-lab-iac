@@ -2,6 +2,7 @@ model_list:
   - model_name: cloud/glm-flash-low
     model_info:
       mode: chat
+      discoverable: false
       max_input_tokens: 1048576
       max_output_tokens: 128000
       supports_reasoning: true
@@ -35,6 +36,7 @@ model_list:
   - model_name: cloud/glm-flash-high
     model_info:
       mode: chat
+      discoverable: false
       max_input_tokens: 1048576
       max_output_tokens: 128000
       supports_reasoning: true
@@ -68,6 +70,7 @@ model_list:
   - model_name: cloud/glm-high
     model_info:
       mode: chat
+      discoverable: false
       max_input_tokens: 1000000
       max_output_tokens: 128000
       supports_reasoning: true
@@ -101,6 +104,7 @@ model_list:
   - model_name: cloud/glm-max
     model_info:
       mode: chat
+      discoverable: false
       max_input_tokens: 1000000
       max_output_tokens: 128000
       supports_reasoning: true

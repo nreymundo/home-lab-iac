@@ -2,6 +2,7 @@ model_list:
   - model_name: cloud/codex-luna-medium
     model_info:
       mode: responses
+      discoverable: false
       max_input_tokens: 872000
       max_output_tokens: 128000
       supports_vision: true
@@ -19,7 +20,7 @@ model_list:
       cache_creation_input_token_cost_above_272k_tokens: 0.00000025
       reasoning_effort: medium
 
-  - model_name: cloud/codex-luna-low
+  - model_name: remote/vision
     model_info:
       mode: responses
       max_input_tokens: 872000
@@ -42,6 +43,7 @@ model_list:
   - model_name: cloud/codex-sol-low
     model_info:
       mode: responses
+      discoverable: false
       max_input_tokens: 872000
       max_output_tokens: 128000
       supports_vision: true
@@ -62,6 +64,7 @@ model_list:
   - model_name: cloud/codex-sol-high
     model_info:
       mode: responses
+      discoverable: false
       max_input_tokens: 872000
       max_output_tokens: 128000
       supports_vision: true
@@ -82,6 +85,7 @@ model_list:
   - model_name: cloud/codex-astra-low
     model_info:
       mode: responses
+      discoverable: false
       max_input_tokens: 872000
       max_output_tokens: 128000
       supports_vision: true
@@ -102,6 +106,7 @@ model_list:
   - model_name: cloud/codex-astra-medium
     model_info:
       mode: responses
+      discoverable: false
       max_input_tokens: 872000
       max_output_tokens: 128000
       supports_vision: true
@@ -122,6 +127,7 @@ model_list:
   - model_name: cloud/codex-astra-high
     model_info:
       mode: responses
+      discoverable: false
       max_input_tokens: 872000
       max_output_tokens: 128000
       supports_vision: true
