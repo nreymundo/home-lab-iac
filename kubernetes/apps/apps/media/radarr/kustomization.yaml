@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization.json
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 components:
@@ -8,6 +9,7 @@ components:
 resources:
   - helmrelease.yaml
   - extended-config.sops.yaml
+  - networkpolicy.yaml
 patches:
   - target:
       kind: HelmRelease
