@@ -46,6 +46,7 @@ model_list:
   - model_name: openai/gpt-realtime-2.1
     model_info:
       mode: realtime
+      discoverable: false
     litellm_params:
       model: openai/gpt-realtime-2.1
       custom_llm_provider: openai
@@ -54,6 +55,7 @@ model_list:
   - model_name: openai/gpt-realtime-2.1-mini
     model_info:
       mode: realtime
+      discoverable: false
     litellm_params:
       model: openai/gpt-realtime-2.1-mini
       custom_llm_provider: openai
@@ -62,6 +64,7 @@ model_list:
   - model_name: openai/gpt-transcribe
     model_info:
       mode: audio_transcription
+      discoverable: false
     litellm_params:
       model: openai/gpt-transcribe
       custom_llm_provider: openai
@@ -70,6 +73,7 @@ model_list:
   - model_name: openai/gpt-4o-mini-tts
     model_info:
       mode: audio_speech
+      discoverable: false
     litellm_params:
       model: openai/gpt-4o-mini-tts
       custom_llm_provider: openai
@@ -94,6 +98,7 @@ model_list:
   - model_name: openai/text-embedding-3-small
     model_info:
       mode: embedding
+      discoverable: false
     litellm_params:
       model: openai/text-embedding-3-small
       custom_llm_provider: openai
@@ -102,6 +107,7 @@ model_list:
   - model_name: openai/text-embedding-3-large
     model_info:
       mode: embedding
+      discoverable: false
     litellm_params:
       model: openai/text-embedding-3-large
       custom_llm_provider: openai
