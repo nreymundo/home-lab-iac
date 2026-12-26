@@ -127,8 +127,8 @@ and selectable through `--start-at-task`. It preserves task order, conditions,
 tags, and handler notifications.
 
 The `development_workstation` role expects Terraform cloud-init to create the
-development account. `syncthing.yml` enables lingering before `code-server.yml`
-runs so both user services can run without an active login session.
+development account. `syncthing.yml` enables lingering so the Syncthing user
+service can run without an active login session.
 
 Homebrew keeps OS-specific prerequisites in `os-debian.yml` and `os-fedora.yml`;
 both import the shared `bootstrap.yml` before formula installation. Its outer

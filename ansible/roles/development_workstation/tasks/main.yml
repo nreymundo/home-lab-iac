@@ -15,11 +15,5 @@
 - name: Enable Syncthing for the development user
   ansible.builtin.include_tasks: syncthing.yml
 
-- name: Install and configure code-server
-  ansible.builtin.include_tasks: code-server.yml
-
 - name: Install uv and uvx for the development user
   ansible.builtin.include_tasks: uv.yml
-
-- name: Install and configure OpenHands Agent Canvas
-  ansible.builtin.import_tasks: openhands.yml
