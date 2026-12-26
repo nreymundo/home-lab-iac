@@ -22,6 +22,7 @@ spec:
               tag: 3.1.0
             env:
               TZ: Europe/Berlin
+              PROWLARR__AUTH__METHOD: External
               PROWLARR__AUTH__APIKEY:
                 valueFrom:
                   secretKeyRef:

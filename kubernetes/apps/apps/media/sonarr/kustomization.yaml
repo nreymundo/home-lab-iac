@@ -8,6 +8,7 @@ components:
 resources:
   - helmrelease.yaml
   - extended-config.sops.yaml
+  - networkpolicy.yaml
 patches:
   - target:
       kind: HelmRelease

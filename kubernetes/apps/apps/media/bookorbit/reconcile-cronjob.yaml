@@ -16,6 +16,9 @@ spec:
       backoffLimit: 2
       activeDeadlineSeconds: 600
       template:
+        metadata:
+          labels:
+            app.kubernetes.io/instance: bookorbit-reconcile
         spec:
           automountServiceAccountToken: false
           restartPolicy: Never

@@ -6,3 +6,4 @@ components:
   - ../../../../components/ingress/auth-guard
 resources:
   - helmrelease.yaml
+  - networkpolicy.yaml

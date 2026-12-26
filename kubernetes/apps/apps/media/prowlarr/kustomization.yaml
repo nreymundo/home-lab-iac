@@ -8,3 +8,4 @@ components:
 resources:
   - prowlarr-secrets.sops.yaml
   - helmrelease.yaml
+  - networkpolicy.yaml
