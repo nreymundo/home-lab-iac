@@ -1,5 +1,7 @@
 model_list:
   - model_name: "gemini/*"
+    model_info:
+      discoverable: false
     litellm_params:
       model: "gemini/*"
       custom_llm_provider: gemini
