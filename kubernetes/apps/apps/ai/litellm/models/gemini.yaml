@@ -1,3 +1,23 @@
+x-gemini-chat-info: &gemini-chat-info
+  mode: chat
+  max_input_tokens: 1048576
+  max_output_tokens: 65536
+  supports_vision: true
+  supports_audio_input: true
+  supports_video_input: true
+  supports_pdf_input: true
+  supports_function_calling: true
+  supports_reasoning: true
+  supports_response_schema: true
+  supports_prompt_caching: true
+  supports_web_search: true
+  discoverable: true
+
+x-gemini-hydrogen-helium-pricing: &gemini-hydrogen-helium-pricing
+  input_cost_per_token: 0.0000015
+  output_cost_per_token: 0.0000075
+  cache_read_input_token_cost: 0.000000075
+
 model_list:
   - model_name: "gemini/*"
     model_info:
@@ -6,3 +26,73 @@ model_list:
       model: "gemini/*"
       custom_llm_provider: gemini
       litellm_credential_name: gemini
+
+  - model_name: gemini/gemini-4-carbon
+    model_info:
+      <<: *gemini-chat-info
+      max_output_tokens: 32768
+    litellm_params:
+      model: gemini/gemini-4-carbon
+      custom_llm_provider: gemini
+      litellm_credential_name: gemini
+      input_cost_per_token: 0.000004
+      output_cost_per_token: 0.00002
+      cache_read_input_token_cost: 0.0000002
+
+  - model_name: gemini/gemini-4-neon
+    model_info:
+      <<: *gemini-chat-info
+    litellm_params:
+      model: gemini/gemini-4-neon
+      custom_llm_provider: gemini
+      litellm_credential_name: gemini
+      input_cost_per_token: 0.000003
+      output_cost_per_token: 0.000015
+      cache_read_input_token_cost: 0.00000015
+
+  - model_name: gemini/gemini-4-hydrogen
+    model_info:
+      <<: *gemini-chat-info
+    litellm_params:
+      model: gemini/gemini-4-hydrogen
+      custom_llm_provider: gemini
+      litellm_credential_name: gemini
+      <<: *gemini-hydrogen-helium-pricing
+
+  - model_name: gemini/gemini-4-helium
+    model_info:
+      <<: *gemini-chat-info
+    litellm_params:
+      model: gemini/gemini-4-helium
+      custom_llm_provider: gemini
+      litellm_credential_name: gemini
+      <<: *gemini-hydrogen-helium-pricing
+
+  - model_name: gemini/gemini-3.5-flash-lite
+    model_info:
+      <<: *gemini-chat-info
+    litellm_params:
+      model: gemini/gemini-3.5-flash-lite
+      custom_llm_provider: gemini
+      litellm_credential_name: gemini
+      input_cost_per_token: 0.0000003
+      output_cost_per_token: 0.0000025
+      cache_read_input_token_cost: 0.00000003
+
+  - model_name: gemini/gemini-nano-banana-3
+    model_info:
+      mode: image_generation
+      max_input_tokens: 131072
+      max_output_tokens: 65536
+      supports_vision: true
+      supports_video_input: true
+      supports_reasoning: true
+      supports_web_search: true
+      discoverable: true
+    litellm_params:
+      model: gemini/gemini-nano-banana-3
+      custom_llm_provider: gemini
+      litellm_credential_name: gemini
+      input_cost_per_token: 0.0000015
+      output_cost_per_token: 0.0000075
+      output_cost_per_image_token: 0.00003
