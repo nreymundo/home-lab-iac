@@ -1,0 +1,6 @@
+model_list:
+  - model_name: "gemini/*"
+    litellm_params:
+      model: "gemini/*"
+      custom_llm_provider: gemini
+      litellm_credential_name: gemini

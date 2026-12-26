@@ -11,6 +11,7 @@ data:
       - venice.yaml
       - llama-swap.yaml
       - mistral.yaml
+      - gemini.yaml
       - openai.yaml
       - openrouter.yaml
       - zai-coding.yaml
@@ -31,6 +32,12 @@ data:
           api_key: os.environ/LITELLM_CREDENTIAL_MISTRAL_API_KEY
         credential_info:
           custom_llm_provider: mistral
+
+      - credential_name: gemini
+        credential_values:
+          api_key: os.environ/LITELLM_CREDENTIAL_GEMINI_API_KEY
+        credential_info:
+          custom_llm_provider: gemini
 
       - credential_name: openai
         credential_values:

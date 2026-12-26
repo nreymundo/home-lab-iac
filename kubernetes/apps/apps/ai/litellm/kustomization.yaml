@@ -15,6 +15,7 @@ configMapGenerator:
       - models/venice.yaml
       - models/llama-swap.yaml
       - models/mistral.yaml
+      - models/gemini.yaml
       - models/openai.yaml
       - models/openrouter.yaml
       - models/zai-coding.yaml
