@@ -10,22 +10,6 @@ model_list:
       mode: chat
       discoverable: false
 
-  - model_name: ollama_chat/beam
-    litellm_params:
-      model: ollama_chat/beam
-      litellm_credential_name: ollama-cloud
-      input_cost_per_token: 0.000000125
-      cache_read_input_token_cost: 0.000000015
-      output_cost_per_token: 0.0000004
-    model_info:
-      mode: chat
-      discoverable: false
-      max_input_tokens: 1048576
-      supports_function_calling: true
-      supports_vision: false
-      supports_reasoning: true
-      supports_response_schema: false
-
   - model_name: ollama/clef:27b
     litellm_params:
       model: ollama/clef:27b
@@ -64,88 +48,6 @@ model_list:
         input_cost_per_token: 0.00000015
         cache_read_input_token_cost: 0.000000003
         output_cost_per_token: 0.0000006
-
-  - model_name: ollama_chat/deepseek-v4.1-flash:1017
-    litellm_params:
-      model: ollama_chat/deepseek-v4.1-flash:1017
-      litellm_credential_name: ollama-cloud
-      input_cost_per_token: 0.0000003
-      cache_read_input_token_cost: 0.000000006
-      output_cost_per_token: 0.0000012
-    model_info:
-      mode: chat
-      discoverable: false
-      max_input_tokens: 1048576
-      supports_function_calling: true
-      supports_vision: true
-      supports_reasoning: true
-      supports_response_schema: false
-      off_peak_pricing:
-        windows:
-          - weekdays: [mon, tue, wed, thu, fri]
-            hours_utc: ["00:00-12:00", "18:00-00:00"]
-          - weekdays: [sat, sun]
-            hours_utc: "00:00-00:00"
-        input_cost_per_token: 0.00000015
-        cache_read_input_token_cost: 0.000000003
-        output_cost_per_token: 0.0000006
-
-  - model_name: ollama_chat/deepseek-v4.1-flash:1214
-    litellm_params:
-      model: ollama_chat/deepseek-v4.1-flash:1214
-      litellm_credential_name: ollama-cloud
-      input_cost_per_token: 0.0000003
-      cache_read_input_token_cost: 0.000000006
-      output_cost_per_token: 0.0000012
-    model_info:
-      mode: chat
-      discoverable: false
-      max_input_tokens: 1048576
-      supports_function_calling: true
-      supports_vision: true
-      supports_reasoning: true
-      supports_response_schema: false
-      off_peak_pricing:
-        windows:
-          - weekdays: [mon, tue, wed, thu, fri]
-            hours_utc: ["00:00-12:00", "18:00-00:00"]
-          - weekdays: [sat, sun]
-            hours_utc: "00:00-00:00"
-        input_cost_per_token: 0.00000015
-        cache_read_input_token_cost: 0.000000003
-        output_cost_per_token: 0.0000006
-
-  - model_name: ollama_chat/ergo
-    litellm_params:
-      model: ollama_chat/ergo
-      litellm_credential_name: ollama-cloud
-      input_cost_per_token: 0.0000011
-      cache_read_input_token_cost: 0.000000033
-      output_cost_per_token: 0.0000033
-    model_info:
-      mode: chat
-      discoverable: false
-      max_input_tokens: 1048576
-      supports_function_calling: true
-      supports_vision: false
-      supports_reasoning: true
-      supports_response_schema: false
-
-  - model_name: ollama_chat/gemma4:31b
-    litellm_params:
-      model: ollama_chat/gemma4:31b
-      litellm_credential_name: ollama-cloud
-      input_cost_per_token: 0.00000014
-      cache_read_input_token_cost: 0.00000005
-      output_cost_per_token: 0.0000004
-    model_info:
-      mode: chat
-      discoverable: false
-      max_input_tokens: 262144
-      supports_function_calling: true
-      supports_vision: true
-      supports_reasoning: true
-      supports_response_schema: false
 
   - model_name: ollama_chat/glm-5.3
     litellm_params:
@@ -193,86 +95,6 @@ model_list:
       supports_reasoning: true
       supports_response_schema: false
 
-  - model_name: ollama_chat/gpt-oss:120b
-    litellm_params:
-      model: ollama_chat/gpt-oss:120b
-      litellm_credential_name: ollama-cloud
-      input_cost_per_token: 0.00000015
-      cache_read_input_token_cost: 0.000000014
-      output_cost_per_token: 0.0000006
-    model_info:
-      mode: chat
-      discoverable: false
-      max_input_tokens: 131072
-      supports_function_calling: true
-      supports_vision: false
-      supports_reasoning: true
-      supports_response_schema: false
-
-  - model_name: ollama_chat/gpt-oss:20b
-    litellm_params:
-      model: ollama_chat/gpt-oss:20b
-      litellm_credential_name: ollama-cloud
-      input_cost_per_token: 0.00000007
-      cache_read_input_token_cost: 0.000000035
-      output_cost_per_token: 0.0000003
-    model_info:
-      mode: chat
-      discoverable: false
-      max_input_tokens: 131072
-      supports_function_calling: true
-      supports_vision: false
-      supports_reasoning: true
-      supports_response_schema: false
-
-  - model_name: ollama_chat/hy4
-    litellm_params:
-      model: ollama_chat/hy4
-      litellm_credential_name: ollama-cloud
-      input_cost_per_token: 0.000000834
-      cache_read_input_token_cost: 0.000000042
-      output_cost_per_token: 0.000002501
-    model_info:
-      mode: chat
-      discoverable: false
-      max_input_tokens: 1048576
-      supports_function_calling: true
-      supports_vision: true
-      supports_reasoning: true
-      supports_response_schema: false
-
-  - model_name: ollama_chat/inkling-2-small
-    litellm_params:
-      model: ollama_chat/inkling-2-small
-      litellm_credential_name: ollama-cloud
-      input_cost_per_token: 0.0000003
-      cache_read_input_token_cost: 0.00000003
-      output_cost_per_token: 0.000001
-    model_info:
-      mode: chat
-      discoverable: false
-      max_input_tokens: 1048576
-      supports_function_calling: true
-      supports_vision: true
-      supports_reasoning: true
-      supports_response_schema: false
-
-  - model_name: ollama_chat/kimi-k3
-    litellm_params:
-      model: ollama_chat/kimi-k3
-      litellm_credential_name: ollama-cloud
-      input_cost_per_token: 0.000003
-      cache_read_input_token_cost: 0.0000003
-      output_cost_per_token: 0.000015
-    model_info:
-      mode: chat
-      discoverable: false
-      max_input_tokens: 1048576
-      supports_function_calling: true
-      supports_vision: true
-      supports_reasoning: true
-      supports_response_schema: false
-
   - model_name: ollama_chat/kimi-k3.1-pro
     litellm_params:
       model: ollama_chat/kimi-k3.1-pro
@@ -283,70 +105,6 @@ model_list:
     model_info:
       mode: chat
       max_input_tokens: 1048576
-      supports_function_calling: true
-      supports_vision: true
-      supports_reasoning: true
-      supports_response_schema: false
-
-  - model_name: ollama_chat/mimo-v2.6-flash
-    litellm_params:
-      model: ollama_chat/mimo-v2.6-flash
-      litellm_credential_name: ollama-cloud
-      input_cost_per_token: 0.00000014
-      cache_read_input_token_cost: 0.0000000028
-      output_cost_per_token: 0.00000028
-    model_info:
-      mode: chat
-      discoverable: false
-      max_input_tokens: 1048576
-      supports_function_calling: true
-      supports_vision: true
-      supports_reasoning: true
-      supports_response_schema: false
-
-  - model_name: ollama_chat/mimo-v2.6-pro
-    litellm_params:
-      model: ollama_chat/mimo-v2.6-pro
-      litellm_credential_name: ollama-cloud
-      input_cost_per_token: 0.000000435
-      cache_read_input_token_cost: 0.0000000036
-      output_cost_per_token: 0.00000087
-    model_info:
-      mode: chat
-      discoverable: false
-      max_input_tokens: 1048576
-      supports_function_calling: true
-      supports_vision: true
-      supports_reasoning: true
-      supports_response_schema: false
-
-  - model_name: ollama_chat/minimax-m3
-    litellm_params:
-      model: ollama_chat/minimax-m3
-      litellm_credential_name: ollama-cloud
-      input_cost_per_token: 0.0000006
-      cache_read_input_token_cost: 0.00000012
-      output_cost_per_token: 0.0000024
-    model_info:
-      mode: chat
-      discoverable: false
-      max_input_tokens: 512000
-      supports_function_calling: true
-      supports_vision: true
-      supports_reasoning: true
-      supports_response_schema: false
-
-  - model_name: ollama_chat/minimax-m3.1-flash
-    litellm_params:
-      model: ollama_chat/minimax-m3.1-flash
-      litellm_credential_name: ollama-cloud
-      input_cost_per_token: 0.00000015
-      cache_read_input_token_cost: 0.000000015
-      output_cost_per_token: 0.0000006
-    model_info:
-      mode: chat
-      discoverable: false
-      max_input_tokens: 1000000
       supports_function_calling: true
       supports_vision: true
       supports_reasoning: true
@@ -365,37 +123,5 @@ model_list:
       max_input_tokens: 1048576
       supports_function_calling: true
       supports_vision: true
-      supports_reasoning: true
-      supports_response_schema: false
-
-  - model_name: ollama_chat/nemotron-3-super
-    litellm_params:
-      model: ollama_chat/nemotron-3-super
-      litellm_credential_name: ollama-cloud
-      input_cost_per_token: 0.000000015
-      cache_read_input_token_cost: 0.000000015
-      output_cost_per_token: 0.0000006
-    model_info:
-      mode: chat
-      discoverable: false
-      max_input_tokens: 262144
-      supports_function_calling: true
-      supports_vision: false
-      supports_reasoning: true
-      supports_response_schema: false
-
-  - model_name: ollama_chat/nemotron-3-ultra
-    litellm_params:
-      model: ollama_chat/nemotron-3-ultra
-      litellm_credential_name: ollama-cloud
-      input_cost_per_token: 0.0000001
-      cache_read_input_token_cost: 0.0000001
-      output_cost_per_token: 0.000003
-    model_info:
-      mode: chat
-      discoverable: false
-      max_input_tokens: 262144
-      supports_function_calling: true
-      supports_vision: false
       supports_reasoning: true
       supports_response_schema: false

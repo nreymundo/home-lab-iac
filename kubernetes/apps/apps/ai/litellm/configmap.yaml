@@ -195,13 +195,13 @@ data:
           model: chatgpt/gpt-6.3-astra
           hidden: true
         assistant/compaction:
-          model: ollama_chat/deepseek-v4.1-flash:1214
+          model: ollama_chat/deepseek-v4.1-flash
           hidden: true
         assistant/fast:
           model: hosted_vllm/liquidai/lfm3-1.7b
           hidden: true
         assistant/main:
-          model: ollama_chat/deepseek-v4.1-flash:1214
+          model: ollama_chat/deepseek-v4.1-flash
           hidden: true
         assistant/reasoning:
           model: chatgpt/gpt-6.3-astra
