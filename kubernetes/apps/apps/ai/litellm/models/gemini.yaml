@@ -59,11 +59,11 @@ model_list:
       litellm_credential_name: gemini
       <<: *gemini-hydrogen-helium-pricing
 
-  - model_name: gemini/gemini-4-helium
+  - model_name: gemini/gemini-helium
     model_info:
       <<: *gemini-chat-info
     litellm_params:
-      model: gemini/gemini-4-helium
+      model: gemini/gemini-helium
       custom_llm_provider: gemini
       litellm_credential_name: gemini
       <<: *gemini-hydrogen-helium-pricing
