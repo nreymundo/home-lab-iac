@@ -1,108 +1,187 @@
+x-openai-chat-info: &openai-chat-info
+  mode: responses
+  max_input_tokens: 922000
+  max_output_tokens: 128000
+  supports_vision: true
+  supports_reasoning: true
+  supports_function_calling: true
+
+x-openai-realtime-info: &openai-realtime-info
+  mode: realtime
+  max_input_tokens: 128000
+  max_output_tokens: 32000
+  supports_vision: true
+  supports_audio_input: true
+  supports_audio_output: true
+  supports_function_calling: true
+
+x-openai-image-info: &openai-image-info
+  mode: image_generation
+  supports_vision: true
+  supports_pdf_input: true
+
+x-openai-image-pricing: &openai-image-pricing
+  input_cost_per_token: 0.000005
+  input_cost_per_image_token: 0.000008
+  output_cost_per_image_token: 0.00003
+  cache_read_input_token_cost: 0.00000125
+  cache_read_input_image_token_cost: 0.000002
+
 model_list:
   - model_name: openai/gpt-6.3-astra
-    model_info:
-      mode: responses
-      supports_vision: true
-      supports_reasoning: true
-      supports_function_calling: true
+    model_info: *openai-chat-info
     litellm_params:
       model: openai/gpt-6.3-astra
       custom_llm_provider: openai
       litellm_credential_name: openai
+      input_cost_per_token: 0.000008
+      output_cost_per_token: 0.00004
+      cache_read_input_token_cost: 0.0000004
+      cache_creation_input_token_cost: 0.00001
+      input_cost_per_token_above_272k_tokens: 0.000016
+      output_cost_per_token_above_272k_tokens: 0.00006
+      cache_read_input_token_cost_above_272k_tokens: 0.0000008
+      cache_creation_input_token_cost_above_272k_tokens: 0.00002
 
   - model_name: openai/gpt-6.2-sol
-    model_info:
-      mode: responses
-      supports_vision: true
-      supports_reasoning: true
-      supports_function_calling: true
+    model_info: *openai-chat-info
     litellm_params:
       model: openai/gpt-6.2-sol
       custom_llm_provider: openai
       litellm_credential_name: openai
+      input_cost_per_token: 0.000002
+      output_cost_per_token: 0.00001
+      cache_read_input_token_cost: 0.0000001
+      cache_creation_input_token_cost: 0.0000025
+      input_cost_per_token_above_272k_tokens: 0.000004
+      output_cost_per_token_above_272k_tokens: 0.000015
+      cache_read_input_token_cost_above_272k_tokens: 0.0000002
+      cache_creation_input_token_cost_above_272k_tokens: 0.000005
 
   - model_name: openai/gpt-6.1-terra
-    model_info:
-      mode: responses
-      supports_vision: true
-      supports_reasoning: true
-      supports_function_calling: true
+    model_info: *openai-chat-info
     litellm_params:
       model: openai/gpt-6.1-terra
       custom_llm_provider: openai
       litellm_credential_name: openai
+      input_cost_per_token: 0.000001
+      output_cost_per_token: 0.000005
+      cache_read_input_token_cost: 0.00000005
+      cache_creation_input_token_cost: 0.00000125
+      input_cost_per_token_above_272k_tokens: 0.000002
+      output_cost_per_token_above_272k_tokens: 0.0000075
+      cache_read_input_token_cost_above_272k_tokens: 0.0000001
+      cache_creation_input_token_cost_above_272k_tokens: 0.0000025
 
   - model_name: openai/gpt-6-luna
-    model_info:
-      mode: responses
-      supports_vision: true
-      supports_reasoning: true
-      supports_function_calling: true
+    model_info: *openai-chat-info
     litellm_params:
       model: openai/gpt-6-luna
       custom_llm_provider: openai
       litellm_credential_name: openai
-
-  - model_name: openai/gpt-realtime-2.1
-    model_info:
-      mode: realtime
-    litellm_params:
-      model: openai/gpt-realtime-2.1
-      custom_llm_provider: openai
-      litellm_credential_name: openai
-
-  - model_name: openai/gpt-realtime-2.1-mini
-    model_info:
-      mode: realtime
-    litellm_params:
-      model: openai/gpt-realtime-2.1-mini
-      custom_llm_provider: openai
-      litellm_credential_name: openai
-
-  - model_name: openai/gpt-transcribe
-    model_info:
-      mode: audio_transcription
-    litellm_params:
-      model: openai/gpt-transcribe
-      custom_llm_provider: openai
-      litellm_credential_name: openai
-
-  - model_name: openai/gpt-4o-mini-tts
-    model_info:
-      mode: audio_speech
-    litellm_params:
-      model: openai/gpt-4o-mini-tts
-      custom_llm_provider: openai
-      litellm_credential_name: openai
+      input_cost_per_token: 0.0000001
+      output_cost_per_token: 0.0000005
+      cache_read_input_token_cost: 0.00000001
+      cache_creation_input_token_cost: 0.000000125
+      input_cost_per_token_above_272k_tokens: 0.0000002
+      output_cost_per_token_above_272k_tokens: 0.00000075
+      cache_read_input_token_cost_above_272k_tokens: 0.00000002
+      cache_creation_input_token_cost_above_272k_tokens: 0.00000025
 
   - model_name: openai/gpt-image-2.6-flare
-    model_info:
-      mode: image_generation
+    model_info: *openai-image-info
     litellm_params:
       model: openai/gpt-image-2.6-flare
       custom_llm_provider: openai
       litellm_credential_name: openai
+      <<: *openai-image-pricing
 
   - model_name: openai/gpt-image-2.6-sunburst
-    model_info:
-      mode: image_generation
+    model_info: *openai-image-info
     litellm_params:
       model: openai/gpt-image-2.6-sunburst
       custom_llm_provider: openai
       litellm_credential_name: openai
+      <<: *openai-image-pricing
+
+  - model_name: openai/gpt-realtime-2.1
+    model_info:
+      <<: *openai-realtime-info
+      discoverable: false
+    litellm_params:
+      model: openai/gpt-realtime-2.1
+      custom_llm_provider: openai
+      litellm_credential_name: openai
+      input_cost_per_token: 0.000004
+      input_cost_per_audio_token: 0.000032
+      input_cost_per_image_token: 0.000005
+      output_cost_per_token: 0.000024
+      output_cost_per_audio_token: 0.000064
+      cache_read_input_token_cost: 0.0000004
+      cache_read_input_audio_token_cost: 0.0000004
+      cache_read_input_image_token_cost: 0.0000005
+      cache_creation_input_audio_token_cost: 0.0000004
+
+  - model_name: openai/gpt-realtime-2.1-mini
+    model_info:
+      <<: *openai-realtime-info
+      discoverable: false
+    litellm_params:
+      model: openai/gpt-realtime-2.1-mini
+      custom_llm_provider: openai
+      litellm_credential_name: openai
+      input_cost_per_token: 0.0000006
+      input_cost_per_audio_token: 0.00001
+      input_cost_per_image_token: 0.0000008
+      output_cost_per_token: 0.0000024
+      output_cost_per_audio_token: 0.00002
+      cache_read_input_token_cost: 0.00000006
+      cache_read_input_audio_token_cost: 0.0000003
+      cache_read_input_image_token_cost: 0.00000008
+      cache_creation_input_audio_token_cost: 0.0000003
+
+  - model_name: openai/gpt-transcribe
+    model_info:
+      mode: audio_transcription
+      discoverable: false
+      supports_audio_input: true
+    litellm_params:
+      model: openai/gpt-transcribe
+      custom_llm_provider: openai
+      litellm_credential_name: openai
+      input_cost_per_second: 0.000075
+
+  - model_name: openai/gpt-4o-mini-tts
+    model_info:
+      mode: audio_speech
+      discoverable: false
+    litellm_params:
+      model: openai/gpt-4o-mini-tts
+      custom_llm_provider: openai
+      litellm_credential_name: openai
+      input_cost_per_token: 0.0000006
+      output_cost_per_token: 0.00001
+      output_cost_per_audio_token: 0.000012
+      output_cost_per_second: 0.00025
 
   - model_name: openai/text-embedding-3-small
     model_info:
       mode: embedding
+      discoverable: false
+      max_input_tokens: 8191
     litellm_params:
       model: openai/text-embedding-3-small
       custom_llm_provider: openai
       litellm_credential_name: openai
+      input_cost_per_token: 0.00000002
 
   - model_name: openai/text-embedding-3-large
     model_info:
       mode: embedding
+      discoverable: false
+      max_input_tokens: 8191
     litellm_params:
       model: openai/text-embedding-3-large
       custom_llm_provider: openai
       litellm_credential_name: openai
+      input_cost_per_token: 0.00000013

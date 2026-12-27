@@ -30,7 +30,6 @@ x-glm-flash-pricing: &glm-flash-pricing
 x-glm-full-pricing: &glm-full-pricing
   input_cost_per_token: 0.0000014
   output_cost_per_token: 0.0000044
-  cache_read_input_token_cost: 0.00000026
 
 x-mistral-large-pricing: &mistral-large-pricing
   input_cost_per_token: 0.0000007
@@ -61,6 +60,7 @@ model_list:
       custom_llm_provider: mistral
       litellm_credential_name: mistral
       weight: 25
+      cache_read_input_token_cost: 0.00000014
       <<: *glm-full-pricing
     model_info: *glm-full-info
 
@@ -69,6 +69,7 @@ model_list:
       model: ollama_chat/glm-5.3
       litellm_credential_name: ollama-cloud
       weight: 60
+      cache_read_input_token_cost: 0.00000026
       <<: *glm-full-pricing
     model_info: *glm-full-info
 
