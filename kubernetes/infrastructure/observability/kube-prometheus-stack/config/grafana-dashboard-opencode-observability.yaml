@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/v1/configmap.json
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -11,7 +12,7 @@ data:
       "annotations": {
         "list": []
       },
-      "description": "OpenCode OpenTelemetry metrics, logs, and traces: usage, cost, cache activity, tool health, and session performance.",
+      "description": "Unified AI Coding Observability across OpenCode, T3 Code (Antigravity + native OTLP), standalone Mistral Vibe, and shared subscription/credit limits. USD figures are API-equivalent model-rate estimates, not actual billed charges.",
       "editable": true,
       "id": null,
       "panels": [
@@ -23,9 +24,1265 @@ data:
             "x": 0,
             "y": 0
           },
+          "id": 100,
+          "panels": [],
+          "title": "Unified Usage & Estimated Value (API-Equivalent Rates \u2014 Actual Billed Charges Unavailable)",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "OpenCode attributed ($project applies) + standalone Vibe chat spans (single source per path).",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "fixedColor": "orange",
+                "mode": "fixed"
+              },
+              "decimals": 0,
+              "unit": "short"
+            }
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 4,
+            "x": 0,
+            "y": 1
+          },
+          "id": 101,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "area",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ]
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "(sum(increase(opencode_attributed_token_usage_tokens_total{instance=~\"$machine\", harness=~\"$harness\", provider=~\"$provider\", cost_center=~\"$cost_center\", model=~\"$model\", project_id=~\"$project\"}[$__range])) or vector(0)) + (sum(increase(ai_vibe_tokens_total{instance=~\"$machine\", harness=~\"$harness\", provider=~\"$provider\", cost_center=~\"$cost_center\", model=~\"$model\"}[$__range])) or vector(0))",
+              "instant": false,
+              "range": true,
+              "refId": "A"
+            }
+          ],
+          "title": "Attributed Tokens (OpenCode + Vibe)",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Attributed OpenCode model-rate estimate ($project applies). Not actual billed spend; LiteLLM basis unknown.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "fixedColor": "blue",
+                "mode": "fixed"
+              },
+              "decimals": 2,
+              "unit": "currencyUSD"
+            }
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 4,
+            "x": 4,
+            "y": 1
+          },
+          "id": 102,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "area",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ]
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum(increase(opencode_attributed_cost_usage_USD_total{instance=~\"$machine\", harness=~\"$harness\", provider=~\"$provider\", cost_center=~\"$cost_center\", model=~\"$model\", project_id=~\"$project\"}[$__range])) or vector(0)",
+              "instant": false,
+              "range": true,
+              "refId": "A"
+            }
+          ],
+          "title": "OpenCode Est. Value (API-Equiv)",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "OpenCode sessions started in selected range ($machine, $project).",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "fixedColor": "blue",
+                "mode": "fixed"
+              },
+              "decimals": 0,
+              "unit": "short"
+            }
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 4,
+            "x": 8,
+            "y": 1
+          },
+          "id": 103,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "area",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ]
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum(increase(opencode_session_count_total{instance=~\"$machine\", project_id=~\"$project\"}[$__range])) or vector(0)",
+              "instant": false,
+              "range": true,
+              "refId": "A"
+            }
+          ],
+          "title": "OpenCode Sessions",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Trailing 30d UTC snapshot from T3 Antigravity buckets (reasoning subtracted from output; ignores $project).",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "fixedColor": "purple",
+                "mode": "fixed"
+              },
+              "decimals": 0,
+              "unit": "short"
+            }
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 4,
+            "x": 12,
+            "y": 1
+          },
+          "id": 104,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ]
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum(max by (instance, model, type, day) (last_over_time(ai_antigravity_daily_tokens{instance=~\"$machine\", harness=~\"$harness\", provider=~\"$provider\", cost_center=~\"$cost_center\", model=~\"$model\"}[1h]))) or vector(0)",
+              "instant": true,
+              "range": false,
+              "refId": "A"
+            }
+          ],
+          "title": "Antigravity Tokens (30d UTC)",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Trailing 30d UTC API-equivalent estimate from T3 Antigravity buckets. Not actual subscription charges.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "fixedColor": "purple",
+                "mode": "fixed"
+              },
+              "decimals": 2,
+              "unit": "currencyUSD"
+            }
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 4,
+            "x": 16,
+            "y": 1
+          },
+          "id": 105,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ]
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum(max by (instance, model, day) (last_over_time(ai_antigravity_daily_api_equivalent_cost_usd{instance=~\"$machine\", harness=~\"$harness\", provider=~\"$provider\", cost_center=~\"$cost_center\", model=~\"$model\"}[1h]))) or vector(0)",
+              "instant": true,
+              "range": false,
+              "refId": "A"
+            }
+          ],
+          "title": "Antigravity Est. Value (30d UTC)",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Trailing 30d UTC estimated cache savings (USD) from T3 Antigravity buckets.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "fixedColor": "green",
+                "mode": "fixed"
+              },
+              "decimals": 2,
+              "unit": "currencyUSD"
+            }
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 4,
+            "x": 20,
+            "y": 1
+          },
+          "id": 106,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ]
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum(max by (instance, model, day) (last_over_time(ai_antigravity_daily_cache_savings_usd{instance=~\"$machine\", harness=~\"$harness\", provider=~\"$provider\", cost_center=~\"$cost_center\", model=~\"$model\"}[1h]))) or vector(0)",
+              "instant": true,
+              "range": false,
+              "refId": "A"
+            }
+          ],
+          "title": "Antigravity Cache Savings (30d)",
+          "type": "stat"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 5
+          },
+          "id": 110,
+          "panels": [],
+          "title": "Attribution by Harness, Cost Center, Model, Project & Machine",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "OpenCode attributed ($project applies) + standalone Vibe chat spans. Vibe ACP uses mistral_vibe via OpenCode only.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "continuous-GrYlRd"
+              },
+              "decimals": 0,
+              "unit": "short"
+            }
+          },
+          "gridPos": {
+            "h": 7,
+            "w": 8,
+            "x": 0,
+            "y": 6
+          },
+          "id": 111,
+          "options": {
+            "displayMode": "gradient",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "valueMode": "color"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (harness, cost_center, provider) (increase(opencode_attributed_token_usage_tokens_total{instance=~\"$machine\", harness=~\"$harness\", provider=~\"$provider\", cost_center=~\"$cost_center\", model=~\"$model\", project_id=~\"$project\"}[$__range]))",
+              "instant": true,
+              "range": false,
+              "refId": "A",
+              "legendFormat": "{{harness}} / {{cost_center}} ({{provider}})"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (harness, cost_center, provider) (increase(ai_vibe_tokens_total{instance=~\"$machine\", harness=~\"$harness\", provider=~\"$provider\", cost_center=~\"$cost_center\", model=~\"$model\"}[$__range]))",
+              "instant": true,
+              "range": false,
+              "refId": "B",
+              "legendFormat": "{{harness}} / {{cost_center}} ({{provider}})"
+            }
+          ],
+          "title": "Tokens by Harness, Cost Center & Provider (Range)",
+          "type": "bargauge"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Model-rate estimate by cost center & spend_basis (not actual spend; mistral_vibe separate from mistral_api).",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "continuous-GrYlRd"
+              },
+              "decimals": 2,
+              "unit": "currencyUSD"
+            }
+          },
+          "gridPos": {
+            "h": 7,
+            "w": 8,
+            "x": 8,
+            "y": 6
+          },
+          "id": 112,
+          "options": {
+            "displayMode": "gradient",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "valueMode": "color"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (cost_center, provider, spend_basis) (increase(opencode_attributed_cost_usage_USD_total{instance=~\"$machine\", harness=~\"$harness\", provider=~\"$provider\", cost_center=~\"$cost_center\", model=~\"$model\", project_id=~\"$project\"}[$__range]))",
+              "instant": true,
+              "range": false,
+              "refId": "A",
+              "legendFormat": "{{cost_center}} / {{provider}} [{{spend_basis}}]"
+            }
+          ],
+          "title": "OpenCode Est. Value by Cost Center & Basis (USD)",
+          "type": "bargauge"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "OpenCode attributed steps ($project applies) and standalone Vibe chat requests by status.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "continuous-GrYlRd"
+              },
+              "decimals": 0,
+              "unit": "short"
+            }
+          },
+          "gridPos": {
+            "h": 7,
+            "w": 8,
+            "x": 16,
+            "y": 6
+          },
+          "id": 116,
+          "options": {
+            "displayMode": "gradient",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "valueMode": "color"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (harness, cost_center, status) (increase(opencode_attributed_step_count_total{instance=~\"$machine\", harness=~\"$harness\", provider=~\"$provider\", cost_center=~\"$cost_center\", model=~\"$model\", project_id=~\"$project\"}[$__range]))",
+              "instant": true,
+              "range": false,
+              "refId": "A",
+              "legendFormat": "{{harness}} / {{cost_center}} ({{status}})"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (harness, cost_center, status) (increase(ai_vibe_requests_total{instance=~\"$machine\", harness=~\"$harness\", provider=~\"$provider\", cost_center=~\"$cost_center\", model=~\"$model\"}[$__range]))",
+              "instant": true,
+              "range": false,
+              "refId": "B",
+              "legendFormat": "{{harness}} / {{cost_center}} ({{status}})"
+            }
+          ],
+          "title": "Steps & Requests by Status (OpenCode + Vibe)",
+          "type": "bargauge"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Attributed OpenCode model-rate estimate by model and cost center.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "continuous-GrYlRd"
+              },
+              "decimals": 2,
+              "unit": "currencyUSD"
+            }
+          },
+          "gridPos": {
+            "h": 7,
+            "w": 8,
+            "x": 0,
+            "y": 13
+          },
+          "id": 113,
+          "options": {
+            "displayMode": "gradient",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "valueMode": "color"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (model, cost_center) (increase(opencode_attributed_cost_usage_USD_total{instance=~\"$machine\", harness=~\"$harness\", provider=~\"$provider\", cost_center=~\"$cost_center\", model=~\"$model\", project_id=~\"$project\"}[$__range]))",
+              "instant": true,
+              "range": false,
+              "refId": "A",
+              "legendFormat": "{{model}} ({{cost_center}})"
+            }
+          ],
+          "title": "OpenCode Est. Value by Model (USD)",
+          "type": "bargauge"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Attributed OpenCode model-rate estimate by project.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "continuous-GrYlRd"
+              },
+              "decimals": 2,
+              "unit": "currencyUSD"
+            }
+          },
+          "gridPos": {
+            "h": 7,
+            "w": 8,
+            "x": 8,
+            "y": 13
+          },
+          "id": 114,
+          "options": {
+            "displayMode": "gradient",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "valueMode": "color"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "(sum by (project_id) (increase(opencode_attributed_cost_usage_USD_total{instance=~\"$machine\", harness=~\"$harness\", provider=~\"$provider\", cost_center=~\"$cost_center\", model=~\"$model\", project_id=~\"$project\"}[$__range])) * on (project_id) group_left(project_folder) topk by (project_id) (1, max by (project_id, project_folder) (max_over_time(opencode_project_info{instance=~\"$machine\"}[$__range])))) or on (project_id) sum by (project_id) (increase(opencode_attributed_cost_usage_USD_total{instance=~\"$machine\", harness=~\"$harness\", provider=~\"$provider\", cost_center=~\"$cost_center\", model=~\"$model\", project_id=~\"$project\"}[$__range]))",
+              "instant": true,
+              "range": false,
+              "refId": "A",
+              "legendFormat": "{{project_folder}} {{project_id}}"
+            }
+          ],
+          "title": "OpenCode Est. Value by Project (USD)",
+          "type": "bargauge"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Attributed OpenCode model-rate estimate by machine.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "continuous-GrYlRd"
+              },
+              "decimals": 2,
+              "unit": "currencyUSD"
+            }
+          },
+          "gridPos": {
+            "h": 7,
+            "w": 8,
+            "x": 16,
+            "y": 13
+          },
+          "id": 115,
+          "options": {
+            "displayMode": "gradient",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "valueMode": "color"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (instance) (increase(opencode_attributed_cost_usage_USD_total{instance=~\"$machine\", harness=~\"$harness\", provider=~\"$provider\", cost_center=~\"$cost_center\", model=~\"$model\", project_id=~\"$project\"}[$__range]))",
+              "instant": true,
+              "range": false,
+              "refId": "A",
+              "legendFormat": "{{instance}}"
+            }
+          ],
+          "title": "OpenCode Est. Value by Machine (USD)",
+          "type": "bargauge"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 20
+          },
+          "id": 120,
+          "panels": [],
+          "title": "Antigravity 30d UTC History & T3 Native Operational Performance",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Stateless 30d UTC daily token totals from T3 Antigravity buckets ($project does not apply).",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "continuous-GrYlRd"
+              },
+              "decimals": 0,
+              "unit": "short"
+            }
+          },
+          "gridPos": {
+            "h": 7,
+            "w": 8,
+            "x": 0,
+            "y": 21
+          },
+          "id": 121,
+          "options": {
+            "displayMode": "gradient",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "valueMode": "color"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (day) (max by (instance, model, type, day) (last_over_time(ai_antigravity_daily_tokens{instance=~\"$machine\", harness=~\"$harness\", provider=~\"$provider\", cost_center=~\"$cost_center\", model=~\"$model\"}[1h])))",
+              "instant": true,
+              "range": false,
+              "refId": "A",
+              "legendFormat": "{{day}}"
+            }
+          ],
+          "title": "Antigravity Daily Tokens by UTC Day (30d)",
+          "type": "bargauge"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "30d UTC tokens, API-equivalent USD, cache savings USD, and unpriced records/tokens.",
+          "fieldConfig": {
+            "defaults": {},
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Est. USD"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "currencyUSD"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Cache Saved"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "currencyUSD"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 7,
+            "w": 8,
+            "x": 8,
+            "y": 21
+          },
+          "id": 122,
+          "options": {
+            "cellHeight": "sm",
+            "showHeader": true
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (model) (max by (instance, model, type, day) (last_over_time(ai_antigravity_daily_tokens{instance=~\"$machine\", harness=~\"$harness\", provider=~\"$provider\", cost_center=~\"$cost_center\", model=~\"$model\"}[1h])))",
+              "instant": true,
+              "range": false,
+              "refId": "A",
+              "format": "table"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (model) (max by (instance, model, day) (last_over_time(ai_antigravity_daily_api_equivalent_cost_usd{instance=~\"$machine\", harness=~\"$harness\", provider=~\"$provider\", cost_center=~\"$cost_center\", model=~\"$model\"}[1h])))",
+              "instant": true,
+              "range": false,
+              "refId": "B",
+              "format": "table"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (model) (max by (instance, model, day) (last_over_time(ai_antigravity_daily_cache_savings_usd{instance=~\"$machine\", harness=~\"$harness\", provider=~\"$provider\", cost_center=~\"$cost_center\", model=~\"$model\"}[1h])))",
+              "instant": true,
+              "range": false,
+              "refId": "C",
+              "format": "table"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (model) (max by (instance, model, day) (last_over_time(ai_antigravity_daily_unpriced_records{instance=~\"$machine\", harness=~\"$harness\", provider=~\"$provider\", cost_center=~\"$cost_center\", model=~\"$model\"}[1h])))",
+              "instant": true,
+              "range": false,
+              "refId": "D",
+              "format": "table"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (model) (max by (instance, model, day) (last_over_time(ai_antigravity_daily_unpriced_tokens{instance=~\"$machine\", harness=~\"$harness\", provider=~\"$provider\", cost_center=~\"$cost_center\", model=~\"$model\"}[1h])))",
+              "instant": true,
+              "range": false,
+              "refId": "E",
+              "format": "table"
+            }
+          ],
+          "title": "Antigravity 30d Breakdown by Model (API-Equiv)",
+          "transformations": [
+            {
+              "id": "merge",
+              "options": {}
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true
+                },
+                "renameByName": {
+                  "model": "Model",
+                  "Value #A": "Tokens",
+                  "Value #B": "Est. USD",
+                  "Value #C": "Cache Saved",
+                  "Value #D": "Unpriced Recs",
+                  "Value #E": "Unpriced Tok"
+                }
+              }
+            }
+          ],
+          "type": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Native T3 Code operational counters and p95 turn startup / run durations.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "continuous-GrYlRd"
+              },
+              "decimals": 0,
+              "unit": "short"
+            }
+          },
+          "gridPos": {
+            "h": 7,
+            "w": 8,
+            "x": 16,
+            "y": 21
+          },
+          "id": 123,
+          "options": {
+            "displayMode": "gradient",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "valueMode": "color"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (instance, provider, outcome) (increase(t3_provider_sessions_total{instance=~\"$machine\", provider=~\"$provider\"}[$__range]))",
+              "instant": true,
+              "range": false,
+              "refId": "A",
+              "legendFormat": "sessions {{instance}}/{{provider}} ({{outcome}})"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (instance, provider, outcome) (increase(t3_provider_turns_total{instance=~\"$machine\", provider=~\"$provider\"}[$__range]))",
+              "instant": true,
+              "range": false,
+              "refId": "B",
+              "legendFormat": "turns {{instance}}/{{provider}} ({{outcome}})"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (instance, outcome) (increase(t3_runs_total{instance=~\"$machine\"}[$__range]))",
+              "instant": true,
+              "range": false,
+              "refId": "C",
+              "legendFormat": "runs {{instance}} ({{outcome}})"
+            }
+          ],
+          "title": "T3 Native Sessions, Turns & Runs (Scope: Machine, Provider)",
+          "type": "bargauge"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "95th-percentile T3 provider turn startup latency (Machine, Provider) and run wall duration (Machine).",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "continuous-GrYlRd"
+              },
+              "decimals": 0,
+              "unit": "ms"
+            }
+          },
+          "gridPos": {
+            "h": 5,
+            "w": 24,
+            "x": 0,
+            "y": 28
+          },
+          "id": 124,
+          "options": {
+            "displayMode": "gradient",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "valueMode": "color"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "histogram_quantile(0.95, sum by (le, instance) (rate(t3_provider_turn_duration_milliseconds_bucket{instance=~\"$machine\", provider=~\"$provider\"}[$__rate_interval])))",
+              "instant": true,
+              "range": false,
+              "refId": "A",
+              "legendFormat": "turn start p95 ({{instance}})"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "histogram_quantile(0.95, sum by (le, instance) (rate(t3_run_duration_milliseconds_bucket{instance=~\"$machine\"}[$__rate_interval])))",
+              "instant": true,
+              "range": false,
+              "refId": "B",
+              "legendFormat": "run duration p95 ({{instance}})"
+            }
+          ],
+          "title": "T3 Native Turn Startup & Run Duration p95 (ms)",
+          "type": "bargauge"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 33
+          },
+          "id": 130,
+          "panels": [],
+          "title": "Subscription Limits & API Credit Utilization (Shared Quotas \u2014 Max Across Hosts)",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Shared limits from T3 + OnWatch (max across hosts; Mistral api_included and vibe_included separate).",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "decimals": 1,
+              "unit": "percent",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "orange",
+                    "value": 70
+                  },
+                  {
+                    "color": "red",
+                    "value": 90
+                  }
+                ]
+              },
+              "min": 0,
+              "max": 100
+            }
+          },
+          "gridPos": {
+            "h": 7,
+            "w": 12,
+            "x": 0,
+            "y": 34
+          },
+          "id": 131,
+          "options": {
+            "displayMode": "basic",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "valueMode": "color"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "max by (cost_center, provider, account, quota_type, window_kind) (last_over_time(ai_quota_utilization_percent{quota_kind=\"subscription_limit\", provider=~\"$provider\", cost_center=~\"$cost_center\"}[1h]))",
+              "instant": true,
+              "range": false,
+              "refId": "A",
+              "legendFormat": "{{cost_center}} / {{quota_type}} ({{window_kind}})"
+            }
+          ],
+          "title": "Subscription Limit Utilization (%)",
+          "type": "bargauge"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "OpenRouter wallet and OpenAI grant credit utilization % (max across hosts; credit utilization, not expenditure).",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "decimals": 1,
+              "unit": "percent",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "orange",
+                    "value": 70
+                  },
+                  {
+                    "color": "red",
+                    "value": 90
+                  }
+                ]
+              },
+              "min": 0,
+              "max": 100
+            }
+          },
+          "gridPos": {
+            "h": 7,
+            "w": 12,
+            "x": 12,
+            "y": 34
+          },
+          "id": 132,
+          "options": {
+            "displayMode": "basic",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "valueMode": "color"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "max by (cost_center, provider, quota_type, window_kind) (last_over_time(ai_quota_utilization_percent{quota_kind=\"credit_balance\", provider=~\"$provider\", cost_center=~\"$cost_center\"}[1h]))",
+              "instant": true,
+              "range": false,
+              "refId": "A",
+              "legendFormat": "{{cost_center}} / {{quota_type}} ({{window_kind}})"
+            }
+          ],
+          "title": "API Credit Utilization (% — Not Expenditure)",
+          "type": "bargauge"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Historical quota utilization over selected range (max across hosts).",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "unit": "percent",
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 15,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              "min": 0,
+              "max": 100
+            }
+          },
+          "gridPos": {
+            "h": 7,
+            "w": 12,
+            "x": 0,
+            "y": 41
+          },
+          "id": 133,
+          "options": {
+            "legend": {
+              "calcs": [
+                "lastNotNull",
+                "max"
+              ],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "max by (cost_center, quota_type) (ai_quota_utilization_percent{provider=~\"$provider\", cost_center=~\"$cost_center\"})",
+              "instant": false,
+              "range": true,
+              "refId": "A",
+              "legendFormat": "{{cost_center}} / {{quota_type}}"
+            }
+          ],
+          "title": "Subscription & Credit Utilization History (Range)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Age since checkedAt and remaining time until resetsAt across shared quotas.",
+          "fieldConfig": {
+            "defaults": {},
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Checked Age"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "s"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Resets In"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "s"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 7,
+            "w": 12,
+            "x": 12,
+            "y": 41
+          },
+          "id": 134,
+          "options": {
+            "cellHeight": "sm",
+            "showHeader": true
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "clamp_min(time() - max by (cost_center, provider, quota_source, quota_type) (last_over_time(ai_quota_checked_timestamp_seconds{provider=~\"$provider\", cost_center=~\"$cost_center\"}[1h])), 0)",
+              "instant": true,
+              "range": false,
+              "refId": "A",
+              "format": "table"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "clamp_min(max by (cost_center, provider, quota_source, quota_type) (last_over_time(ai_quota_reset_timestamp_seconds{provider=~\"$provider\", cost_center=~\"$cost_center\"}[1h])) - time(), 0)",
+              "instant": true,
+              "range": false,
+              "refId": "B",
+              "format": "table"
+            }
+          ],
+          "title": "Quota Freshness & Time Until Reset (Shared)",
+          "transformations": [
+            {
+              "id": "merge",
+              "options": {}
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true
+                },
+                "renameByName": {
+                  "cost_center": "Cost Center",
+                  "provider": "Provider",
+                  "quota_source": "Source",
+                  "quota_type": "Window",
+                  "Value #A": "Checked Age",
+                  "Value #B": "Resets In"
+                }
+              }
+            }
+          ],
+          "type": "table"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 48
+          },
           "id": 1,
           "panels": [],
-          "title": "Usage summary",
+          "title": "OpenCode Native Unattributed Summary (Scope: Machine & Project)",
           "type": "row"
         },
         {
@@ -58,7 +1315,7 @@ data:
             "h": 5,
             "w": 4,
             "x": 0,
-            "y": 1
+            "y": 49
           },
           "id": 3,
           "options": {
@@ -98,7 +1355,7 @@ data:
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "Total tokens, including the token type labels emitted by the OpenTelemetry plugin.",
+          "description": "Native unattributed opencode_token_usage_tokens_total (active alongside attributed counters; never summed with attributed panels).",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -123,7 +1380,7 @@ data:
             "h": 5,
             "w": 4,
             "x": 4,
-            "y": 1
+            "y": 49
           },
           "id": 4,
           "options": {
@@ -155,7 +1412,7 @@ data:
               "refId": "A"
             }
           ],
-          "title": "Tokens",
+          "title": "OpenCode Native Tokens (Unattributed)",
           "type": "stat"
         },
         {
@@ -163,7 +1420,7 @@ data:
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "Accumulated model cost in USD for the selected time range.",
+          "description": "Native unattributed opencode_cost_usage_USD_total rate estimate (active alongside attributed counters; not actual billed spend).",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -188,7 +1445,7 @@ data:
             "h": 5,
             "w": 4,
             "x": 8,
-            "y": 1
+            "y": 49
           },
           "id": 5,
           "options": {
@@ -220,7 +1477,7 @@ data:
               "refId": "A"
             }
           ],
-          "title": "Total cost (USD)",
+          "title": "OpenCode Native Est. Value (Unattributed USD)",
           "type": "stat"
         },
         {
@@ -261,7 +1518,7 @@ data:
             "h": 5,
             "w": 4,
             "x": 12,
-            "y": 1
+            "y": 49
           },
           "id": 6,
           "options": {
@@ -334,7 +1591,7 @@ data:
             "h": 5,
             "w": 4,
             "x": 16,
-            "y": 1
+            "y": 49
           },
           "id": 7,
           "options": {
@@ -375,11 +1632,11 @@ data:
             "h": 1,
             "w": 24,
             "x": 0,
-            "y": 12
+            "y": 60
           },
           "id": 10,
           "panels": [],
-          "title": "Activity and cost",
+          "title": "OpenCode Native Activity & Est. Value (Unattributed)",
           "type": "row"
         },
         {
@@ -426,7 +1683,7 @@ data:
             "h": 8,
             "w": 12,
             "x": 0,
-            "y": 13
+            "y": 61
           },
           "id": 11,
           "options": {
@@ -490,7 +1747,7 @@ data:
             "h": 8,
             "w": 12,
             "x": 12,
-            "y": 13
+            "y": 61
           },
           "id": 12,
           "options": {
@@ -539,7 +1796,7 @@ data:
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "Total model cost in the selected time range.",
+          "description": "Native unattributed model rate estimate (not actual billed spend).",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -563,7 +1820,7 @@ data:
             "h": 8,
             "w": 12,
             "x": 0,
-            "y": 21
+            "y": 69
           },
           "id": 13,
           "options": {
@@ -595,7 +1852,7 @@ data:
               "refId": "A"
             }
           ],
-          "title": "Cost by model",
+          "title": "OpenCode Native Est. Value by Model (Unattributed USD)",
           "type": "bargauge"
         },
         {
@@ -627,7 +1884,7 @@ data:
             "h": 8,
             "w": 12,
             "x": 12,
-            "y": 21
+            "y": 69
           },
           "id": 14,
           "options": {
@@ -668,7 +1925,7 @@ data:
             "h": 1,
             "w": 24,
             "x": 0,
-            "y": 29
+            "y": 77
           },
           "id": 20,
           "panels": [],
@@ -704,7 +1961,7 @@ data:
             "h": 8,
             "w": 12,
             "x": 0,
-            "y": 30
+            "y": 78
           },
           "id": 21,
           "options": {
@@ -768,7 +2025,7 @@ data:
             "h": 8,
             "w": 12,
             "x": 12,
-            "y": 30
+            "y": 78
           },
           "id": 22,
           "options": {
@@ -833,7 +2090,7 @@ data:
             "h": 8,
             "w": 12,
             "x": 0,
-            "y": 38
+            "y": 86
           },
           "id": 23,
           "options": {
@@ -897,7 +2154,7 @@ data:
             "h": 8,
             "w": 12,
             "x": 12,
-            "y": 38
+            "y": 86
           },
           "id": 24,
           "options": {
@@ -978,7 +2235,7 @@ data:
             "h": 5,
             "w": 4,
             "x": 20,
-            "y": 1
+            "y": 49
           },
           "id": 8,
           "options": {
@@ -1019,11 +2276,11 @@ data:
             "h": 1,
             "w": 24,
             "x": 0,
-            "y": 6
+            "y": 54
           },
           "id": 30,
           "panels": [],
-          "title": "Session cost distribution",
+          "title": "OpenCode Session Rate-Estimate Distribution (API-Equiv)",
           "type": "row"
         },
         {
@@ -1072,7 +2329,7 @@ data:
             "h": 5,
             "w": 24,
             "x": 0,
-            "y": 7
+            "y": 55
           },
           "id": 25,
           "options": {
@@ -1125,7 +2382,7 @@ data:
             "h": 1,
             "w": 24,
             "x": 0,
-            "y": 46
+            "y": 94
           },
           "id": 40,
           "panels": [],
@@ -1137,12 +2394,12 @@ data:
             "type": "loki",
             "uid": "loki"
           },
-          "description": "Native OpenCode logs and structured plugin events filtered by machine and project ID.",
+          "description": "OpenCode logs (Machine & Project) and sanitized T3 Code logs (Machine; raw bodies/prompts/paths stripped at loopback).",
           "gridPos": {
             "h": 10,
             "w": 12,
             "x": 0,
-            "y": 47
+            "y": 95
           },
           "id": 41,
           "options": {
@@ -1159,9 +2416,17 @@ data:
               },
               "expr": "{service_name=\"opencode\"} | host_name=~\"$machine\" | project_id=~\"$project\"",
               "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "loki",
+                "uid": "loki"
+              },
+              "expr": "{service_name=~\"t3code-server|t3code-desktop\"} | host_name=~\"$machine\"",
+              "refId": "B"
             }
           ],
-          "title": "OpenCode logs",
+          "title": "OpenCode & Sanitized T3 Code Logs",
           "type": "logs"
         },
         {
@@ -1169,12 +2434,12 @@ data:
             "type": "tempo",
             "uid": "tempo"
           },
-          "description": "Native OpenCode traces in Tempo filtered by machine.",
+          "description": "Unified Tempo traces filtered by Machine (Vibe ACP excluded; sensitive payloads stripped at loopback).",
           "gridPos": {
             "h": 10,
             "w": 12,
             "x": 12,
-            "y": 47
+            "y": 95
           },
           "id": 42,
           "options": {},
@@ -1185,20 +2450,23 @@ data:
                 "uid": "tempo"
               },
               "limit": 20,
-              "query": "{ resource.service.name = \"opencode\" && resource.host.name =~ \"$${machine:regex}\" }",
+              "query": "{ resource.service.name =~ \"opencode|t3code-server|t3code-desktop|mistral-vibe\" && resource.host.name =~ \"$${machine:regex}\" }",
               "queryType": "traceql",
               "refId": "A",
               "tableType": "traces"
             }
           ],
-          "title": "OpenCode traces",
+          "title": "AI Coding Traces (OpenCode, T3 Code, Standalone Mistral Vibe)",
           "type": "table"
         }
       ],
       "refresh": "30s",
       "schemaVersion": 41,
       "tags": [
+        "ai-coding",
         "opencode",
+        "t3code",
+        "vibe",
         "opentelemetry"
       ],
       "templating": {
@@ -1213,13 +2481,97 @@ data:
               "type": "prometheus",
               "uid": "prometheus"
             },
-            "definition": "label_values(opencode_session_count_total, instance)",
+            "definition": "label_values({__name__=~\"opencode_session_count_total|opencode_attributed_step_count_total|ai_antigravity_daily_records|ai_vibe_requests_total|t3_provider_sessions_total\"}, instance)",
             "hide": 0,
             "includeAll": true,
             "label": "Machine",
             "multi": true,
             "name": "machine",
-            "query": "label_values(opencode_session_count_total, instance)",
+            "query": "label_values({__name__=~\"opencode_session_count_total|opencode_attributed_step_count_total|ai_antigravity_daily_records|ai_vibe_requests_total|t3_provider_sessions_total\"}, instance)",
+            "refresh": 2,
+            "sort": 1,
+            "type": "query"
+          },
+          {
+            "allValue": ".*",
+            "current": {
+              "text": "All",
+              "value": "$__all"
+            },
+            "datasource": {
+              "type": "prometheus",
+              "uid": "prometheus"
+            },
+            "definition": "label_values({__name__=~\"opencode_attributed_token_usage_tokens_total|ai_antigravity_daily_tokens|ai_vibe_tokens_total\"}, harness)",
+            "hide": 0,
+            "includeAll": true,
+            "label": "Harness",
+            "multi": true,
+            "name": "harness",
+            "query": "label_values({__name__=~\"opencode_attributed_token_usage_tokens_total|ai_antigravity_daily_tokens|ai_vibe_tokens_total\"}, harness)",
+            "refresh": 2,
+            "sort": 1,
+            "type": "query"
+          },
+          {
+            "allValue": ".*",
+            "current": {
+              "text": "All",
+              "value": "$__all"
+            },
+            "datasource": {
+              "type": "prometheus",
+              "uid": "prometheus"
+            },
+            "definition": "label_values({__name__=~\"opencode_attributed_token_usage_tokens_total|ai_antigravity_daily_tokens|ai_vibe_tokens_total|ai_quota_utilization_percent|t3_provider_sessions_total|t3_provider_turns_total\"}, provider)",
+            "hide": 0,
+            "includeAll": true,
+            "label": "Provider",
+            "multi": true,
+            "name": "provider",
+            "query": "label_values({__name__=~\"opencode_attributed_token_usage_tokens_total|ai_antigravity_daily_tokens|ai_vibe_tokens_total|ai_quota_utilization_percent|t3_provider_sessions_total|t3_provider_turns_total\"}, provider)",
+            "refresh": 2,
+            "sort": 1,
+            "type": "query"
+          },
+          {
+            "allValue": ".*",
+            "current": {
+              "text": "All",
+              "value": "$__all"
+            },
+            "datasource": {
+              "type": "prometheus",
+              "uid": "prometheus"
+            },
+            "definition": "label_values({__name__=~\"opencode_attributed_token_usage_tokens_total|ai_antigravity_daily_tokens|ai_vibe_tokens_total|ai_quota_utilization_percent\"}, cost_center)",
+            "hide": 0,
+            "includeAll": true,
+            "label": "Cost Center",
+            "multi": true,
+            "name": "cost_center",
+            "query": "label_values({__name__=~\"opencode_attributed_token_usage_tokens_total|ai_antigravity_daily_tokens|ai_vibe_tokens_total|ai_quota_utilization_percent\"}, cost_center)",
+            "refresh": 2,
+            "sort": 1,
+            "type": "query"
+          },
+          {
+            "allValue": ".*",
+            "current": {
+              "text": "All",
+              "value": "$__all"
+            },
+            "datasource": {
+              "type": "prometheus",
+              "uid": "prometheus"
+            },
+            "definition": "label_values({__name__=~\"opencode_attributed_token_usage_tokens_total|ai_antigravity_daily_tokens|ai_vibe_tokens_total\"}, model)",
+            "hide": 0,
+            "includeAll": true,
+            "label": "Model",
+            "multi": true,
+            "name": "model",
+            "query": "label_values({__name__=~\"opencode_attributed_token_usage_tokens_total|ai_antigravity_daily_tokens|ai_vibe_tokens_total\"}, model)",
             "refresh": 2,
             "sort": 1,
             "type": "query"
@@ -1270,7 +2622,7 @@ data:
         ]
       },
       "timezone": "browser",
-      "title": "OpenCode Observability",
+      "title": "AI Coding Observability",
       "uid": "opencode-observability",
       "version": 0
     }
