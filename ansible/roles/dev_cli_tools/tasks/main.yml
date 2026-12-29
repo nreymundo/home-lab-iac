@@ -234,7 +234,11 @@
         - { key: T3CODE_LAN, value: "true" }
         - { key: T3CODE_TELEMETRY_ENABLED, value: "false" }
         - { key: DO_NOT_TRACK, value: "1" }
-        - { key: T3CODE_OTEL_SDK_DISABLED, value: "true" }
+        - { key: T3CODE_OTEL_SDK_DISABLED, value: "false" }
+        - { key: T3CODE_OTLP_PROTOCOL, value: "http/json" }
+        - { key: T3CODE_OTLP_METRICS_URL, value: "http://127.0.0.1:{{ dev_cli_tools_otlp_loopback_port }}/v1/metrics" }
+        - { key: T3CODE_OTLP_TRACES_URL, value: "http://127.0.0.1:{{ dev_cli_tools_otlp_loopback_port }}/v1/traces" }
+        - { key: T3CODE_OTLP_LOGS_URL, value: "http://127.0.0.1:{{ dev_cli_tools_otlp_loopback_port }}/v1/logs" }
       register: dev_cli_tools_t3code_env
       diff: false
       when: not ansible_check_mode or dev_cli_tools_t3code_launcher.stat.exists

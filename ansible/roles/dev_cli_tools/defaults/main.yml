@@ -52,5 +52,6 @@ dev_cli_tools_t3code_installer_url: https://t3.codes/install.sh
 dev_cli_tools_t3code_port: 3773
 dev_cli_tools_t3code_home: "{{ dev_cli_tools_user_home }}/.t3"
 dev_cli_tools_t3code_binary: "{{ dev_cli_tools_user_home }}/.local/bin/t3"
+dev_cli_tools_otlp_loopback_port: 43188
 
 dev_cli_tools_antigravity_installer_url: https://antigravity.google/cli/install.sh
