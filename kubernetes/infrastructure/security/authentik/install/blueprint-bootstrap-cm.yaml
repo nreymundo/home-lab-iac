@@ -2184,6 +2184,127 @@ data:
                 open_webui_claims["open_webui_role"] = "user"
             return open_webui_claims
 
+      - model: authentik_policies_expression.expressionpolicy
+        id: open-webui-authentication-app-only
+        identifiers:
+          name: "open-webui-authentication-app-only"
+        attrs:
+          expression: |
+            app = context.get("application")
+            return bool(app and getattr(app, "slug", None) == "open-webui")
+
+      - model: authentik_flows.flow
+        id: open-webui-authentication-flow
+        identifiers:
+          slug: "open-webui-authentication"
+        attrs:
+          name: "open-webui-authentication"
+          title: "Open WebUI sign-in"
+          designation: "authentication"
+          authentication: "none"
+          denied_action: "message"
+          policy_engine_mode: "all"
+
+      - model: authentik_policies.policybinding
+        identifiers:
+          target: !KeyOf open-webui-authentication-flow
+          policy: !KeyOf open-webui-authentication-app-only
+          order: 0
+
+      - model: authentik_stages_identification.identificationstage
+        id: open-webui-authentication-identification
+        identifiers:
+          name: "open-webui-authentication-identification"
+        attrs:
+          user_fields:
+            - email
+            - username
+          password_stage: !Find
+            - authentik_stages_password.passwordstage
+            - [name, default-authentication-password]
+          case_insensitive_matching: true
+          show_matched_user: true
+          pretend_user_exists: true
+
+      - model: authentik_stages_authenticator_validate.authenticatorvalidatestage
+        id: open-webui-authentication-totp
+        identifiers:
+          name: "open-webui-authentication-totp"
+        attrs:
+          device_classes:
+            - "totp"
+          not_configured_action: "deny"
+
+      - model: authentik_stages_deny.denystage
+        id: open-webui-authentication-deny
+        identifiers:
+          name: "open-webui-authentication-deny"
+        attrs:
+          deny_message: "You do not have access to Open WebUI."
+
+      - model: authentik_flows.flowstagebinding
+        identifiers:
+          target: !KeyOf open-webui-authentication-flow
+          stage: !KeyOf open-webui-authentication-identification
+          order: 10
+        attrs:
+          evaluate_on_plan: true
+          re_evaluate_policies: false
+          invalid_response_action: "retry"
+          policy_engine_mode: "any"
+
+      - model: authentik_flows.flowstagebinding
+        identifiers:
+          target: !KeyOf open-webui-authentication-flow
+          stage: !KeyOf open-webui-authentication-totp
+          order: 20
+        attrs:
+          evaluate_on_plan: true
+          re_evaluate_policies: false
+          invalid_response_action: "retry"
+          policy_engine_mode: "any"
+
+      - model: authentik_flows.flowstagebinding
+        id: open-webui-authentication-deny-binding
+        identifiers:
+          target: !KeyOf open-webui-authentication-flow
+          stage: !KeyOf open-webui-authentication-deny
+          order: 25
+        attrs:
+          evaluate_on_plan: false
+          re_evaluate_policies: true
+          invalid_response_action: "retry"
+          policy_engine_mode: "all"
+
+      - model: authentik_policies.policybinding
+        identifiers:
+          target: !KeyOf open-webui-authentication-deny-binding
+          order: 0
+        attrs:
+          group: !Find [authentik_core.group, [name, "Open WebUI Users"]]
+          negate: true
+
+      - model: authentik_policies.policybinding
+        identifiers:
+          target: !KeyOf open-webui-authentication-deny-binding
+          order: 1
+        attrs:
+          group: !Find [authentik_core.group, [name, "Open WebUI Admins"]]
+          negate: true
+
+      - model: authentik_flows.flowstagebinding
+        identifiers:
+          target: !KeyOf open-webui-authentication-flow
+          stage: !Find
+            - authentik_stages_user_login.userloginstage
+            - [name, default-authentication-login]
+          order: 30
+        attrs:
+          evaluate_on_plan: true
+          re_evaluate_policies: false
+          invalid_response_action: "retry"
+          policy_engine_mode: "any"
+
       - model: authentik_providers_oauth2.oauth2provider
         id: open-webui-provider
         identifiers:
@@ -2191,6 +2312,7 @@ data:
         attrs:
           client_id: !Env OPEN_WEBUI_CLIENT_ID
           client_secret: !Env OPEN_WEBUI_CLIENT_SECRET
+          authentication_flow: !KeyOf open-webui-authentication-flow
           authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
           invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
           jwt_algorithm: RS256
