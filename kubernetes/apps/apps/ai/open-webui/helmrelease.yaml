@@ -104,7 +104,7 @@ spec:
               OAUTH_ROLES_CLAIM: open_webui_role
               OAUTH_ALLOWED_ROLES: user,admin
               OAUTH_ADMIN_ROLES: admin
-              DEFAULT_MODELS: cloud/fast
+              DEFAULT_MODELS: local/chat
               OPENAI_API_BASE_URLS: >-
                 http://litellm-main.ai.svc.cluster.local:4000/v1;http://hermes.external-proxy.svc.cluster.local:8642/v1
               OPENAI_API_KEYS:

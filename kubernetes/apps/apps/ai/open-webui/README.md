@@ -28,7 +28,7 @@ Restoring the file PVC alone does not restore chats or functions.
   chat-message upload). `RAG_FILE_MAX_COUNT` does not cap total Knowledge Base files, and
   folder uploads retain their separate default count
 - Models: routed through LiteLLM (`litellm-main.ai.svc.cluster.local:4000/v1`)
-  with the restricted `open-webui-chat` LiteLLM key and `cloud/fast` selected by default. A user's own
+  with the restricted `open-webui-chat` LiteLLM key and `local/chat` selected by default. A user's own
   default model still takes precedence. OpenRouter access is provided separately by the imported
   pipe described below.
 - Hermes Agent: second OpenAI-compatible connection at
