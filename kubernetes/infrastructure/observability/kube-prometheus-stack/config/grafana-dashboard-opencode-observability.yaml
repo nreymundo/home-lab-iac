@@ -11,7 +11,7 @@ data:
       "annotations": {
         "list": []
       },
-      "description": "OpenCode OpenTelemetry metrics: usage, cost, cache activity, tool health, and session performance.",
+      "description": "OpenCode OpenTelemetry metrics, logs, and traces: usage, cost, cache activity, tool health, and session performance.",
       "editable": true,
       "id": null,
       "panels": [
@@ -83,7 +83,7 @@ data:
                 "uid": "prometheus"
               },
               "editorMode": "code",
-              "expr": "sum(increase(opencode_message_count_total{project_name=~\"$project\"}[$__range]))",
+              "expr": "sum(increase(opencode_message_count_total{instance=~\"$machine\", project_id=~\"$project\"}[$__range]))",
               "instant": false,
               "legendFormat": "",
               "range": true,
@@ -148,7 +148,7 @@ data:
                 "uid": "prometheus"
               },
               "editorMode": "code",
-              "expr": "sum(increase(opencode_token_usage_tokens_total{project_name=~\"$project\"}[$__range]))",
+              "expr": "sum(increase(opencode_token_usage_tokens_total{instance=~\"$machine\", project_id=~\"$project\"}[$__range]))",
               "instant": false,
               "legendFormat": "",
               "range": true,
@@ -213,7 +213,7 @@ data:
                 "uid": "prometheus"
               },
               "editorMode": "code",
-              "expr": "sum(increase(opencode_cost_usage_USD_total{project_name=~\"$project\"}[$__range]))",
+              "expr": "sum(increase(opencode_cost_usage_USD_total{instance=~\"$machine\", project_id=~\"$project\"}[$__range]))",
               "instant": false,
               "legendFormat": "",
               "range": true,
@@ -286,7 +286,7 @@ data:
                 "uid": "prometheus"
               },
               "editorMode": "code",
-              "expr": "100 * sum(increase(opencode_cache_count_total{project_name=~\"$project\"}[$__range])) / clamp_min(sum(increase(opencode_message_count_total{project_name=~\"$project\"}[$__range])), 1)",
+              "expr": "100 * sum(increase(opencode_cache_count_total{instance=~\"$machine\", project_id=~\"$project\", type=\"cacheRead\"}[$__range])) / clamp_min(sum(increase(opencode_message_count_total{instance=~\"$machine\", project_id=~\"$project\"}[$__range])), 1)",
               "instant": false,
               "legendFormat": "",
               "range": true,
@@ -359,7 +359,7 @@ data:
                 "uid": "prometheus"
               },
               "editorMode": "code",
-              "expr": "sum(increase(opencode_retry_count_total{project_name=~\"$project\"}[$__range])) or vector(0)",
+              "expr": "sum(increase(opencode_retry_count_total{instance=~\"$machine\", project_id=~\"$project\"}[$__range])) or vector(0)",
               "instant": false,
               "legendFormat": "",
               "range": true,
@@ -451,7 +451,7 @@ data:
                 "uid": "prometheus"
               },
               "editorMode": "code",
-              "expr": "sum by (type) (rate(opencode_token_usage_tokens_total{project_name=~\"$project\"}[$__rate_interval]))",
+              "expr": "sum by (type) (rate(opencode_token_usage_tokens_total{instance=~\"$machine\", project_id=~\"$project\"}[$__rate_interval]))",
               "instant": false,
               "legendFormat": "{{type}}",
               "range": true,
@@ -524,7 +524,7 @@ data:
                 "uid": "prometheus"
               },
               "editorMode": "code",
-              "expr": "sum by (provider, model) (increase(opencode_model_usage_total{project_name=~\"$project\"}[$__range]))",
+              "expr": "sum by (provider, model) (increase(opencode_model_usage_total{instance=~\"$machine\", project_id=~\"$project\"}[$__range]))",
               "instant": true,
               "legendFormat": "{{provider}} / {{model}}",
               "range": false,
@@ -588,7 +588,7 @@ data:
                 "uid": "prometheus"
               },
               "editorMode": "code",
-              "expr": "sum by (model) (increase(opencode_cost_usage_USD_total{project_name=~\"$project\"}[$__range]))",
+              "expr": "sum by (model) (increase(opencode_cost_usage_USD_total{instance=~\"$machine\", project_id=~\"$project\"}[$__range]))",
               "instant": true,
               "legendFormat": "{{model}}",
               "range": false,
@@ -652,7 +652,7 @@ data:
                 "uid": "prometheus"
               },
               "editorMode": "code",
-              "expr": "sum by (agent) (increase(opencode_message_count_total{project_name=~\"$project\"}[$__range]))",
+              "expr": "sum by (agent) (increase(opencode_message_count_total{instance=~\"$machine\", project_id=~\"$project\"}[$__range]))",
               "instant": true,
               "legendFormat": "{{agent}}",
               "range": false,
@@ -729,7 +729,7 @@ data:
                 "uid": "prometheus"
               },
               "editorMode": "code",
-              "expr": "topk(12, sum by (tool_name) (increase(opencode_tool_duration_milliseconds_count{project_name=~\"$project\"}[$__range])))",
+              "expr": "topk(12, sum by (tool_name) (increase(opencode_tool_duration_milliseconds_count{instance=~\"$machine\", project_id=~\"$project\"}[$__range])))",
               "instant": true,
               "legendFormat": "{{tool_name}}",
               "range": false,
@@ -793,7 +793,7 @@ data:
                 "uid": "prometheus"
               },
               "editorMode": "code",
-              "expr": "histogram_quantile(0.95, sum by (le, tool_name) (rate(opencode_tool_duration_milliseconds_bucket{project_name=~\"$project\"}[$__rate_interval])))",
+              "expr": "histogram_quantile(0.95, sum by (le, tool_name) (rate(opencode_tool_duration_milliseconds_bucket{instance=~\"$machine\", project_id=~\"$project\"}[$__rate_interval])))",
               "instant": true,
               "legendFormat": "{{tool_name}}",
               "range": false,
@@ -858,7 +858,7 @@ data:
                 "uid": "prometheus"
               },
               "editorMode": "code",
-              "expr": "sum(increase(opencode_session_duration_milliseconds_sum{project_name=~\"$project\"}[$__range])) / clamp_min(sum(increase(opencode_session_duration_milliseconds_count{project_name=~\"$project\"}[$__range])), 1) / 1000",
+              "expr": "sum(increase(opencode_session_duration_milliseconds_sum{instance=~\"$machine\", project_id=~\"$project\"}[$__range])) / clamp_min(sum(increase(opencode_session_duration_milliseconds_count{instance=~\"$machine\", project_id=~\"$project\"}[$__range])), 1) / 1000",
               "instant": true,
               "legendFormat": "",
               "range": false,
@@ -931,7 +931,7 @@ data:
                 "uid": "prometheus"
               },
               "editorMode": "code",
-              "expr": "sum by (success) (increase(opencode_tool_duration_milliseconds_count{project_name=~\"$project\"}[$__range]))",
+              "expr": "sum by (success) (increase(opencode_tool_duration_milliseconds_count{instance=~\"$machine\", project_id=~\"$project\"}[$__range]))",
               "instant": true,
               "legendFormat": "success={{success}}",
               "range": false,
@@ -1003,7 +1003,7 @@ data:
                 "uid": "prometheus"
               },
               "editorMode": "code",
-              "expr": "100 * (sum(increase(opencode_tool_duration_milliseconds_count{project_name=~\"$project\", success=\"false\"}[$__range])) or vector(0)) / clamp_min((sum(increase(opencode_tool_duration_milliseconds_count{project_name=~\"$project\"}[$__range])) or vector(0)), 1)",
+              "expr": "100 * (sum(increase(opencode_tool_duration_milliseconds_count{instance=~\"$machine\", project_id=~\"$project\", success=\"false\"}[$__range])) or vector(0)) / clamp_min((sum(increase(opencode_tool_duration_milliseconds_count{instance=~\"$machine\", project_id=~\"$project\"}[$__range])) or vector(0)), 1)",
               "instant": false,
               "legendFormat": "",
               "range": true,
@@ -1097,7 +1097,7 @@ data:
                 "uid": "prometheus"
               },
               "editorMode": "code",
-              "expr": "histogram_quantile(0.50, sum by (le) (increase(opencode_session_cost_total_USD_bucket{project_name=~\"$project\"}[$__range])))",
+              "expr": "histogram_quantile(0.50, sum by (le) (increase(opencode_session_cost_total_USD_bucket{instance=~\"$machine\", project_id=~\"$project\"}[$__range])))",
               "instant": true,
               "legendFormat": "p50",
               "range": false,
@@ -1109,7 +1109,7 @@ data:
                 "uid": "prometheus"
               },
               "editorMode": "code",
-              "expr": "histogram_quantile(0.95, sum by (le) (increase(opencode_session_cost_total_USD_bucket{project_name=~\"$project\"}[$__range])))",
+              "expr": "histogram_quantile(0.95, sum by (le) (increase(opencode_session_cost_total_USD_bucket{instance=~\"$machine\", project_id=~\"$project\"}[$__range])))",
               "instant": true,
               "legendFormat": "p95",
               "range": false,
@@ -1118,6 +1118,81 @@ data:
           ],
           "title": "Session cost percentiles",
           "type": "bargauge"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 46
+          },
+          "id": 40,
+          "panels": [],
+          "title": "Logs and traces",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "description": "Native OpenCode logs and structured plugin events filtered by machine and project ID.",
+          "gridPos": {
+            "h": 10,
+            "w": 12,
+            "x": 0,
+            "y": 47
+          },
+          "id": 41,
+          "options": {
+            "enableLogDetails": true,
+            "showLabels": true,
+            "showTime": true,
+            "sortOrder": "Descending"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "loki",
+                "uid": "loki"
+              },
+              "expr": "{service_name=\"opencode\"} | host_name=~\"$machine\" | project_id=~\"$project\"",
+              "refId": "A"
+            }
+          ],
+          "title": "OpenCode logs",
+          "type": "logs"
+        },
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "tempo"
+          },
+          "description": "Native OpenCode traces in Tempo filtered by machine.",
+          "gridPos": {
+            "h": 10,
+            "w": 12,
+            "x": 12,
+            "y": 47
+          },
+          "id": 42,
+          "options": {},
+          "targets": [
+            {
+              "datasource": {
+                "type": "tempo",
+                "uid": "tempo"
+              },
+              "limit": 20,
+              "query": "{ resource.service.name = \"opencode\" && resource.host.name =~ \"$${machine:regex}\" }",
+              "queryType": "traceql",
+              "refId": "A",
+              "tableType": "traces"
+            }
+          ],
+          "title": "OpenCode traces",
+          "type": "table"
         }
       ],
       "refresh": "30s",
@@ -1138,14 +1213,36 @@ data:
               "type": "prometheus",
               "uid": "prometheus"
             },
-            "definition": "label_values(opencode_message_count_total, project_name)",
+            "definition": "label_values(opencode_session_count_total, instance)",
             "hide": 0,
             "includeAll": true,
-            "label": "Project",
+            "label": "Machine",
+            "multi": true,
+            "name": "machine",
+            "query": "label_values(opencode_session_count_total, instance)",
+            "refresh": 2,
+            "sort": 1,
+            "type": "query"
+          },
+          {
+            "allValue": ".*",
+            "current": {
+              "text": "All",
+              "value": "$__all"
+            },
+            "datasource": {
+              "type": "prometheus",
+              "uid": "prometheus"
+            },
+            "definition": "query_result(max by (project_id, project_folder) (max_over_time(opencode_project_info{instance=~\"$machine\"}[$__range])) or label_replace(max by (project_id) (max_over_time(opencode_session_count_total{instance=~\"$machine\"}[$__range])) unless on (project_id) max by (project_id) (max_over_time(opencode_project_info{instance=~\"$machine\"}[$__range])), \"project_folder\", \"$1\", \"project_id\", \"(.*)\"))",
+            "hide": 0,
+            "includeAll": true,
+            "label": "Project / Folder",
             "multi": true,
             "name": "project",
-            "query": "label_values(opencode_message_count_total, project_name)",
+            "query": "query_result(max by (project_id, project_folder) (max_over_time(opencode_project_info{instance=~\"$machine\"}[$__range])) or label_replace(max by (project_id) (max_over_time(opencode_session_count_total{instance=~\"$machine\"}[$__range])) unless on (project_id) max by (project_id) (max_over_time(opencode_project_info{instance=~\"$machine\"}[$__range])), \"project_folder\", \"$1\", \"project_id\", \"(.*)\"))",
             "refresh": 2,
+            "regex": "/project_folder=\"(?<text>[^\"]+)\",\\s*project_id=\"(?<value>[^\"]+)\"/",
             "sort": 1,
             "type": "query"
           }
