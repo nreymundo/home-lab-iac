@@ -83,6 +83,20 @@ spec:
                 - delete_key(attributes, "request.id")
                 - delete_key(attributes, "trace.id")
                 - delete_key(attributes, "span.id")
+            - context: metric
+              conditions:
+                - resource.attributes["service.name"] == "opencode"
+              statements:
+                - aggregate_on_attributes("sum") where type == METRIC_DATA_TYPE_SUM
+                - aggregate_on_attributes("sum") where type == METRIC_DATA_TYPE_HISTOGRAM
+        transform/opencode_cli_args:
+          error_mode: ignore
+          log_statements:
+            - context: log
+              conditions:
+                - resource.attributes["service.name"] == "opencode" and instrumentation_scope.name == "effect"
+              statements:
+                - set(body, "cli starting") where attributes["role"] == "cli" and IsList(body) and Len(body) > 0 and body[0] == "cli starting"
         batch:
           send_batch_size: 4096
           timeout: 5s
@@ -145,6 +159,7 @@ spec:
             processors:
               - memory_limiter
               - resource/common
+              - transform/opencode_cli_args
               - batch
             exporters:
               - otlphttp/loki
