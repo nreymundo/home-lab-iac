@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const baseUrl = new URL(process.env.BOOKORBIT_API_URL ?? 'http://bookorbit.media.svc.cluster.local:3000');
-const mangabakaUrl = process.env.MANGABAKA_URL ?? 'http://127.0.0.1:8080';
+const mangabakaUrl = new URL(process.env.MANGABAKA_URL ?? 'http://127.0.0.1:8080').href;
 const bootstrap = {
   username: process.env.BOOTSTRAP_USERNAME,
   name: process.env.BOOTSTRAP_NAME,
@@ -521,6 +521,7 @@ async function reconcileLibraryMetadataPreferences(token, libraries) {
     await request(`/metadata-preferences/libraries/${comicsLibrary.id}`, {
       method: 'PUT',
       token,
+      expectJson: false,
       body: {
         overrides: {
           title: comicField,
@@ -543,6 +544,7 @@ async function reconcileLibraryMetadataPreferences(token, libraries) {
     await request(`/metadata-preferences/libraries/${mangaLibrary.id}`, {
       method: 'PUT',
       token,
+      expectJson: false,
       body: {
         overrides: {
           title: mangaField,
