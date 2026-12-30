@@ -222,10 +222,6 @@ spec:
                 icon: "https://api.iconify.design/mdi/waveform.svg?color=%23ffffff"
                 description: "GPU speech and voice cloning on steadfast"
                 href: https://llama.lan.${CLUSTER_DOMAIN}/audiocpp/
-            - Audiobookshelf:
-                icon: audiobookshelf.png
-                description: "Audiobook server"
-                href: https://audiobooks.lan.${CLUSTER_DOMAIN}
             - AudioMuse AI:
                 icon: audiomuse-ai.png
                 description: "AI-powered music analysis and playlist generation"
@@ -302,10 +298,6 @@ spec:
                 icon: karakeep.png
                 description: "Self-hosted bookmark manager"
                 href: https://keep.${CLUSTER_DOMAIN}
-            - Komga:
-                icon: komga.png
-                description: "Comics library"
-                href: https://comics.lan.${CLUSTER_DOMAIN}
             - Lidarr:
                 icon: lidarr.png
                 description: "Music automation"
