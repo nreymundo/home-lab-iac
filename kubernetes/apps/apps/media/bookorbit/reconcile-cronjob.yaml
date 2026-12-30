@@ -41,6 +41,8 @@ spec:
               env:
                 - name: BOOKORBIT_API_URL
                   value: http://bookorbit.media.svc.cluster.local:3000
+                - name: MANGABAKA_URL
+                  value: http://127.0.0.1:8080
                 - name: BOOKORBIT_PLUGIN_ROOT
                   value: /appdata/plugins/indexers
                 - name: OIDC_ISSUER_URI

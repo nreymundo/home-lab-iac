@@ -33,6 +33,7 @@ spec:
               - -ec
               - >-
                 mkdir -p /nas-root/libraries/reading/bookorbit/library/comics
+                /nas-root/libraries/reading/bookorbit/library/manga
                 /nas-root/libraries/reading/bookorbit/library/books
                 /nas-root/libraries/reading/bookorbit/incoming
                 /nas-root/libraries/reading/bookorbit/appdata
@@ -125,6 +126,49 @@ spec:
                 memory: 512Mi
               limits:
                 memory: 2Gi
+          mangabaka:
+            image:
+              # renovate: datasource=docker depName=bookorbit/mangabaka-provider registryUrl=https://ghcr.io
+              repository: ghcr.io/bookorbit/mangabaka-provider
+              tag: "0.1.0"
+            env:
+              PORT: "8080"
+            ports:
+              - name: mangabaka
+                containerPort: 8080
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /provider/info
+                    port: 8080
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /provider/info
+                    port: 8080
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
+              readOnlyRootFilesystem: true
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+              limits:
+                memory: 64Mi
     service:
       main:
         controller: main
