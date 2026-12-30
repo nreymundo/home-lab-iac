@@ -20,8 +20,8 @@ locals {
     name               = local.vm_name
     ansible_user       = "dev"
     ip_address         = "192.168.10.101"
-    vm_cores           = 8
-    vm_memory_mb       = 16384
+    vm_cores           = 12
+    vm_memory_mb       = 24576
     disk_path          = "/mnt/apps/domains/development/vdisk1.qcow2"
     cloudinit_path     = "/mnt/apps/domains/development/cloudinit.iso"
     os_type            = "ubuntu"
