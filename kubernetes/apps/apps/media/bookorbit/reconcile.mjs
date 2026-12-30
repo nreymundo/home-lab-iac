@@ -1,6 +1,9 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
+
+const { FOLDER_SERIES_REGEX_METADATA } = createRequire('/app/package.json')('@bookorbit/types');
 
 const baseUrl = new URL(process.env.BOOKORBIT_API_URL ?? 'http://bookorbit.media.svc.cluster.local:3000');
 const mangabakaUrl = new URL(process.env.MANGABAKA_URL ?? 'http://127.0.0.1:8080').href;
@@ -205,13 +208,14 @@ async function reconcileProvider(token) {
 async function ensureLibraries(token) {
   const libraries = await request('/libraries', { token });
   const desired = [
-    { name: 'Comics', icon: 'book-open', path: '/nas/library/comics', organizationMode: 'book_per_file' },
-    { name: 'Manga', icon: 'book-open', path: '/nas/library/manga', organizationMode: 'book_per_file' },
-    { name: 'Books', icon: 'book', path: '/nas/library/books', organizationMode: 'book_per_folder' },
+    { name: 'Comics', icon: 'book-open', path: '/nas/library/comics', organizationMode: 'book_per_file', folderSeries: true },
+    { name: 'Manga', icon: 'book-open', path: '/nas/library/manga', organizationMode: 'book_per_file', folderSeries: true },
+    { name: 'Books', icon: 'book', path: '/nas/library/books', organizationMode: 'book_per_folder', folderSeries: false },
   ];
   const autoScanCronExpression = '0 0 * * *';
+  const regexMetadataPrecedence = ['folderStructure', 'embedded', 'nfoFile', 'opfFile', 'sidecar', 'regex'];
   const managed = [];
-  for (const { name, icon, path, organizationMode } of desired) {
+  for (const { name, icon, path, organizationMode, folderSeries } of desired) {
     let existing = libraries.find((library) => library.name.toLowerCase() === name.toLowerCase());
     if (!existing) {
       managed.push(await request('/libraries', {
@@ -224,6 +228,10 @@ async function ensureLibraries(token) {
           organizationMode,
           watch: false,
           autoScanCronExpression,
+          ...(folderSeries ? {
+            metadataPrecedence: regexMetadataPrecedence,
+            regexMetadata: FOLDER_SERIES_REGEX_METADATA,
+          } : {}),
         },
         expected: [201],
       }));
@@ -233,11 +241,23 @@ async function ensureLibraries(token) {
     if (folders.length !== 1 || folders[0] !== path || existing.organizationMode !== organizationMode) {
       throw new Error(`An existing ${name} library has a different folder or organization mode; refusing to modify it`);
     }
+    const patch = {};
     if (existing.autoScanCronExpression !== autoScanCronExpression) {
+      patch.autoScanCronExpression = autoScanCronExpression;
+    }
+    if (folderSeries) {
+      if (!(existing.metadataPrecedence ?? []).includes('regex')) {
+        patch.metadataPrecedence = regexMetadataPrecedence;
+      }
+      if (existing.regexMetadata?.preset !== 'folder_series') {
+        patch.regexMetadata = FOLDER_SERIES_REGEX_METADATA;
+      }
+    }
+    if (Object.keys(patch).length > 0) {
       existing = await request(`/libraries/${existing.id}`, {
         method: 'PATCH',
         token,
-        body: { autoScanCronExpression },
+        body: patch,
       });
     }
     managed.push(existing);
@@ -515,6 +535,7 @@ async function reconcileMangaBakaProvider(token) {
 }
 
 async function reconcileLibraryMetadataPreferences(token, libraries) {
+  const disabledField = { enabled: false, providers: [], mergeStrategy: 'fillMissing' };
   const comicsLibrary = libraries.find((library) => library.name.toLowerCase() === 'comics');
   if (comicsLibrary) {
     const comicField = { enabled: true, providers: ['comicvine'], mergeStrategy: 'overwriteIfProvided' };
@@ -525,15 +546,24 @@ async function reconcileLibraryMetadataPreferences(token, libraries) {
       body: {
         overrides: {
           title: comicField,
+          subtitle: disabledField,
           description: comicField,
+          cover: { enabled: true, providers: ['comicvine'], mergeStrategy: 'fillMissing' },
+          audioCover: disabledField,
           authors: comicField,
           publisher: comicField,
+          isbn: disabledField,
           publishedYear: comicField,
+          originalPublishedYear: disabledField,
+          language: disabledField,
           pageCount: comicField,
+          communityRating: disabledField,
           seriesName: comicField,
           seriesIndex: comicField,
           genres: { enabled: true, providers: ['comicvine'], mergeStrategy: 'mergeExisting' },
-          cover: { enabled: true, providers: ['comicvine'], mergeStrategy: 'fillMissing' },
+          narrators: disabledField,
+          duration: disabledField,
+          abridged: disabledField,
         },
       },
     });
@@ -548,16 +578,24 @@ async function reconcileLibraryMetadataPreferences(token, libraries) {
       body: {
         overrides: {
           title: mangaField,
+          subtitle: disabledField,
           description: mangaField,
+          cover: disabledField,
+          audioCover: disabledField,
           authors: mangaField,
           publisher: mangaField,
+          isbn: disabledField,
           publishedYear: mangaField,
+          originalPublishedYear: disabledField,
           language: mangaField,
+          pageCount: disabledField,
           communityRating: mangaField,
           seriesName: mangaField,
           seriesIndex: mangaField,
           genres: { enabled: true, providers: ['mangabaka'], mergeStrategy: 'mergeExisting' },
-          cover: { enabled: false, providers: [], mergeStrategy: 'fillMissing' },
+          narrators: disabledField,
+          duration: disabledField,
+          abridged: disabledField,
         },
       },
     });
