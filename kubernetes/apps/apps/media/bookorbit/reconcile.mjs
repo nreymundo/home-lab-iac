@@ -218,7 +218,6 @@ async function ensureLibraries(token) {
         method: 'POST',
         token,
         body: {
-          type: 'books',
           name,
           icon,
           folders: [path],
