@@ -206,7 +206,6 @@ async function ensureLibraries(token) {
   const desired = [
     { name: 'Comics', icon: 'book-open', path: '/nas/library/comics', organizationMode: 'book_per_file' },
     { name: 'Books', icon: 'book', path: '/nas/library/books', organizationMode: 'book_per_folder' },
-    { name: 'Audiobooks', icon: 'headphones', path: '/nas/library/audiobooks', organizationMode: 'book_per_folder' },
   ];
   const autoScanCronExpression = '0 0 * * *';
   const managed = [];
@@ -251,16 +250,23 @@ async function ensureLibraries(token) {
   return managed;
 }
 
-async function reconcileLibraryAccess(token, library) {
+async function reconcileDefaultLibraryAccess(token, libraries) {
+  const desiredIds = libraries.map((library) => library.id).sort((a, b) => a - b);
   const defaults = await request('/app-settings/default-library-access', { token });
-  if (!defaults.libraryIds.includes(library.id)) {
+  const currentIds = [...(defaults.libraryIds ?? [])].sort((a, b) => a - b);
+  if (
+    currentIds.length !== desiredIds.length
+    || currentIds.some((id, index) => id !== desiredIds[index])
+  ) {
     await request('/app-settings/default-library-access', {
       method: 'PUT',
       token,
-      body: { libraryIds: [...defaults.libraryIds, library.id] },
+      body: { libraryIds: desiredIds },
     });
   }
+}
 
+async function reconcileLibraryAccess(token, library) {
   const accessPath = `/libraries/${library.id}/access`;
   const access = await request(accessPath, { token });
   const accessByUser = new Map(access.map((entry) => [entry.userId, entry.accessLevel]));
@@ -315,6 +321,25 @@ async function reconcileProwlarr(token) {
   await request(`${path}/${manager.id}/sync`, { method: 'POST', token });
 }
 
+async function reconcileRequestDestinations(token, libraries) {
+  const booksLibrary = libraries.find((library) => library.name.toLowerCase() === 'books');
+  const booksFolder = booksLibrary?.folders?.[0];
+  if (!booksLibrary || !booksFolder) {
+    throw new Error('Books library folder is missing; cannot reconcile request destinations');
+  }
+  const destination = { libraryId: booksLibrary.id, folderId: booksFolder.id };
+  await request('/admin/book-request-automation', {
+    method: 'PUT',
+    token,
+    body: {
+      destinations: {
+        ebook: destination,
+        audiobook: destination,
+      },
+    },
+  });
+}
+
 async function reconcileSabnzbd(token) {
   const path = '/admin/download-clients';
   const { clients } = await request(path, { token });
@@ -325,9 +350,13 @@ async function reconcileSabnzbd(token) {
     baseUrl: process.env.SABNZBD_URL,
     password: process.env.SABNZBD_API_KEY,
     category: 'books',
+    audiobookCategory: 'audiobooks',
     useHardlinks: false,
     allowPrivateAddress: true,
-    pathMappings: [{ remotePath: '/data/usenet/books', localPath: '/data/usenet/books' }],
+    pathMappings: [
+      { remotePath: '/data/usenet/books', localPath: '/data/usenet/books' },
+      { remotePath: '/data/usenet/audiobooks', localPath: '/data/usenet/audiobooks' },
+    ],
   };
   const existing = clients.find((client) => client.name.toLowerCase() === 'sabnzbd');
   if (existing && existing.adapterType !== 'sabnzbd') {
@@ -499,10 +528,12 @@ await request('/app-settings/allow_registration', {
 });
 await reconcileProvider(accessToken);
 const libraries = await ensureLibraries(accessToken);
+await reconcileDefaultLibraryAccess(accessToken, libraries);
 for (const library of libraries) await reconcileLibraryAccess(accessToken, library);
+await reconcileRequestDestinations(accessToken, libraries);
 await reconcileProwlarr(accessToken);
 await reconcileSabnzbd(accessToken);
 await reconcileOpenLibraryPlugins(accessToken);
 await reconcileEmail(accessToken);
 await reconcileMetadataAndHardcover(accessToken);
-console.log('BookOrbit OIDC, registration policy, authoritative libraries, library access, Prowlarr, SABnzbd, pinned open-library plugins, SMTP, metadata providers, and Hardcover reconciled');
+console.log('BookOrbit OIDC, registration policy, authoritative libraries, library access, request destinations, Prowlarr, SABnzbd, pinned open-library plugins, SMTP, metadata providers, and Hardcover reconciled');
