@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const baseUrl = new URL(process.env.BOOKORBIT_API_URL ?? 'http://bookorbit.media.svc.cluster.local:3000');
+const mangabakaUrl = process.env.MANGABAKA_URL ?? 'http://127.0.0.1:8080';
 const bootstrap = {
   username: process.env.BOOTSTRAP_USERNAME,
   name: process.env.BOOTSTRAP_NAME,
@@ -205,6 +206,7 @@ async function ensureLibraries(token) {
   const libraries = await request('/libraries', { token });
   const desired = [
     { name: 'Comics', icon: 'book-open', path: '/nas/library/comics', organizationMode: 'book_per_file' },
+    { name: 'Manga', icon: 'book-open', path: '/nas/library/manga', organizationMode: 'book_per_file' },
     { name: 'Books', icon: 'book', path: '/nas/library/books', organizationMode: 'book_per_folder' },
   ];
   const autoScanCronExpression = '0 0 * * *';
@@ -485,6 +487,82 @@ async function reconcileMetadataAndHardcover(token) {
   });
 }
 
+async function reconcileMangaBakaProvider(token) {
+  const path = '/metadata-http-providers';
+  const providers = await request(path, { token });
+  let provider = providers.find((entry) => entry.key === 'mangabaka');
+  if (!provider) {
+    provider = await request(path, {
+      method: 'POST',
+      token,
+      body: {
+        baseUrl: mangabakaUrl,
+        allowPrivateAddress: true,
+      },
+      expected: [201],
+    });
+  }
+  const patch = {};
+  if (provider.baseUrl !== mangabakaUrl) patch.baseUrl = mangabakaUrl;
+  if (!provider.allowPrivateAddress) patch.allowPrivateAddress = true;
+  if (!provider.enabled) patch.enabled = true;
+  if (Object.keys(patch).length > 0) {
+    await request(`${path}/${provider.id}`, {
+      method: 'PATCH',
+      token,
+      body: patch,
+    });
+  }
+}
+
+async function reconcileLibraryMetadataPreferences(token, libraries) {
+  const comicsLibrary = libraries.find((library) => library.name.toLowerCase() === 'comics');
+  if (comicsLibrary) {
+    const comicField = { enabled: true, providers: ['comicvine'], mergeStrategy: 'overwriteIfProvided' };
+    await request(`/metadata-preferences/libraries/${comicsLibrary.id}`, {
+      method: 'PUT',
+      token,
+      body: {
+        overrides: {
+          title: comicField,
+          description: comicField,
+          authors: comicField,
+          publisher: comicField,
+          publishedYear: comicField,
+          pageCount: comicField,
+          seriesName: comicField,
+          seriesIndex: comicField,
+          genres: { enabled: true, providers: ['comicvine'], mergeStrategy: 'mergeExisting' },
+          cover: { enabled: true, providers: ['comicvine'], mergeStrategy: 'fillMissing' },
+        },
+      },
+    });
+  }
+  const mangaLibrary = libraries.find((library) => library.name.toLowerCase() === 'manga');
+  if (mangaLibrary) {
+    const mangaField = { enabled: true, providers: ['mangabaka'], mergeStrategy: 'overwriteIfProvided' };
+    await request(`/metadata-preferences/libraries/${mangaLibrary.id}`, {
+      method: 'PUT',
+      token,
+      body: {
+        overrides: {
+          title: mangaField,
+          description: mangaField,
+          authors: mangaField,
+          publisher: mangaField,
+          publishedYear: mangaField,
+          language: mangaField,
+          communityRating: mangaField,
+          seriesName: mangaField,
+          seriesIndex: mangaField,
+          genres: { enabled: true, providers: ['mangabaka'], mergeStrategy: 'mergeExisting' },
+          cover: { enabled: false, providers: [], mergeStrategy: 'fillMissing' },
+        },
+      },
+    });
+  }
+}
+
 async function reconcileEmail(token) {
   const path = '/email/providers';
   const providers = await request(path, { token });
@@ -536,4 +614,6 @@ await reconcileSabnzbd(accessToken);
 await reconcileOpenLibraryPlugins(accessToken);
 await reconcileEmail(accessToken);
 await reconcileMetadataAndHardcover(accessToken);
-console.log('BookOrbit OIDC, registration policy, authoritative libraries, library access, request destinations, Prowlarr, SABnzbd, pinned open-library plugins, SMTP, metadata providers, and Hardcover reconciled');
+await reconcileMangaBakaProvider(accessToken);
+await reconcileLibraryMetadataPreferences(accessToken, libraries);
+console.log('BookOrbit OIDC, registration policy, authoritative libraries, library access, request destinations, Prowlarr, SABnzbd, pinned open-library plugins, SMTP, metadata providers, MangaBaka, library metadata overrides, and Hardcover reconciled');
