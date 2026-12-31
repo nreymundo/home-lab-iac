@@ -74,5 +74,6 @@ spec:
         path: /mnt/user/media
         advancedMounts:
           main:
-            - path: /home/suwayomi/.local/share/Tachidesk/downloads
-              subPath: libraries/reading/bookorbit/library/manga
+            main:
+              - path: /home/suwayomi/.local/share/Tachidesk/downloads
+                subPath: libraries/reading/bookorbit/library/manga
