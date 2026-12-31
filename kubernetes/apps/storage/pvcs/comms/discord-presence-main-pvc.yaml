@@ -14,4 +14,4 @@ spec:
   storageClassName: longhorn-r2
   resources:
     requests:
-      storage: 3Gi
+      storage: 10Gi
