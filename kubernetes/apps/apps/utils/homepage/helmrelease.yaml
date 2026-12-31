@@ -398,6 +398,10 @@ spec:
                 icon: https://assets.web.${CLUSTER_DOMAIN}/icons/sparkyfitness.svg
                 description: "Fitness, nutrition and health tracking"
                 href: https://fitness.${CLUSTER_DOMAIN}
+            - Suwayomi:
+                icon: suwayomi.png
+                description: "Manga automation"
+                href: https://suwayomi.lan.${CLUSTER_DOMAIN}
             - Tautulli:
                 icon: tautulli.png
                 description: "Plex monitoring"
