@@ -76,4 +76,4 @@ spec:
           main:
             main:
               - path: /home/suwayomi/.local/share/Tachidesk/downloads
-                subPath: direct/suwayomi
+                subPath: libraries/reading/bookorbit/library/manga

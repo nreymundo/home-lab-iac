@@ -7,5 +7,4 @@ components:
   - ../../../../components/ingress/auth-guard
 resources:
   - helmrelease.yaml
-  - flatten-cronjob.yaml
   - networkpolicy.yaml
