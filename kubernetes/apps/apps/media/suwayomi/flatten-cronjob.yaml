@@ -38,9 +38,8 @@ spec:
                 - -ec
                 - >-
                   set -u;
-                  base=/data/libraries/reading/bookorbit;
-                  root=$base/library/manga;
-                  src=$base/suwayomi/downloads/mangas;
+                  root=/data/libraries/reading/bookorbit/library/manga;
+                  src=/data/direct/suwayomi/mangas;
                   [ -d "$src" ] || exit 0;
                   merge_into() {
                   for item in "$1"/*; do
