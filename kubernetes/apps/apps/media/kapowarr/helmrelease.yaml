@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: kapowarr
+  namespace: media
+spec:
+  chart:
+    spec:
+      chart: app-template
+  values:
+    controllers:
+      main:
+        strategy: Recreate
+        containers:
+          main:
+            image:
+              # renovate: datasource=docker depName=mrcas/kapowarr registryUrl=https://docker.io
+              repository: mrcas/kapowarr
+              tag: v1.3.2
+            env:
+              TZ: Europe/Berlin
+              PUID: "99"
+              PGID: "100"
+              HTTP_PROXY: http://sabnzbd.media.svc.cluster.local:8118
+              HTTPS_PROXY: http://sabnzbd.media.svc.cluster.local:8118
+              NO_PROXY: localhost,127.0.0.1
+            ports:
+              - name: http
+                containerPort: 5656
+            resources:
+              requests:
+                cpu: 100m
+                memory: 256Mi
+              limits:
+                memory: 1Gi
+    service:
+      main:
+        controller: main
+        ports:
+          http:
+            port: 5656
+    ingress:
+      main:
+        annotations:
+          external-dns.kubernetes.io/hostname: kapowarr.lan.${CLUSTER_DOMAIN}
+        hosts:
+          - host: kapowarr.lan.${CLUSTER_DOMAIN}
+            paths:
+              - path: /
+                service:
+                  identifier: main
+                  port: http
+    persistence:
+      data:
+        enabled: true
+        type: custom
+        volumeSpec:
+          persistentVolumeClaim:
+            claimName: kapowarr
+        globalMounts:
+          - path: /app/db
+      media:
+        type: nfs
+        server: ${UNRAID_IP}
+        path: /mnt/user/media
+        globalMounts:
+          - path: /data

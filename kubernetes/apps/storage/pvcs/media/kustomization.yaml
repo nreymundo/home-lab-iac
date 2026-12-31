@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
   - audiobookshelf-pvc.yaml
   - bazarr-pvc.yaml
+  - kapowarr-pvc.yaml
   - komga-pvc.yaml
   - lidarr-pvc.yaml
   - lidatube-pvc.yaml
