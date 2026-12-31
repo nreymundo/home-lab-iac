@@ -209,7 +209,7 @@ async function ensureLibraries(token) {
   const libraries = await request('/libraries', { token });
   const desired = [
     { name: 'Comics', icon: 'book-open', path: '/nas/library/comics', organizationMode: 'book_per_file', folderSeries: true },
-    { name: 'Manga', icon: 'book-open', path: '/nas/library/manga', organizationMode: 'book_per_file', folderSeries: true },
+    { name: 'Manga', icon: 'book-open', path: '/nas/library/manga/mangas', organizationMode: 'book_per_file', folderSeries: true },
     { name: 'Books', icon: 'book', path: '/nas/library/books', organizationMode: 'book_per_folder', folderSeries: false },
   ];
   const autoScanCronExpression = '0 0 * * *';
