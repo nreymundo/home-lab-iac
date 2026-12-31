@@ -34,7 +34,7 @@ spec:
               - >-
                 mkdir -p /nas-root/libraries/reading/bookorbit/library/comics
                 /nas-root/libraries/reading/bookorbit/library/manga
-                /nas-root/libraries/reading/bookorbit/library/manga/mangas
+                /nas-root/direct/suwayomi
                 /nas-root/libraries/reading/bookorbit/library/books
                 /nas-root/libraries/reading/bookorbit/incoming
                 /nas-root/libraries/reading/bookorbit/appdata
