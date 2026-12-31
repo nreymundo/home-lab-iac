@@ -38,8 +38,9 @@ spec:
                 - -ec
                 - >-
                   set -u;
-                  root=/data;
-                  src="$root/mangas";
+                  base=/data/libraries/reading/bookorbit;
+                  root=$base/library/manga;
+                  src=$base/suwayomi/downloads/mangas;
                   [ -d "$src" ] || exit 0;
                   merge_into() {
                   for item in "$1"/*; do
@@ -79,7 +80,8 @@ spec:
                   fi;
                   fi;
                   rmdir "$source_dir" 2>/dev/null || true;
-                  done
+                  done;
+                  rmdir "$src" 2>/dev/null || true
               resources:
                 requests:
                   cpu: 10m
