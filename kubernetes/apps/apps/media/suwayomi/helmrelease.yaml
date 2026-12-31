@@ -26,7 +26,7 @@ spec:
             image:
               # renovate: datasource=docker depName=suwayomi/suwayomi-server registryUrl=https://ghcr.io
               repository: ghcr.io/suwayomi/suwayomi-server
-              tag: v2.4.2366
+              tag: v2.4.2539
             env:
               TZ: Europe/Berlin
               SOCKS_PROXY_ENABLED: "true"
