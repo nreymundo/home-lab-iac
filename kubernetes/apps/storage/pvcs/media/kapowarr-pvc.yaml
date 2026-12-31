@@ -4,7 +4,6 @@ metadata:
   name: kapowarr
   namespace: media
   annotations:
-    kustomize.toolkit.fluxcd.io/ssa: IfNotPresent
     helm.sh/resource-policy: keep
   labels:
     recurring-job.longhorn.io/source: enabled
