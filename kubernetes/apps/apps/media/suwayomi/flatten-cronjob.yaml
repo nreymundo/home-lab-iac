@@ -1,0 +1,102 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/v1.32.0-standalone-strict/cronjob-batch-v1.json
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: suwayomi-flatten
+  namespace: media
+  annotations:
+    checkov.io/skip1: CKV_K8S_40=NFS library files are owned by UID/GID 99/100; the flattener must match to move them.
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 120
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/instance: suwayomi-flatten
+        spec:
+          automountServiceAccountToken: false
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 99
+            runAsGroup: 100
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: flatten
+              # renovate: datasource=docker depName=library/busybox registryUrl=https://docker.io
+              image: docker.io/library/busybox:1.37.0
+              imagePullPolicy: Always
+              command:
+                - sh
+                - -ec
+                - >-
+                  set -u;
+                  root=/data;
+                  src="$root/mangas";
+                  [ -d "$src" ] || exit 0;
+                  merge_into() {
+                  for item in "$1"/*; do
+                  [ -e "$item" ] || continue;
+                  base=$(basename "$item");
+                  if [ -d "$item" ] && [ -d "$2/$base" ]; then
+                  merge_into "$item" "$2/$base";
+                  else
+                  rm -rf "$2/$base";
+                  mv "$item" "$2/";
+                  fi;
+                  done;
+                  rmdir "$1" 2>/dev/null || true;
+                  };
+                  for source_dir in "$src"/*/; do
+                  [ -d "$source_dir" ] || continue;
+                  name=$(basename "$source_dir");
+                  if [ "$name" = "thumbnails" ]; then continue; fi;
+                  moved=0;
+                  for title_dir in "$source_dir"*/; do
+                  [ -d "$title_dir" ] || continue;
+                  title=$(basename "$title_dir");
+                  target="$root/$title";
+                  if [ -e "$target" ] && [ ! -d "$target" ]; then rm -f "$target"; fi;
+                  if [ -d "$target" ]; then
+                  merge_into "$title_dir" "$target";
+                  else
+                  mv "$title_dir" "$target";
+                  fi;
+                  moved=1;
+                  done;
+                  if [ "$moved" = "0" ]; then
+                  if find "$source_dir" -maxdepth 1 -type f -name '*.cbz' | grep -q .; then
+                  target="$root/$name";
+                  if [ -e "$target" ] && [ ! -d "$target" ]; then rm -f "$target"; fi;
+                  if [ -d "$target" ]; then merge_into "$source_dir" "$target"; else mv "$source_dir" "$target"; fi;
+                  fi;
+                  fi;
+                  rmdir "$source_dir" 2>/dev/null || true;
+                  done
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  memory: 64Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+                readOnlyRootFilesystem: true
+              volumeMounts:
+                - name: media
+                  mountPath: /data
+          volumes:
+            - name: media
+              nfs:
+                server: ${UNRAID_IP}
+                path: /mnt/user/media
