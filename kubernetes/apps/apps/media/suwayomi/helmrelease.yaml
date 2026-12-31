@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: suwayomi
+  namespace: media
+spec:
+  chart:
+    spec:
+      chart: app-template
+  values:
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 99
+        runAsGroup: 100
+        fsGroup: 100
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+    controllers:
+      main:
+        strategy: Recreate
+        containers:
+          main:
+            image:
+              # renovate: datasource=docker depName=suwayomi/suwayomi-server registryUrl=https://ghcr.io
+              repository: ghcr.io/suwayomi/suwayomi-server
+              tag: v2.4.2366
+            env:
+              TZ: Europe/Berlin
+              SOCKS_PROXY_ENABLED: "true"
+              SOCKS_PROXY_HOST: sabnzbd.media.svc.cluster.local
+              SOCKS_PROXY_PORT: "9118"
+              DOWNLOAD_AS_CBZ: "true"
+            ports:
+              - name: http
+                containerPort: 4567
+            resources:
+              requests:
+                cpu: 100m
+                memory: 256Mi
+              limits:
+                memory: 2Gi
+    service:
+      main:
+        controller: main
+        ports:
+          http:
+            port: 4567
+    ingress:
+      main:
+        annotations:
+          external-dns.kubernetes.io/hostname: suwayomi.lan.${CLUSTER_DOMAIN}
+        hosts:
+          - host: suwayomi.lan.${CLUSTER_DOMAIN}
+            paths:
+              - path: /
+                service:
+                  identifier: main
+                  port: http
+    persistence:
+      data:
+        enabled: true
+        type: custom
+        volumeSpec:
+          persistentVolumeClaim:
+            claimName: suwayomi
+        globalMounts:
+          - path: /home/suwayomi/.local/share/Tachidesk
+      downloads:
+        type: nfs
+        server: ${UNRAID_IP}
+        path: /mnt/user/media
+        advancedMounts:
+          main:
+            - path: /home/suwayomi/.local/share/Tachidesk/downloads
+              subPath: libraries/reading/bookorbit/library/manga

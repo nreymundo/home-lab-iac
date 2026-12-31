@@ -14,6 +14,7 @@ resources:
   - seerr-pvc.yaml
   - scrob-pvc.yaml
   - sonarr-pvc.yaml
+  - suwayomi-pvc.yaml
   - tautulli-pvc.yaml
   - tidarr-pvc.yaml
   - watchstate-pvc.yaml
