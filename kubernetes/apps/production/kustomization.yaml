@@ -42,6 +42,7 @@ resources:
   - ../apps/media/lidatube
   - ../apps/media/bazarr
   - ../apps/media/prowlarr
+  - ../apps/media/kapowarr
   - ../apps/development/forgejo
   - ../apps/ai/sillytavern
   - ../apps/ai/hindsight
