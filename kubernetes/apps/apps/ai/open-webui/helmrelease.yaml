@@ -21,6 +21,18 @@ spec:
               # renovate: datasource=docker depName=open-webui/open-webui registryUrl=https://ghcr.io
               repository: ghcr.io/open-webui/open-webui
               tag: v0.14.3
+            command: [python, -m, uvicorn, image_backend:app]
+            args:
+              - --host
+              - 0.0.0.0
+              - --port
+              - "8080"
+              - --forwarded-allow-ips
+              - "*"
+              - --workers
+              - "1"
+              - --ws-per-message-deflate
+              - "true"
             env:
               TZ: Europe/Berlin
               WEBUI_URL: https://chat.${CLUSTER_DOMAIN}
@@ -106,6 +118,14 @@ spec:
                   secretKeyRef:
                     name: open-webui-secrets
                     key: LITELLM_AUDIO_API_KEY
+              ENABLE_IMAGE_GENERATION: "true"
+              ENABLE_IMAGE_EDIT: "true"
+              IMAGE_URL_RESPONSE_MODELS_REGEX_PATTERN: "^openai/gpt-image"
+              LITELLM_API_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: open-webui-secrets
+                    key: LITELLM_API_KEY
               ENABLE_PROFILE_IMAGE_URL_FORWARDING: "false"
               ENABLE_OAUTH_ID_TOKEN_COOKIE: "false"
               OAUTH_CLIENT_ID:
@@ -260,6 +280,15 @@ spec:
                   identifier: main
                   port: http
     persistence:
+      images:
+        type: configMap
+        name: open-webui-images
+        advancedMounts:
+          main:
+            main:
+              - path: /app/backend/image_backend.py
+                subPath: image_backend.py
+                readOnly: true
       data:
         enabled: true
         type: custom
