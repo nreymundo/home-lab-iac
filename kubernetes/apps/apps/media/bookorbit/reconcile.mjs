@@ -207,15 +207,16 @@ async function reconcileProvider(token) {
 
 async function ensureLibraries(token) {
   const libraries = await request('/libraries', { token });
+  const comicsMetadataPrecedence = ['folderStructure', 'regex', 'embedded', 'nfoFile', 'opfFile', 'sidecar'];
+  const regexMetadataPrecedence = ['folderStructure', 'embedded', 'nfoFile', 'opfFile', 'sidecar', 'regex'];
   const desired = [
-    { name: 'Comics', icon: 'book-open', path: '/nas/library/comics', organizationMode: 'book_per_file', folderSeries: true },
+    { name: 'Comics', icon: 'book-open', path: '/nas/library/comics', organizationMode: 'book_per_file', folderSeries: true, metadataPrecedence: comicsMetadataPrecedence },
     { name: 'Manga', icon: 'book-open', path: '/nas/library/manga', organizationMode: 'book_per_file', folderSeries: true },
     { name: 'Books', icon: 'book', path: '/nas/library/books', organizationMode: 'book_per_folder', folderSeries: false },
   ];
   const autoScanCronExpression = '0 0 * * *';
-  const regexMetadataPrecedence = ['folderStructure', 'embedded', 'nfoFile', 'opfFile', 'sidecar', 'regex'];
   const managed = [];
-  for (const { name, icon, path, organizationMode, folderSeries } of desired) {
+  for (const { name, icon, path, organizationMode, folderSeries, metadataPrecedence } of desired) {
     let existing = libraries.find((library) => library.name.toLowerCase() === name.toLowerCase());
     if (!existing) {
       managed.push(await request('/libraries', {
@@ -229,7 +230,7 @@ async function ensureLibraries(token) {
           watch: false,
           autoScanCronExpression,
           ...(folderSeries ? {
-            metadataPrecedence: regexMetadataPrecedence,
+            metadataPrecedence: metadataPrecedence ?? regexMetadataPrecedence,
             regexMetadata: FOLDER_SERIES_REGEX_METADATA,
           } : {}),
         },
@@ -246,7 +247,15 @@ async function ensureLibraries(token) {
       patch.autoScanCronExpression = autoScanCronExpression;
     }
     if (folderSeries) {
-      if (!(existing.metadataPrecedence ?? []).includes('regex')) {
+      const currentPrecedence = existing.metadataPrecedence ?? [];
+      if (metadataPrecedence) {
+        if (
+          currentPrecedence.length !== metadataPrecedence.length
+          || currentPrecedence.some((entry, index) => entry !== metadataPrecedence[index])
+        ) {
+          patch.metadataPrecedence = metadataPrecedence;
+        }
+      } else if (!currentPrecedence.includes('regex')) {
         patch.metadataPrecedence = regexMetadataPrecedence;
       }
       if (existing.regexMetadata?.preset !== 'folder_series') {
@@ -539,6 +548,7 @@ async function reconcileLibraryMetadataPreferences(token, libraries) {
   const comicsLibrary = libraries.find((library) => library.name.toLowerCase() === 'comics');
   if (comicsLibrary) {
     const comicField = { enabled: true, providers: ['comicvine'], mergeStrategy: 'overwriteIfProvided' };
+    const comicFillField = { enabled: true, providers: ['comicvine'], mergeStrategy: 'fillMissing' };
     await request(`/metadata-preferences/libraries/${comicsLibrary.id}`, {
       method: 'PUT',
       token,
@@ -548,7 +558,7 @@ async function reconcileLibraryMetadataPreferences(token, libraries) {
           title: comicField,
           subtitle: disabledField,
           description: comicField,
-          cover: { enabled: true, providers: ['comicvine'], mergeStrategy: 'fillMissing' },
+          cover: comicFillField,
           audioCover: disabledField,
           authors: comicField,
           publisher: comicField,
@@ -558,8 +568,8 @@ async function reconcileLibraryMetadataPreferences(token, libraries) {
           language: disabledField,
           pageCount: comicField,
           communityRating: disabledField,
-          seriesName: comicField,
-          seriesIndex: comicField,
+          seriesName: comicFillField,
+          seriesIndex: comicFillField,
           genres: { enabled: true, providers: ['comicvine'], mergeStrategy: 'mergeExisting' },
           narrators: disabledField,
           duration: disabledField,
