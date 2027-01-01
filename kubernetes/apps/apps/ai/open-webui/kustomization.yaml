@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization.json
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 components:
@@ -8,3 +9,10 @@ resources:
   - helmrelease.yaml
   - open-webui-db-secrets.sops.yaml
   - open-webui-secrets.sops.yaml
+configMapGenerator:
+  - name: open-webui-images
+    namespace: ai
+    files:
+      - image_backend.py
+generatorOptions:
+  disableNameSuffixHash: true
