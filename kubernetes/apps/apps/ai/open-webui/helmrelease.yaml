@@ -297,6 +297,9 @@ spec:
               - path: /app/backend/image_backend.py
                 subPath: image_backend.py
                 readOnly: true
+              - path: /app/backend/workspace.py
+                subPath: workspace.py
+                readOnly: true
       data:
         enabled: true
         type: custom
