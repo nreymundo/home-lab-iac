@@ -547,7 +547,8 @@ async function reconcileLibraryMetadataPreferences(token, libraries) {
   const disabledField = { enabled: false, providers: [], mergeStrategy: 'fillMissing' };
   const comicsLibrary = libraries.find((library) => library.name.toLowerCase() === 'comics');
   if (comicsLibrary) {
-    const comicField = { enabled: true, providers: ['comicvine'], mergeStrategy: 'fillMissing' };
+    const comicField = { enabled: true, providers: ['comicvine'], mergeStrategy: 'overwriteIfProvided' };
+    const comicFillField = { enabled: true, providers: ['comicvine'], mergeStrategy: 'fillMissing' };
     await request(`/metadata-preferences/libraries/${comicsLibrary.id}`, {
       method: 'PUT',
       token,
@@ -557,7 +558,7 @@ async function reconcileLibraryMetadataPreferences(token, libraries) {
           title: comicField,
           subtitle: disabledField,
           description: comicField,
-          cover: comicField,
+          cover: comicFillField,
           audioCover: disabledField,
           authors: comicField,
           publisher: comicField,
@@ -567,8 +568,8 @@ async function reconcileLibraryMetadataPreferences(token, libraries) {
           language: disabledField,
           pageCount: comicField,
           communityRating: disabledField,
-          seriesName: comicField,
-          seriesIndex: comicField,
+          seriesName: comicFillField,
+          seriesIndex: comicFillField,
           genres: { enabled: true, providers: ['comicvine'], mergeStrategy: 'mergeExisting' },
           narrators: disabledField,
           duration: disabledField,
