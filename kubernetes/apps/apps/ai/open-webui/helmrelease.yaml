@@ -146,6 +146,11 @@ spec:
               SYSTEM_MODEL_EXTERNAL: local/fast
               ENABLE_TOOL_PERMISSIONS: "true"
               ENABLE_TOOL_CALL_LABELS: "true"
+              ENABLE_SUBAGENTS: "true"
+              SUBAGENTS_MAX_CONCURRENT: "2"
+              SUBAGENTS_MAX_ASYNC: "1"
+              SUBAGENTS_MAX_ITERATIONS: "8"
+              ENABLE_MEMORY_BACKGROUND_REVIEW: "true"
               OPENAI_API_BASE_URLS: >-
                 http://litellm-main.ai.svc.cluster.local:4000/v1;http://hermes.external-proxy.svc.cluster.local:8642/v1
               OPENAI_API_KEYS:
