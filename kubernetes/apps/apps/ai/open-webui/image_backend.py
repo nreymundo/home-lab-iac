@@ -1,4 +1,6 @@
+import logging
 import os
+from contextlib import asynccontextmanager
 
 from open_webui.main import app as app
 from open_webui.models.config import Config
@@ -37,3 +39,20 @@ Config.DEFAULTS[IMAGE_CONNECTIONS_CONFIG_KEY] = [
     ),
     connection("litellm-venice", ["venice/z-image-turbo", "venice/lustify-v8"], edit=False),
 ]
+
+webui_lifespan = app.router.lifespan_context
+
+
+@asynccontextmanager
+async def lifespan(app):
+    async with webui_lifespan(app) as state:
+        try:
+            from workspace import provision
+
+            await provision()
+        except Exception:
+            logging.exception("Open WebUI workspace provisioning failed")
+        yield state
+
+
+app.router.lifespan_context = lifespan

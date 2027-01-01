@@ -14,5 +14,6 @@ configMapGenerator:
     namespace: ai
     files:
       - image_backend.py
+      - workspace.py
 generatorOptions:
   disableNameSuffixHash: true
