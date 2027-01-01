@@ -26,14 +26,14 @@ def connection(name, models, *, edit):
 
 
 Config.DEFAULTS[IMAGE_CONNECTIONS_CONFIG_KEY] = [
-    connection("litellm-venice", ["venice/z-image-turbo", "venice/lustify-v8"], edit=False),
     connection(
         "litellm-edit",
         [
+            "gemini/gemini-nano-banana-3",
             "openai/gpt-image-2.6-flare",
             "openai/gpt-image-2.6-sunburst",
-            "gemini/gemini-nano-banana-3",
         ],
         edit=True,
     ),
+    connection("litellm-venice", ["venice/z-image-turbo", "venice/lustify-v8"], edit=False),
 ]
