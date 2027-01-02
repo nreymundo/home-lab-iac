@@ -316,6 +316,16 @@ spec:
             secretKeyRef:
               name: healthlog-sso-secret
               key: CLIENT_SECRET
+        - name: MONEYROWS_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              name: moneyrows-sso-secret
+              key: CLIENT_ID
+        - name: MONEYROWS_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: moneyrows-sso-secret
+              key: CLIENT_SECRET
         - name: DISCORD_BASIC_AUTH
           valueFrom:
             secretKeyRef:

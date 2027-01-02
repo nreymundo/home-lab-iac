@@ -43,3 +43,4 @@ resources:
   - open-webui-sso-secret.sops.yaml
   - mailflow-sso-secret.sops.yaml
   - healthlog-sso-secret.sops.yaml
+  - moneyrows-sso-secret.sops.yaml

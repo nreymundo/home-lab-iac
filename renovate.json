@@ -269,6 +269,21 @@
       "groupName": null,
       "automerge": false,
       "platformAutomerge": false
+    },
+    {
+      "description": "Auto-merge Moneyrows container image updates at any time",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["nreymundo/moneyrows", "ghcr.io/nreymundo/moneyrows"],
+      "matchFileNames": ["kubernetes/apps/apps/lifestyle/moneyrows/helmrelease.yaml"],
+      "versioning": "semver",
+      "allowedVersions": "/^\\d+\\.\\d+\\.\\d+$/",
+      "minimumReleaseAge": null,
+      "automerge": true,
+      "platformAutomerge": true,
+      "automergeType": "pr",
+      "automergeStrategy": "squash",
+      "rebaseWhen": "conflicted",
+      "automergeSchedule": ["at any time"]
     }
   ],
 
