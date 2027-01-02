@@ -29,6 +29,7 @@ resources:
   - ../apps/lifestyle/airtrail
   - ../apps/lifestyle/sparkyfitness
   - ../apps/lifestyle/healthlog
+  - ../apps/lifestyle/moneyrows
   - ../apps/utils/karakeep
   - ../apps/comms/mailflow
   - ../apps/nextcloud

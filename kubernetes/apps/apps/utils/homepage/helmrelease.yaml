@@ -326,6 +326,10 @@ spec:
                 icon: https://raw.githubusercontent.com/maathimself/mailflow/main/media/mailflow-logo.png
                 description: "Self-hosted unified webmail"
                 href: https://mail.${CLUSTER_DOMAIN}
+            - Moneyrows:
+                icon: mdi-cash-multiple
+                description: "Personal finance tracker"
+                href: https://money.${CLUSTER_DOMAIN}
             - n8n:
                 icon: n8n.png
                 description: "Workflow automation"

@@ -7,3 +7,4 @@ resources:
   - dawarich-pvc.yaml
   - dawarich-redis-pvc.yaml
   - healthlog-pvc.yaml
+  - moneyrows-pvc.yaml

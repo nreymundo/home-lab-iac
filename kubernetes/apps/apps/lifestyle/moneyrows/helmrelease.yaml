@@ -1,0 +1,148 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: moneyrows
+  namespace: lifestyle
+spec:
+  chart:
+    spec:
+      chart: app-template
+  values:
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+
+    controllers:
+      main:
+        replicas: 1
+        strategy: Recreate
+        annotations:
+          reloader.stakater.com/auto: "true"
+        pod:
+          terminationGracePeriodSeconds: 45
+        containers:
+          main:
+            image:
+              # renovate: datasource=docker depName=nreymundo/moneyrows registryUrl=https://ghcr.io digest=true
+              repository: ghcr.io/nreymundo/moneyrows
+              tag: 0.1.0
+              digest: sha256:4c0e509be48a202880c3b3cc3f7e8768da2a4686f4b6b5ac49f29e7fbb71b70d
+            env:
+              MONEYROWS_PUBLIC_URL: https://money.${CLUSTER_DOMAIN}
+              MONEYROWS_OIDC_ISSUER: https://sso.${CLUSTER_DOMAIN}/application/o/moneyrows/
+              MONEYROWS_OIDC_CLIENT_ID:
+                valueFrom:
+                  secretKeyRef:
+                    name: moneyrows-sso-secret
+                    key: CLIENT_ID
+              MONEYROWS_OIDC_CLIENT_SECRET_FILE: /run/secrets/oidc-client-secret
+              MONEYROWS_DATABASE_PATH: /data/moneyrows.db
+              MONEYROWS_ADDR: ":8080"
+              MONEYROWS_PROBES_ADDR: ":9090"
+              MONEYROWS_LOG_LEVEL: INFO
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+            ports:
+              - name: http
+                containerPort: 8080
+              - name: metrics
+                containerPort: 9090
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health/live
+                    port: 9090
+                  periodSeconds: 10
+                  timeoutSeconds: 3
+                  failureThreshold: 3
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health/ready
+                    port: 9090
+                  periodSeconds: 10
+                  timeoutSeconds: 3
+                  failureThreshold: 3
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health/startup
+                    port: 9090
+                  periodSeconds: 5
+                  timeoutSeconds: 3
+                  failureThreshold: 60
+            resources:
+              requests:
+                cpu: 25m
+                memory: 64Mi
+              limits:
+                memory: 512Mi
+
+    service:
+      main:
+        controller: main
+        ports:
+          http:
+            port: 8080
+      metrics:
+        controller: main
+        ports:
+          metrics:
+            port: 9090
+
+    ingress:
+      main:
+        annotations:
+          external-dns.kubernetes.io/hostname: money.${CLUSTER_DOMAIN}
+          traefik.ingress.kubernetes.io/router.entrypoints: websecure
+          traefik.ingress.kubernetes.io/router.observability.accesslogs: "false"
+        hosts:
+          - host: money.${CLUSTER_DOMAIN}
+            paths:
+              - path: /
+                service:
+                  identifier: main
+                  port: http
+
+    persistence:
+      data:
+        enabled: true
+        type: custom
+        volumeSpec:
+          persistentVolumeClaim:
+            claimName: moneyrows
+        advancedMounts:
+          main:
+            main:
+              - path: /data
+      oidc-secret:
+        enabled: true
+        type: secret
+        name: moneyrows-sso-secret
+        defaultMode: 288
+        items:
+          - key: CLIENT_SECRET
+            path: oidc-client-secret
+        advancedMounts:
+          main:
+            main:
+              - path: /run/secrets
+                readOnly: true
