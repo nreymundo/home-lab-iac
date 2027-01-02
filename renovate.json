@@ -283,7 +283,6 @@
       "automergeType": "pr",
       "automergeStrategy": "squash",
       "rebaseWhen": "conflicted",
-      "schedule": ["at any time"],
       "automergeSchedule": ["at any time"]
     }
   ],
